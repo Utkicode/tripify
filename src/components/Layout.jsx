@@ -1,29 +1,26 @@
-import React, { useState, useEffect, useRef } from'react';
-import { List, MagnifyingGlass, X } from'@phosphor-icons/react';
-import { motion, AnimatePresence } from'framer-motion';
-import Sidebar from'./Sidebar';
-import NotificationBell from'./NotificationBell';
-import MobileBottomNav from'./MobileBottomNav';
-import Footer from'./Footer';
-import FeedbackModal from'./FeedbackModal';
+import React, { useState, useEffect, useRef } from 'react';
+import { MotionConfig } from 'motion/react';
+import Header from './Header';
+import BottomNav from './BottomNav';
+import Footer from './Footer';
+import FeedbackModal from './FeedbackModal';
 
 const Layout = ({ children, user, handleLogout, currentView, setCurrentView, setCurrentTripId, tripsList = [] }) => {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState([]);
-    const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false); // Mobile search state
+    const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const mainScrollRef = useRef(null);
 
     // Scroll to top when view changes
     useEffect(() => {
         if (mainScrollRef.current) {
-            mainScrollRef.current.scrollTo({ top: 0, behavior:'smooth' });
+            mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }, [currentView]);
 
     // Filtering logic
-    React.useEffect(() => {
+    useEffect(() => {
         if (!searchQuery.trim()) {
             setSearchResults([]);
             return;
@@ -32,9 +29,9 @@ const Layout = ({ children, user, handleLogout, currentView, setCurrentView, set
         const lowerQuery = searchQuery.toLowerCase();
         const results = tripsList.filter(trip =>
             (trip.tripName && trip.tripName.toLowerCase().includes(lowerQuery)) ||
-            (trip.destination && typeof trip.destination ==='string' && trip.destination.toLowerCase().includes(lowerQuery)) ||
+            (trip.destination && typeof trip.destination === 'string' && trip.destination.toLowerCase().includes(lowerQuery)) ||
             (trip.destination && trip.destination.name && trip.destination.name.toLowerCase().includes(lowerQuery))
-        ).slice(0, 5); // Limit to 5 results for quick jump
+        ).slice(0, 5);
 
         setSearchResults(results);
     }, [searchQuery, tripsList]);
@@ -43,165 +40,49 @@ const Layout = ({ children, user, handleLogout, currentView, setCurrentView, set
         setCurrentTripId(tripId);
         setSearchQuery('');
         setSearchResults([]);
-        setIsMobileSearchOpen(false); // Close mobile search on selection
+        setIsMobileSearchOpen(false);
     };
 
     return (
-        <div className="flex  min-h-screen">
-            {/* Desktop Sidebar */}
-            <Sidebar
-                currentView={currentView}
-                setCurrentView={setCurrentView}
-                handleLogout={handleLogout}
-                user={user}
-                isCollapsed={isSidebarCollapsed}
-                setIsCollapsed={setIsSidebarCollapsed}
-            />
+        <MotionConfig reducedMotion="user">
+            <div className="min-h-screen w-full overflow-x-hidden bg-[#F8F9FA] text-[#0F172A]">
+                <div className="max-w-md mx-auto min-h-screen flex flex-col bg-[#F8F9FA] md:border-x md:border-[#E2E8F0]">
+                    {/* Sticky Top Header (h-14) */}
+                    <Header
+                        currentView={currentView}
+                        setCurrentView={setCurrentView}
+                        setCurrentTripId={setCurrentTripId}
+                        user={user}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
+                        searchResults={searchResults}
+                        isMobileSearchOpen={isMobileSearchOpen}
+                        setIsMobileSearchOpen={setIsMobileSearchOpen}
+                        handleResultClick={handleResultClick}
+                    />
 
-            {/* Main Content Area */}
-            <div className="flex-1 flex flex-col h-screen overflow-hidden">
-                {/* Header - Simplified for Mobile */}
-                <header className="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 md:px-6 sticky top-0 z-20 relative">
-                    <div className="flex items-center gap-4">
-                        {/* Logo visible on mobile since Sidebar is hidden */}
-                        <button
-                            onClick={() => setCurrentView('dashboard')}
-                            className="md:hidden flex items-center gap-2.5 hover:scale-105 active:scale-95 transition-all outline-none group"
-                        >
-                            <div
-                                className="w-8 h-8 rounded-[0.8rem] flex items-center justify-center text-white font-black text-sm"
-                                style={{ background: '#FF6B35' }}
-                            >
-                                T
-                            </div>
-                            <span className="font-black text-lg tracking-tight text-slate-900">
-                                TravelCFO
-                            </span>
-                            <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[8px] font-bold tracking-wider border border-slate-200 ml-1">
-                                BETA
-                            </span>
-                        </button>
-                        <h1 className="text-xl font-bold text-slate-800 capitalize hidden sm:block">
-                            {currentView ==='dashboard' ?'Overview' : currentView}
-                        </h1>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                        <div className="relative z-50">
-                            <div className="hidden sm:flex items-center backdrop-blur-sm border border-slate-200 rounded-[2rem] px-4 py-2 focus-within:ring-2 focus-within:ring-[#FF6B35]/20 focus-within:border-[#FF6B35]/40 focus-within:bg-white transition-all shadow-sm bg-white/60">
-                                <MagnifyingGlass size={18} className="text-slate-400" />
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="bg-transparent border-none focus:ring-0 text-sm font-medium w-56 placeholder:text-slate-400 outline-none ml-2"
-                                    placeholder="Search your trips..."
-                                />
-                                {searchQuery && (
-                                    <button onClick={() => setSearchQuery('')} className="p-1 hover: rounded-full text-slate-400">
-                                        <X size={14} />
-                                    </button>
-                                )}
-                            </div>
-
-                            {/* Mobile Search Toggle */}
-                            <button
-                                onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
-                                className="sm:hidden p-3 text-slate-500 hover: rounded-full transition-colors"
-                            >
-                                <MagnifyingGlass size={22} />
-                            </button>
-
-                            {/* Mobile Search Overlay */}
-                            <AnimatePresence>
-                                {isMobileSearchOpen && (
-                                    <motion.div
-                                        initial={{ opacity: 0, y: -10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -10 }}
-                                        className="sm:hidden absolute top-14 right-0 w-[calc(100vw-32px)] bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 mr-[-50px]"
-                                    >
-                                        <div className="flex items-center  rounded-lg px-3 py-2 w-full focus-within:ring-2 focus-within:ring-blue-100 transition-all">
-                                            <MagnifyingGlass size={16} className="text-slate-400 shrink-0" />
-                                            <input
-                                                type="text"
-                                                value={searchQuery}
-                                                onChange={(e) => setSearchQuery(e.target.value)}
-                                                placeholder="Search trips..."
-                                                autoFocus
-                                                className="bg-transparent border-none focus:ring-0 text-sm w-full placeholder:text-slate-400 outline-none ml-2"
-                                            />
-                                            {searchQuery && (
-                                                <button onClick={() => setSearchQuery('')} className="p-0.5 hover: rounded-full text-slate-400 shrink-0">
-                                                    <X size={12} />
-                                                </button>
-                                            )}
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-
-                            {/* Search Results Dropdown */}
-                            {searchQuery && (
-                                <div className="absolute top-full mt-2 w-64 right-0 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden">
-                                    {searchResults.length > 0 ? (
-                                        <div className="py-2">
-                                            <p className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Trips</p>
-                                            {searchResults.map(trip => (
-                                                <button
-                                                    key={trip.id}
-                                                    onClick={() => handleResultClick(trip.id)}
-                                                    className="w-full text-left px-4 py-2 hover: flex items-center gap-3 transition-colors"
-                                                >
-                                                    <div className="w-8 h-8 rounded-lg  text-[#1A1A1A] flex items-center justify-center shrink-0">
-                                                        <MagnifyingGlass size={14} />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="text-sm font-bold text-slate-700 truncate">{trip.tripName}</p>
-                                                        <p className="text-xs text-slate-400 truncate">{trip.destination?.name || trip.destination ||'No location'}</p>
-                                                    </div>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="p-4 text-center text-slate-400 text-sm">
-                                            No trips found.
-                                        </div>
-                                    )}
-                                </div>
-                            )}
+                    {/* Main Content */}
+                    <main ref={mainScrollRef} className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 pb-24">
+                        <div className="min-w-0">
+                            {children}
                         </div>
-                        <NotificationBell
-                            user={user}
-                            tripId={null}
-                            setCurrentTripId={setCurrentTripId}
-                            setCurrentView={setCurrentView}
-                        />
-                    </div>
-                </header>
+                        <div className="pt-10">
+                            <Footer setCurrentView={setCurrentView} onOpenFeedback={() => setIsFeedbackOpen(true)} />
+                        </div>
+                    </main>
+                </div>
 
-                {/* Content - Added padding bottom for mobile nav */}
-                <main ref={mainScrollRef} className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth pb-24 md:pb-8">
-                    <div className="max-w-7xl mx-auto">
-                        {children}
-                    </div>
-                    {/* Integrated Footer */}
-                    <div className="mt-auto pt-12">
-                        <Footer setCurrentView={setCurrentView} onOpenFeedback={() => setIsFeedbackOpen(true)} />
-                    </div>
-                </main>
+                {/* Global Modals */}
+                <FeedbackModal
+                    isOpen={isFeedbackOpen}
+                    onClose={() => setIsFeedbackOpen(false)}
+                    user={user}
+                />
+
+                {/* Fixed Bottom Thumb Navigation (Max 4 Tabs) */}
+                <BottomNav currentView={currentView} setCurrentView={setCurrentView} />
             </div>
-
-            {/* Global Modals */}
-            <FeedbackModal
-                isOpen={isFeedbackOpen}
-                onClose={() => setIsFeedbackOpen(false)}
-                user={user}
-            />
-
-            {/* Mobile Bottom Navigation */}
-            <MobileBottomNav currentView={currentView} setCurrentView={setCurrentView} />
-        </div>
+        </MotionConfig>
     );
 };
 

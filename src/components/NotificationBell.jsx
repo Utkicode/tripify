@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from'react';
-import { Bell } from'@phosphor-icons/react';
-import { collection, query, where, onSnapshot, orderBy, limit, collectionGroup } from"firebase/firestore";
-import { db } from'../firebase';
-import { appId } from'../constants';
-import { subscribeToNotifications, markAllAsRead } from'../services/notificationService';
-import ActivityFeed from'./ActivityFeed';
-import { AnimatePresence } from'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { Bell } from 'lucide-react';
+import { collection, query, where, onSnapshot, orderBy, limit, collectionGroup } from "firebase/firestore";
+import { db } from '../firebase';
+import { appId } from '../constants';
+import { subscribeToNotifications, markAllAsRead } from '../services/notificationService';
+import ActivityFeed from './ActivityFeed';
+import { AnimatePresence } from 'motion/react';
 
 const NotificationBell = ({ user, tripId, setCurrentTripId, setCurrentView }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -133,12 +133,13 @@ const NotificationBell = ({ user, tripId, setCurrentTripId, setCurrentView }) =>
         <div className="relative" ref={bellRef}>
             <button
                 onClick={handleToggle}
-                className={`p-2 rounded-lg transition-colors relative ${isOpen ?' text-[#1A1A1A]' :'text-slate-400 hover:text-slate-600 hover:'}`}
+                className={`min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-colors relative ${isOpen ? 'text-[#0B4F6C]' : 'text-[#475569] hover:text-[#0F172A]'}`}
+                aria-label="Notifications"
             >
-                <Bell size={20} />
+                <Bell size={19} strokeWidth={1.75} />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 0 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold text-white">
-                        {unreadCount > 9 ?'9+' : unreadCount}
+                    <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-[#D97706] rounded-full border border-[#FFFFFF] flex items-center justify-center text-[10px] font-bold text-white tabular-nums">
+                        {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
             </button>

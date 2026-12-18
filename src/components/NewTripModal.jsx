@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Calendar, CurrencyInr, Users, X, SpinnerGap, Sparkle } from '@phosphor-icons/react';
+import { motion, AnimatePresence } from 'motion/react';
+import { MapPin, Calendar, IndianRupee, Users, X, Loader2, Sparkles } from 'lucide-react';
 import { collection, addDoc, doc, updateDoc, getDocs, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase';
 import { appId } from '../constants';
@@ -172,57 +172,58 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center sm:p-4">
                     {/* Backdrop */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-black/50 backdrop-blur-md"
+                        className="absolute inset-0 bg-[#0F172A]/45"
                         onClick={isLoading ? undefined : onClose}
                     />
 
-                    {/* Modal Content */}
+                    {/* Mobile Bottom Sheet */}
                     <motion.div
-                        initial={{ scale: 0.95, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0.95, opacity: 0 }}
-                        className="bg-white w-full max-w-lg rounded-[2.5rem] p-8 md:p-10 relative z-10 shadow-2xl border border-slate-100 overflow-hidden"
+                        initial={{ y: '100%' }}
+                        animate={{ y: 0 }}
+                        exit={{ y: '100%' }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="fixed inset-x-0 bottom-0 sm:inset-auto sm:relative z-10 w-full max-w-md mx-auto bg-white border-t sm:border border-[#E2E8F0] rounded-t-2xl sm:rounded-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 overflow-y-auto max-h-[92vh] text-left"
                     >
-                        {/* Custom Close Button */}
+                        <div className="w-10 h-1 rounded-full bg-[#E2E8F0] mx-auto mb-4 sm:hidden" />
                         {!isLoading && (
                             <button
                                 onClick={onClose}
-                                className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-50 text-slate-400 hover:text-slate-600 transition-colors"
+                                className="absolute top-4 right-4 min-w-11 min-h-11 flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] transition-colors"
+                                aria-label="Close modal"
                             >
-                                <X size={20} />
+                                <X size={20} strokeWidth={1.75} />
                             </button>
                         )}
 
-                        <div className="flex items-center gap-3.5 mb-6">
-                            <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#FF6B35] flex items-center justify-center shadow-inner">
-                                <Sparkle size={24} weight="fill" />
+                        <div className="flex items-center gap-3 mb-5 pr-11">
+                            <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] text-[#D97706] flex items-center justify-center shrink-0">
+                                <Sparkles size={18} strokeWidth={1.75} />
                             </div>
                             <div>
-                                <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+                                <h3 className="text-lg font-bold text-[#0F172A] tracking-tight">
                                     {tripId ? 'Plan Your Itinerary' : 'Plan a New Adventure'}
                                 </h3>
-                                <p className="text-sm text-slate-500 font-semibold">Set your destination, dates, and budget</p>
+                                <p className="text-xs text-[#475569]">Set your destination, dates, and budget</p>
                             </div>
                         </div>
 
                         {error && (
-                            <div className="mb-5 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 leading-snug">
+                            <div className="mb-4 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] px-3.5 py-2.5 text-sm font-medium text-[#DC2626]">
                                 {error}
                             </div>
                         )}
 
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            {/* Destination */}
-                            <div className="space-y-2">
-                                <label className="block text-xs font-black uppercase tracking-widest text-slate-400">Destination</label>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div className="space-y-1.5">
+                                <label className="block text-[11px] font-medium uppercase tracking-wider text-[#475569]">Destination</label>
                                 <div className="relative">
-                                    <MapPin size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <MapPin size={18} strokeWidth={1.75} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
                                     <input
                                         type="text"
                                         required
@@ -230,31 +231,30 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                         value={destination}
                                         onChange={(e) => setDestination(e.target.value)}
                                         placeholder="e.g. Paris, Tokyo, Bali"
-                                        className="w-full pl-12 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 focus:border-[#FF6B35] focus:bg-white rounded-2xl outline-none font-bold text-slate-800 placeholder:text-slate-400 transition-all focus:ring-0"
+                                        className="w-full min-h-11 pl-10 pr-4 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] focus:border-[#0B4F6C] focus:bg-[#FFFFFF] rounded-lg outline-none text-base font-medium text-[#0F172A] placeholder:text-[#475569] transition-colors"
                                     />
                                 </div>
                             </div>
 
-                            {/* Dates */}
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="block text-xs font-black uppercase tracking-widest text-slate-400">Start Date</label>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="space-y-1.5">
+                                    <label className="block text-[11px] font-medium uppercase tracking-wider text-[#475569]">Start Date</label>
                                     <div className="relative">
-                                        <Calendar size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <Calendar size={18} strokeWidth={1.75} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
                                         <input
                                             type="date"
                                             required
                                             disabled={isLoading}
                                             value={startDate}
                                             onChange={(e) => handleStartDateChange(e.target.value)}
-                                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 focus:border-[#FF6B35] focus:bg-white rounded-2xl outline-none font-bold text-slate-800 placeholder:text-slate-400 transition-all focus:ring-0 text-sm"
+                                            className="w-full min-h-11 pl-10 pr-3 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] focus:border-[#0B4F6C] focus:bg-[#FFFFFF] rounded-lg outline-none text-base font-medium text-[#0F172A] tabular-nums transition-colors"
                                         />
                                     </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <label className="block text-xs font-black uppercase tracking-widest text-slate-400">End Date</label>
+                                <div className="space-y-1.5">
+                                    <label className="block text-[11px] font-medium uppercase tracking-wider text-[#475569]">End Date</label>
                                     <div className="relative">
-                                        <Calendar size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <Calendar size={18} strokeWidth={1.75} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
                                         <input
                                             type="date"
                                             required
@@ -262,18 +262,17 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                             min={startDate || todayStr}
                                             value={endDate}
                                             onChange={(e) => handleEndDateChange(e.target.value)}
-                                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 focus:border-[#FF6B35] focus:bg-white rounded-2xl outline-none font-bold text-slate-800 placeholder:text-slate-400 transition-all focus:ring-0 text-sm"
+                                            className="w-full min-h-11 pl-10 pr-3 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] focus:border-[#0B4F6C] focus:bg-[#FFFFFF] rounded-lg outline-none text-base font-medium text-[#0F172A] tabular-nums transition-colors"
                                         />
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Budget & Travelers */}
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="block text-xs font-black uppercase tracking-widest text-slate-400">Budget (INR)</label>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="space-y-1.5">
+                                    <label className="block text-[11px] font-medium uppercase tracking-wider text-[#475569]">Budget (INR)</label>
                                     <div className="relative">
-                                        <CurrencyInr size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <IndianRupee size={18} strokeWidth={1.75} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
                                         <input
                                             type="number"
                                             required
@@ -282,14 +281,14 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                             value={budget}
                                             onChange={(e) => setBudget(e.target.value)}
                                             placeholder="1000"
-                                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 focus:border-[#FF6B35] focus:bg-white rounded-2xl outline-none font-bold text-slate-800 placeholder:text-slate-400 transition-all focus:ring-0"
+                                            className="w-full min-h-11 pl-10 pr-3 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] focus:border-[#0B4F6C] focus:bg-[#FFFFFF] rounded-lg outline-none text-base font-medium text-[#0F172A] tabular-nums placeholder:text-[#475569] transition-colors"
                                         />
                                     </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <label className="block text-xs font-black uppercase tracking-widest text-slate-400">Travelers</label>
+                                <div className="space-y-1.5">
+                                    <label className="block text-[11px] font-medium uppercase tracking-wider text-[#475569]">Travelers</label>
                                     <div className="relative">
-                                        <Users size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <Users size={18} strokeWidth={1.75} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" />
                                         <input
                                             type="number"
                                             required
@@ -298,19 +297,18 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                             value={travelerCount}
                                             onChange={(e) => setTravelerCount(e.target.value)}
                                             placeholder="1"
-                                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 focus:border-[#FF6B35] focus:bg-white rounded-2xl outline-none font-bold text-slate-800 placeholder:text-slate-400 transition-all focus:ring-0"
+                                            className="w-full min-h-11 pl-10 pr-3 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] focus:border-[#0B4F6C] focus:bg-[#FFFFFF] rounded-lg outline-none text-base font-medium text-[#0F172A] tabular-nums placeholder:text-[#475569] transition-colors"
                                         />
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Action Buttons */}
-                            <div className="pt-4 flex gap-4">
+                            <div className="pt-2 flex gap-3">
                                 {!isLoading && (
                                     <button
                                         type="button"
                                         onClick={onClose}
-                                        className="flex-1 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-colors text-sm"
+                                        className="flex-1 min-h-11 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] font-semibold rounded-lg transition-colors text-sm"
                                     >
                                         Cancel
                                     </button>
@@ -318,16 +316,16 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                 <button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="flex-[2] py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl shadow-xl shadow-slate-900/10 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-80 disabled:cursor-not-allowed"
+                                    className="flex-[2] min-h-11 py-2.5 px-4 bg-[#0B4F6C] hover:bg-[#083D54] text-white font-semibold rounded-lg flex items-center justify-center gap-2 text-sm transition-colors disabled:opacity-80 disabled:cursor-not-allowed"
                                 >
                                     {isLoading ? (
                                         <>
-                                            <SpinnerGap size={18} className="animate-spin text-white" />
+                                            <Loader2 size={17} strokeWidth={1.75} className="animate-spin text-white" />
                                             <span>Creating Trip...</span>
                                         </>
                                     ) : (
                                         <>
-                                            <Sparkle size={18} weight="fill" className="text-amber-400" />
+                                            <Sparkles size={17} strokeWidth={1.75} />
                                             <span>{tripId ? 'Save Trip Details' : 'Create Trip'}</span>
                                         </>
                                     )}
@@ -335,18 +333,11 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                             </div>
                         </form>
 
-                        {/* Loading Overlay Decor */}
                         {isLoading && (
-                            <div className="absolute inset-0 bg-white/70 backdrop-blur-[1px] flex flex-col items-center justify-center p-8 text-center z-20">
-                                <motion.div
-                                    animate={{ rotate: 360 }}
-                                    transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
-                                    className="text-[#FF6B35] mb-4"
-                                >
-                                    <Sparkle size={48} weight="fill" />
-                                </motion.div>
-                                <h4 className="text-lg font-black text-slate-950">Setting up your trip...</h4>
-                                <p className="text-xs text-slate-500 max-w-xs mt-2 leading-relaxed">
+                            <div className="absolute inset-0 bg-[#FFFFFF]/90 flex flex-col items-start justify-center p-6 text-left z-20">
+                                <Loader2 size={28} strokeWidth={1.75} className="animate-spin text-[#0B4F6C] mb-3" />
+                                <h4 className="text-base font-bold text-[#0F172A]">Setting up your trip...</h4>
+                                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                                     Creating your day-by-day workspace so you can plan activities and track expenses.
                                 </p>
                             </div>

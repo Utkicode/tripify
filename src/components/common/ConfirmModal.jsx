@@ -1,7 +1,7 @@
-import React from'react';
-import { motion, AnimatePresence } from'framer-motion';
-import { Warning, Trash, Info, SpinnerGap } from'@phosphor-icons/react';
-import { createPortal } from'react-dom';
+import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { AlertTriangle, Info, Loader2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
 
 const ConfirmModal = ({
     isOpen,
@@ -9,13 +9,13 @@ const ConfirmModal = ({
     onConfirm,
     title,
     message,
-    confirmLabel ="Delete",
-    cancelLabel ="Cancel",
+    confirmLabel = "Delete",
+    cancelLabel = "Cancel",
     isDestructive = true,
     isLoading = false,
-    errorMessage =''
+    errorMessage = ''
 }) => {
-    if (typeof document ==='undefined') return null;
+    if (typeof document === 'undefined') return null;
 
     return createPortal(
         <AnimatePresence>
@@ -24,31 +24,32 @@ const ConfirmModal = ({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+                    className="fixed inset-0 z-[9999] flex items-end justify-center p-0"
                 >
                     {/* Backdrop */}
                     <div
-                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/40"
                         onClick={onClose}
                     />
 
-                    {/* Modal */}
+                    {/* Bottom Sheet */}
                     <motion.div
-                        initial={{ scale: 0.95, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0.95, opacity: 0 }}
-                        className="bg-white w-full max-w-sm rounded-2xl p-6 relative z-10 shadow-2xl overflow-hidden border border-slate-100"
+                        initial={{ y: '100%' }}
+                        animate={{ y: 0 }}
+                        exit={{ y: '100%' }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="bg-[#FFFFFF] w-full max-w-md rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 border-t border-x border-[#E2E8F0] text-left"
                     >
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${isDestructive ?'bg-red-50 text-red-600' :'bg-orange-50 text-[#FF6B35]'}`}>
-                            {isDestructive ? <Warning size={24} /> : <Info size={24} />}
+                        <div className={`w-10 h-10 rounded-lg border border-[#E2E8F0] flex items-center justify-center mb-3 ${isDestructive ? 'bg-[#F1F5F9] text-[#DC2626]' : 'bg-[#F1F5F9] text-[#0B4F6C]'}`}>
+                            {isDestructive ? <AlertTriangle size={20} strokeWidth={1.75} /> : <Info size={20} strokeWidth={1.75} />}
                         </div>
 
-                        <h3 className="text-xl font-bold text-slate-900 mb-2">{title}</h3>
-                        <p className="text-slate-500 mb-6 leading-relaxed">
+                        <h3 className="text-lg font-bold text-[#0F172A] mb-1.5 tracking-tight">{title}</h3>
+                        <p className="text-sm text-[#475569] mb-5 leading-relaxed">
                             {message}
                         </p>
                         {errorMessage && (
-                            <div className="mb-4 rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+                            <div className="mb-4 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] px-3 py-2 text-sm font-medium text-[#DC2626]">
                                 {errorMessage}
                             </div>
                         )}
@@ -57,28 +58,25 @@ const ConfirmModal = ({
                             <button
                                 onClick={onClose}
                                 disabled={isLoading}
-                                className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors disabled:opacity-60"
+                                className="flex-1 min-h-11 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] font-semibold rounded-lg transition-colors disabled:opacity-60 text-sm"
                             >
                                 {cancelLabel}
                             </button>
                             <button
                                 onClick={onConfirm}
                                 disabled={isLoading}
-                                className={`flex-1 py-3 text-white font-bold rounded-xl shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${isDestructive
-                                    ?'bg-red-500 hover:bg-red-600 shadow-red-500/30'
-                                    :'bg-[#FF6B35] hover:bg-[#E8553D] shadow-orange-500/30'
+                                className={`flex-1 min-h-11 py-2.5 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 text-sm ${isDestructive
+                                    ? 'bg-[#DC2626] hover:bg-[#991B1B]'
+                                    : 'bg-[#0B4F6C] hover:bg-[#083D54]'
                                     } disabled:opacity-70 disabled:cursor-not-allowed`}
                             >
                                 {isLoading ? (
                                     <>
-                                        <SpinnerGap size={18} className="animate-spin" />
+                                        <Loader2 size={16} strokeWidth={1.75} className="animate-spin" />
                                         Working...
                                     </>
                                 ) : (
-                                    <>
-                                        {isDestructive && <Trash size={18} />}
-                                        {confirmLabel}
-                                    </>
+                                    confirmLabel
                                 )}
                             </button>
                         </div>

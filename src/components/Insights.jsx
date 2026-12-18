@@ -19,8 +19,8 @@ const Insights = ({ days }) => {
     };
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 md:col-span-2 h-96">
+        <div className="grid grid-cols-1 gap-4">
+            <div className="bg-[#FFFFFF] p-4 rounded-xl border border-[#E2E8F0] h-80">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={getDailyData()} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -28,15 +28,15 @@ const Insights = ({ days }) => {
                         <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
                         <Tooltip cursor={{ fill: '#f8fafc' }} />
                         <Legend />
-                        <Bar dataKey="Transport" stackId="a" fill="#3b82f6" radius={[0, 0, 4, 4]} />
-                        <Bar dataKey="Stay" stackId="a" fill="#8b5cf6" />
-                        <Bar dataKey="Activity" stackId="a" fill="#f59e0b" />
-                        <Bar dataKey="Food" stackId="a" fill="#10b981" />
-                        <Bar dataKey="Misc" stackId="a" fill="#64748b" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="Transport" stackId="a" fill="#0F172A" radius={[0, 0, 4, 4]} />
+                        <Bar dataKey="Stay" stackId="a" fill="#0B4F6C" />
+                        <Bar dataKey="Activity" stackId="a" fill="#F59E0B" />
+                        <Bar dataKey="Food" stackId="a" fill="#D97706" />
+                        <Bar dataKey="Misc" stackId="a" fill="#64748B" radius={[4, 4, 0, 0]} />
                     </BarChart>
                 </ResponsiveContainer>
             </div>
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-80">
+            <div className="bg-[#FFFFFF] p-4 rounded-xl border border-[#E2E8F0] h-72">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <Pie data={getCategoryData()} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">

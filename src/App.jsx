@@ -1,37 +1,26 @@
-import { useState, useEffect, Suspense, lazy } from'react';
-import { ArrowsClockwise } from'@phosphor-icons/react';
-import { signOut } from"firebase/auth";
-import { collection, query, onSnapshot, addDoc, deleteDoc, doc, where, getDoc } from"firebase/firestore";
-import { auth, db } from'./firebase.js';
-import { appId, SITE_URL } from'./constants.js';
-import { sendNotification } from'./services/notificationService';
-import { useProfile } from'./context/ProfileContext';
+import { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import { signOut } from "firebase/auth";
+import { collection, query, onSnapshot, addDoc, deleteDoc, doc, where, getDoc } from "firebase/firestore";
+import { auth, db } from './firebase.js';
+import { appId } from './constants.js';
+import { sendNotification } from './services/notificationService';
+import { useProfile } from './context/ProfileContext';
 
 // --- Lazy Load Components for Performance ---
-const Auth = lazy(() => import('./components/Auth'));
-const LandingPage = lazy(() => import('./components/LandingPage'));
-const TripList = lazy(() => import('./components/TripList'));
 const TripDetail = lazy(() => import('./components/TripDetail'));
-const Dashboard = lazy(() => import('./components/Dashboard'));
 const Layout = lazy(() => import('./components/Layout'));
-const PublicLayout = lazy(() => import('./components/common/PublicLayout'));
-const Features = lazy(() => import('./components/Features'));
-
-const About = lazy(() => import('./components/About'));
 const VerifyEmail = lazy(() => import('./components/VerifyEmail'));
 const ProfileCompletion = lazy(() => import('./components/ProfileCompletion'));
-const Profile = lazy(() => import('./components/Profile'));
-const ProTips = lazy(() => import('./components/ProTips'));
-const GlobalExpenses = lazy(() => import('./components/GlobalExpenses'));
-const AppPrivacy = lazy(() => import('./components/AppPrivacy'));
-const TermsOfService = lazy(() => import('./components/TermsOfService'));
 const NewTripModal = lazy(() => import('./components/NewTripModal'));
 
-import AuthActionHandler from'./components/AuthActionHandler';
-import { AppLoadingSkeleton } from'./components/common/LoadingSkeleton';
-import SEO from'./components/common/SEO';
-import { useConfirm } from'./context/ConfirmContext';
+import AuthActionHandler from './components/AuthActionHandler';
+import { AppLoadingSkeleton } from './components/common/LoadingSkeleton';
+import { useConfirm } from './context/ConfirmContext';
 import AuthLoadingTransition from './components/AuthLoadingTransition';
+import PublicViews from './components/PublicViews';
+import TripAccessDenied from './components/TripAccessDenied';
+import AppSEO from './components/AppSEO';
+import AuthenticatedViews from './components/AuthenticatedViews';
 
 export default function App() {
   // --- Check for Firebase Auth Actions (Email Verify / Password Reset) ---
@@ -88,9 +77,24 @@ export default function App() {
   const [targetTab, setTargetTab] = useState(null);
   const [tripsList, setTripsList] = useState([]);
   const [tripLoading, setTripLoading] = useState(true);
+  const [loadedTripsUid, setLoadedTripsUid] = useState(null);
   const [newTripModalConfig, setNewTripModalConfig] = useState({ isOpen: false, tripId: null });
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [hasStartedTransition, setHasStartedTransition] = useState(false);
+  const prevAuthUidRef = useRef(null);
+
+  // Redirect to dashboard when transitioning from unauthenticated -> authenticated
+  useEffect(() => {
+    const currentUid = user?.uid || null;
+    if (!prevAuthUidRef.current && currentUid) {
+      const hasTripParam = new URLSearchParams(window.location.search).has('trip');
+      if (!hasTripParam) {
+        setCurrentTripId(null);
+        setCurrentView('dashboard');
+      }
+    }
+    prevAuthUidRef.current = currentUid;
+  }, [user?.uid]);
 
   useEffect(() => {
     if (user && isProfileComplete && (!user.email || user.emailVerified)) {
@@ -108,6 +112,7 @@ export default function App() {
   useEffect(() => {
     if (!user || !isProfileComplete) {
       setTripsList([]);
+      setLoadedTripsUid(null);
       setTripLoading(false);
       return;
     }
@@ -127,14 +132,20 @@ export default function App() {
         ...doc.data()
       }));
       setTripsList(tripsData);
+      setLoadedTripsUid(user.uid);
       setTripLoading(false);
     }, (error) => {
       console.error("Error fetching trips:", error);
+      setLoadedTripsUid(user.uid);
       setTripLoading(false);
     });
 
     return () => unsubscribe();
   }, [user, isProfileComplete]);
+
+  const effectiveTripLoading = Boolean(
+    user && isProfileComplete && (tripLoading || loadedTripsUid !== user.uid)
+  );
 
   const handleLogout = async () => {
     try {
@@ -226,7 +237,7 @@ export default function App() {
   if (isTransitioning) {
     return (
       <AuthLoadingTransition
-        isDataReady={!tripLoading}
+        isDataReady={!effectiveTripLoading}
         destination={transitionDestination}
         onTransitionComplete={() => setIsTransitioning(false)}
       />
@@ -237,28 +248,7 @@ export default function App() {
   // If no user is logged in OR we are explicitly on a public route that we want to show even if logged in 
   // (though usually we'd redirect logged in users to dash, let's keep it simple: if (!user), show public site).
   if (!user) {
-    if (currentView ==='dashboard') {
-      return (
-        <Suspense fallback={<AppLoadingSkeleton />}>
-          <LandingPage currentView={currentView} setCurrentView={setCurrentView} />
-        </Suspense>
-      );
-    }
-
-    // For other public views (features, about, etc.), use the PublicLayout
-    return (
-      <Suspense fallback={<AppLoadingSkeleton />}>
-        <PublicLayout setCurrentView={setCurrentView} currentView={currentView}>
-          {currentView ==='features' && <Features />}
-          {currentView ==='about' && <About setCurrentView={setCurrentView} />}
-          {currentView ==='protips' && <ProTips />}
-          {currentView ==='privacy' && <AppPrivacy />}
-          {currentView ==='terms' && <TermsOfService />}
-          {/* Fallback to Landing if unknown view or is a SEO landing view */}
-          {['features','about','protips','privacy','terms'].indexOf(currentView) === -1 && <LandingPage currentView={currentView} setCurrentView={setCurrentView} />}
-        </PublicLayout>
-      </Suspense>
-    );
+    return <PublicViews currentView={currentView} setCurrentView={setCurrentView} />;
   }
 
   // 1. Email Verification Check (Skip if no email, e.g. Phone Auth)
@@ -283,21 +273,18 @@ export default function App() {
   // If a specific trip is open, show the editor (Full screen mode)
   if (currentTripId) {
     // Verify user is a collaborator on this trip before rendering
-    if (!tripLoading) {
+    if (!effectiveTripLoading) {
       const isCollaborator = tripsList.some(t => t.id === currentTripId);
       if (!isCollaborator) {
         // User is not a collaborator — show access denied
         return (
-          <div className="flex items-center justify-center h-screen">
-            <div className="text-center">
-              <h2 className="text-xl font-semibold text-slate-700">Access Denied</h2>
-              <p className="text-slate-500 mt-2">You don't have access to this trip.</p>
-              <button onClick={() => { window.history.pushState({}, '', '/'); setCurrentTripId(null); setCurrentView('trips'); }}
-                className="mt-4 px-4 py-2 bg-slate-900 text-white rounded-lg">
-                Go to My Trips
-              </button>
-            </div>
-          </div>
+          <TripAccessDenied
+            onGoToTrips={() => {
+              window.history.pushState({}, '', '/');
+              setCurrentTripId(null);
+              setCurrentView('trips');
+            }}
+          />
         );
       }
     }
@@ -326,71 +313,20 @@ export default function App() {
         tripsList={tripsList}
       >
         {/* --- Global SEO & View-Specific SEO --- */}
-        <SEO
-          title={
-            currentView ==='dashboard' ?'Dashboard' :
-              currentView ==='about' ?'About Us' :
-                currentView ==='profile' ?'My Profile' :
-                  currentView ==='protips' ?'Pro Tips' :
-                    currentView ==='travel-expense-tracker' ?'Best Travel Expense Tracker & Split Bill App' :
-                      currentView ==='group-trip-planner' ?'Group Trip Planner & Organizer' :
-                        currentView ==='vacation-budget-app' ?'Vacation Budget Planner & Calculator' :
-                          currentView ==='itinerary-builder' ?'Free Travel Itinerary Builder' :'Trip Planner'
-          }
-          description={
-            currentView ==='travel-expense-tracker' ?'Track shared travel expenses, split bills instantly, and manage your vacation budget with TravelCFO. The best free app for group travel costs.' :
-              currentView ==='group-trip-planner' ?'Collaborate on trip itineraries with friends in real-time. Vote on activities, share documents, and plan the perfect group trip together.' :
-                currentView ==='vacation-budget-app' ?'Calculate your travel costs, set daily limits, and stay on budget. Visual analytics for your flight, hotel, and food expenses.' :
-                  currentView ==='itinerary-builder' ?'Build detailed day-by-day travel itineraries. Drag and drop activities, add maps, and export your travel plan to PDF.' :"TravelCFO is the smartest way to plan trips, track expenses, and manage travel budgets. Free, private, and secure."
-          }
-          keywords={
-            currentView ==='travel-expense-tracker' ?'travel expense tracker, split bills, travel budget, cost sharing, expense manager' :
-              currentView ==='group-trip-planner' ?'group travel, plan trip with friends, collaborative itinerary, travel organizer' :
-                currentView ==='vacation-budget-app' ?'vacation cost, holiday budget, travel finance, trip calculator' :
-                  currentView ==='itinerary-builder' ?'trip itinerary, travel schedule, daily planner, travel map' :'travel planner, expense tracker, group travel, itinerary builder'
-          }
-          canonical={`${SITE_URL}/?view=${currentView}`}
+        <AppSEO currentView={currentView} />
+
+        <AuthenticatedViews
+          currentView={currentView}
+          setCurrentView={setCurrentView}
+          user={user}
+          tripsList={tripsList}
+          tripLoading={effectiveTripLoading}
+          setCurrentTripId={setCurrentTripId}
+          createNewTrip={createNewTrip}
+          deleteTrip={deleteTrip}
+          setTargetTab={setTargetTab}
+          handleLogout={handleLogout}
         />
-
-        {currentView ==='dashboard' && (
-          <Dashboard
-            user={user}
-            tripsList={tripsList}
-            setCurrentTripId={setCurrentTripId}
-            createNewTrip={createNewTrip}
-            deleteTrip={deleteTrip}
-            setCurrentView={setCurrentView}
-            setTargetTab={setTargetTab}
-          />
-        )}
-
-        {currentView ==='trips' && (
-          <TripList
-            tripsList={tripsList}
-            setCurrentTripId={setCurrentTripId}
-            createNewTrip={createNewTrip}
-            deleteTrip={deleteTrip}
-          />
-        )}
-
-        {currentView ==='about' && <About setCurrentView={setCurrentView} />}
-        {currentView ==='profile' && <Profile user={user} onLogout={handleLogout} />}
-        {currentView ==='protips' && <ProTips />}
-        {currentView ==='privacy' && <AppPrivacy />}
-        {currentView ==='terms' && <TermsOfService />}
-
-        {/* Placeholders for upcoming sections */}
-        {currentView ==='expenses' && (
-          <GlobalExpenses tripsList={tripsList} setCurrentView={setCurrentView} />
-        )}
-
-        {currentView ==='settings' && (
-          <div className="flex flex-col items-center justify-center h-64 text-slate-400">
-            <div className="text-4xl mb-4">🚧</div>
-            <h2 className="text-xl font-bold text-slate-600">Coming Soon</h2>
-            <p>This module is under development.</p>
-          </div>
-        )}
 
       </Layout>
       <NewTripModal

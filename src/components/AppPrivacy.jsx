@@ -1,80 +1,73 @@
-import React from'react';
-import { Shield } from'@phosphor-icons/react';
+import React from 'react';
+import { Shield } from 'lucide-react';
 
 const AppPrivacy = () => {
+    const sections = [
+        {
+            num: '01',
+            title: 'Information We Collect',
+            body: "We collect information you provide directly to us when you create an account, plan a trip, or communicate with us. This includes your name, email address, and trip details. We also collect your browser's User-Agent string when you submit feedback, which helps us diagnose technical issues. This is only collected when you explicitly submit feedback and is not used for tracking."
+        },
+        {
+            num: '02',
+            title: 'How We Use Your Information',
+            body: 'We use the information we collect to operate, maintain, and improve our services, including personalization of your travel experience and sending you technical notices and support messages.'
+        },
+        {
+            num: '03',
+            title: 'Data Security',
+            body: 'We implement reasonable security measures to protect your personal information from unauthorized access, use, or disclosure. However, no internet transmission is completely secure, and we cannot guarantee the security of your data.'
+        },
+        {
+            num: '04',
+            title: 'Cookies',
+            body: 'We may use cookies and similar technologies to collect information about your interactions with our service and to maintain your session personalization.'
+        }
+    ];
+
     return (
-        <div className="max-w-5xl mx-auto py-12 px-6">
-            <div className="mb-16 text-center relative">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 0/20 blur-[80px] rounded-full z-0 pointer-events-none"></div>
-                <div className="inline-block p-4 bg-white/50 backdrop-blur-xl rounded-[2rem] shadow-lg shadow-blue-500/20 mb-6 border border-white/60 relative z-10">
-                    <Shield size={48} className="text-[#1A1A1A]" strokeWidth={1.5} />
+        <div className="bg-[#F8F9FA] text-left overflow-x-hidden pb-6">
+            <div className="pt-2 pb-5 border-b border-[#E2E8F0]">
+                <div className="inline-flex items-center justify-center w-10 h-10 bg-[#F1F5F9] rounded-lg mb-3 border border-[#E2E8F0]">
+                    <Shield size={20} className="text-[#0B4F6C]" strokeWidth={1.75} />
                 </div>
-                <h1 className="text-5xl md:text-6xl font-black text-slate-900 tracking-tighter mb-4 relative z-10">
-                    Privacy <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Policy</span>
+                <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight mb-1">
+                    Privacy Policy
                 </h1>
-                <p className="text-slate-500 text-lg font-medium relative z-10">Last updated: {new Date().toLocaleDateString()}</p>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] tabular-nums">
+                    Last updated: {new Date().toLocaleDateString()}
+                </p>
             </div>
 
-            <div className="bg-white/60 backdrop-blur-xl rounded-[3rem] p-8 md:p-12 border border-white/60 shadow-xl shadow-slate-200/50 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-96 h-96 /50 rounded-full blur-[100px] -mr-20 -mt-20 pointer-events-none"></div>
-
-                <div className="space-y-12 text-slate-600 leading-relaxed relative z-10">
-                    <section>
-                        <h2 className="text-2xl font-black text-slate-900 mb-4 flex items-center gap-3">
-                            <span className="flex items-center justify-center w-8 h-8 rounded-full  text-[#1A1A1A] text-sm font-bold">1</span>
-                            Information We Collect
-                        </h2>
-                        <p className="text-lg font-medium">
-                            We collect information you provide directly to us when you create an account, plan a trip, or communicate with us.
-                            This includes your name, email address, and trip details.
-                            We also collect your browser's User-Agent string when you submit feedback, which helps us diagnose technical issues. This is only collected when you explicitly submit feedback and is not used for tracking.
+            <div className="divide-y divide-[#E2E8F0] border-b border-[#E2E8F0]">
+                {sections.map((section) => (
+                    <section key={section.num} className="py-4">
+                        <div className="flex items-baseline gap-2.5 mb-1.5">
+                            <span className="text-[11px] font-bold text-[#0B4F6C] tabular-nums">{section.num}</span>
+                            <h2 className="text-base font-bold text-[#0F172A] tracking-tight">
+                                {section.title}
+                            </h2>
+                        </div>
+                        <p className="text-sm text-[#475569] leading-relaxed">
+                            {section.body}
                         </p>
                     </section>
-
-                    <section>
-                        <h2 className="text-2xl font-black text-slate-900 mb-4 flex items-center gap-3">
-                            <span className="flex items-center justify-center w-8 h-8 rounded-full  text-[#1A1A1A] text-sm font-bold">2</span>
-                            How We Use Your Information
-                        </h2>
-                        <p className="text-lg font-medium">
-                            We use the information we collect to operate, maintain, and improve our services, including personalization of your
-                            travel experience and sending you technical notices and support messages.
-                        </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-black text-slate-900 mb-4 flex items-center gap-3">
-                            <span className="flex items-center justify-center w-8 h-8 rounded-full  text-[#1A1A1A] text-sm font-bold">3</span>
-                            Data Security
-                        </h2>
-                        <p className="text-lg font-medium">
-                            We implement reasonable security measures to protect your personal information from unauthorized access, use, or disclosure.
-                            However, no internet transmission is completely secure, and we cannot guarantee the security of your data.
-                        </p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-black text-slate-900 mb-4 flex items-center gap-3">
-                            <span className="flex items-center justify-center w-8 h-8 rounded-full  text-[#1A1A1A] text-sm font-bold">4</span>
-                            Cookies
-                        </h2>
-                        <p className="text-lg font-medium">
-                            We may use cookies and similar technologies to collect information about your interactions with our service and to maintain
-                            your session personalization.
-                        </p>
-                    </section>
-
-                    <section className="/80 backdrop-blur rounded-[2rem] p-8 border border-slate-100">
-                        <h2 className="text-2xl font-black text-slate-900 mb-4">Contact Us</h2>
-                        <p className="text-lg font-medium mb-4">
-                            If you have any questions about this Privacy Policy, please contact us at:
-                        </p>
-                        <a href="mailto:support@travelcfo.app" className="inline-flex items-center gap-2 text-[#1A1A1A] font-bold hover:underline text-xl">
-                            support@travelcfo.app
-                        </a>
-                    </section>
-                </div>
+                ))}
             </div>
+
+            <section className="pt-5">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">Support</p>
+                <h2 className="text-base font-bold text-[#0F172A] tracking-tight mb-1.5">Contact Us</h2>
+                <p className="text-sm text-[#475569] leading-relaxed mb-2">
+                    If you have any questions about this Privacy Policy, please contact us at:
+                </p>
+                <a
+                    href="mailto:support@travelcfo.app"
+                    className="min-h-11 inline-flex items-center text-sm text-[#0B4F6C] font-semibold underline underline-offset-2 break-all"
+                >
+                    support@travelcfo.app
+                </a>
+            </section>
         </div>
     );
 };

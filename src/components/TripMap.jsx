@@ -1,149 +1,650 @@
-import React, { useEffect, useState } from'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from'react-leaflet';
-import'leaflet/dist/leaflet.css';
-import { MapPin } from'@phosphor-icons/react';
-import L from'leaflet';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, ZoomControl, useMap } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import { MapPin, Navigation, Plus, Search, X, Check, ArrowUpRight, Loader2, LocateFixed } from 'lucide-react';
+import L from 'leaflet';
 
-// Fix for default marker icon in Leaflet + React
-import icon from'leaflet/dist/images/marker-icon.png';
-import iconShadow from'leaflet/dist/images/marker-shadow.png';
+const createNumberedIcon = (num, isFocused = false) =>
+    L.divIcon({
+        className: 'custom-numbered-pin',
+        html: `<div style="width:28px;height:28px;border-radius:9999px;background:${isFocused ? '#0F172A' : '#0B4F6C'};color:#ffffff;border:2px solid #ffffff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 2px 6px rgba(15,23,42,0.28);">${num}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14]
+    });
 
-let DefaultIcon = L.icon({
-    iconUrl: icon,
-    shadowUrl: iconShadow,
-    iconSize: [25, 41],
-    iconAnchor: [12, 41]
+const searchPinIcon = L.divIcon({
+    className: 'custom-search-pin',
+    html: `<div style="width:26px;height:26px;border-radius:9999px;background:#D97706;color:#ffffff;border:2px solid #ffffff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 2px 8px rgba(15,23,42,0.35);">★</div>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+    popupAnchor: [0, -13]
 });
 
-L.Marker.prototype.options.icon = DefaultIcon;
+const DEFAULT_FALLBACK_COORDS = [20.5937, 78.9629];
 
-const LONDON_COORDS = [51.505, -0.09];
+const TILE_PROVIDERS = [
+    {
+        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+    },
+    {
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+    }
+];
 
-// Helper to fit bounds
-const MapController = ({ locations, selectedLocation }) => {
-    const map = useMap();
+const parseCoords = (loc) => {
+    if (!loc) return null;
+    const lat = Number(loc.lat);
+    const lon = Number(loc.lon ?? loc.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0)) return null;
+    return { lat, lon };
+};
 
-    useEffect(() => {
-        if (selectedLocation) {
-            map.flyTo([selectedLocation.lat, selectedLocation.lon], 14);
-        } else if (locations.length > 0) {
-            const bounds = L.latLngBounds(locations.map(l => [l.lat, l.lon]));
-            map.fitBounds(bounds, { padding: [50, 50] });
+// Geocode with Photon first, then fall back to Nominatim if needed
+const geocodePlace = async (queryText) => {
+    const q = queryText.trim();
+    if (!q) return null;
+
+    try {
+        const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`);
+        if (res.ok) {
+            const data = await res.json();
+            const feature = data?.features?.[0];
+            if (feature?.geometry?.coordinates) {
+                const [lon, lat] = feature.geometry.coordinates;
+                const props = feature.properties || {};
+                let name = props.name;
+                if (!name && props.street) {
+                    name = props.housenumber ? `${props.housenumber} ${props.street}` : props.street;
+                }
+                const parts = [];
+                if (name) parts.push(name);
+                const cityOrTown = props.city || props.town || props.village;
+                if (cityOrTown && cityOrTown !== name) parts.push(cityOrTown);
+                if (props.state && props.state !== name && props.state !== cityOrTown) parts.push(props.state);
+                if (props.country && props.country !== name) parts.push(props.country);
+                const address = parts.join(', ') || q;
+                return {
+                    lat: Number(lat),
+                    lon: Number(lon),
+                    name: name || address.split(',')[0],
+                    address
+                };
+            }
         }
-    }, [locations, selectedLocation, map]);
+    } catch {
+        // Fall through to Nominatim
+    }
+
+    try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`);
+        if (res.ok) {
+            const results = await res.json();
+            if (Array.isArray(results) && results.length > 0) {
+                const first = results[0];
+                const lat = Number(first.lat);
+                const lon = Number(first.lon);
+                if (Number.isFinite(lat) && Number.isFinite(lon)) {
+                    const address = first.display_name || q;
+                    return {
+                        lat,
+                        lon,
+                        name: first.name || address.split(',')[0],
+                        address
+                    };
+                }
+            }
+        }
+    } catch {
+        // Both geocoders failed
+    }
 
     return null;
 };
 
-const TripMap = ({ days = [] }) => {
+const MapController = ({ locations, selectedLocation, fallbackCenter, recenterKey }) => {
+    const map = useMap();
+
+    // Ensure Leaflet recalculates size on mount and container changes (critical on mobile)
+    useEffect(() => {
+        const container = map.getContainer();
+        const invalidate = () => {
+            try {
+                map.invalidateSize({ animate: false });
+            } catch {
+                // Ignore if unmounted
+            }
+        };
+
+        invalidate();
+        const t1 = setTimeout(invalidate, 150);
+        const t2 = setTimeout(invalidate, 400);
+
+        let observer = null;
+        if (typeof ResizeObserver !== 'undefined' && container) {
+            observer = new ResizeObserver(invalidate);
+            observer.observe(container);
+        }
+
+        return () => {
+            clearTimeout(t1);
+            clearTimeout(t2);
+            if (observer) observer.disconnect();
+        };
+    }, [map]);
+
+    useEffect(() => {
+        map.whenReady(() => {
+            try {
+                map.invalidateSize({ animate: false });
+                if (selectedLocation && Number.isFinite(selectedLocation.lat) && Number.isFinite(selectedLocation.lon)) {
+                    map.flyTo([selectedLocation.lat, selectedLocation.lon], 15, { duration: 0.5 });
+                } else if (locations.length > 0) {
+                    const bounds = L.latLngBounds(locations.map(l => [l.lat, l.lon]));
+                    if (bounds.isValid()) {
+                        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+                    }
+                } else if (fallbackCenter && Number.isFinite(fallbackCenter[0]) && Number.isFinite(fallbackCenter[1])) {
+                    map.setView(fallbackCenter, 12);
+                }
+            } catch (err) {
+                console.error('Map viewport update error:', err);
+            }
+        });
+    }, [locations, selectedLocation, fallbackCenter, recenterKey, map]);
+
+    return null;
+};
+
+const getDirectionsUrl = (lat, lon) =>
+    `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}`;
+
+const TripMap = ({
+    days = [],
+    destination = '',
+    focusedLocation = null,
+    clearFocusedLocation = null,
+    onAddPlaceToDay = null,
+    onGoToDay = null,
+    isCompleted = false,
+}) => {
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearching, setIsSearching] = useState(false);
-    const [selectedLocation, setSelectedLocation] = useState(null);
+    const [searchError, setSearchError] = useState('');
+    const [searchResult, setSearchResult] = useState(null);
+    const [activeFocus, setActiveFocus] = useState(null);
+    const [selectedDayFilter, setSelectedDayFilter] = useState('all');
+    const [targetAddDayId, setTargetAddDayId] = useState(days[0]?.id ? String(days[0].id) : '');
+    const [isAddingPlace, setIsAddingPlace] = useState(false);
+    const [addedSuccess, setAddedSuccess] = useState(false);
+    const [fallbackCenter, setFallbackCenter] = useState(DEFAULT_FALLBACK_COORDS);
+    const [tileProviderIdx, setTileProviderIdx] = useState(0);
+    const [tilesUnavailable, setTilesUnavailable] = useState(false);
+    const [recenterKey, setRecenterKey] = useState(0);
+    const tileErrorCountRef = useRef(0);
 
-    // Extract valid locations from planner
-    const plannerLocations = days.flatMap(day =>
-        day.items
-            .filter(item => item.location && item.location.lat && item.location.lon)
-            .map(item => ({
-                ...item.location,
-                itemName: item.name,
-                dayName: day.dayName,
-                time: item.time,
-                id: item.id
-            }))
-    );
+    useEffect(() => {
+        if (days.length > 0 && !days.some(d => String(d.id) === String(targetAddDayId))) {
+            setTargetAddDayId(String(days[0].id));
+        }
+    }, [days, targetAddDayId]);
+
+    // Extract all pinned itinerary locations with safe coordinate parsing
+    const allLocations = useMemo(() => {
+        return days.flatMap((day, dayIndex) =>
+            (day.items || [])
+                .map(item => {
+                    const coords = parseCoords(item.location);
+                    if (!coords) return null;
+                    return {
+                        ...item.location,
+                        lat: coords.lat,
+                        lon: coords.lon,
+                        itemName: item.name || 'Activity',
+                        dayId: day.id,
+                        dayIndex,
+                        dayLabel: `Day ${dayIndex + 1}`,
+                        dayName: day.dayName || `Day ${dayIndex + 1}`,
+                        time: item.time || '',
+                        category: item.category || 'Activity',
+                        id: item.id
+                    };
+                })
+                .filter(Boolean)
+                .sort((a, b) => (a.time || '').localeCompare(b.time || ''))
+        );
+    }, [days]);
+
+    // Apply incoming focusedLocation from Itinerary tab
+    useEffect(() => {
+        const coords = parseCoords(focusedLocation);
+        if (coords) {
+            if (focusedLocation.dayId) {
+                setSelectedDayFilter(String(focusedLocation.dayId));
+            }
+            setActiveFocus({
+                lat: coords.lat,
+                lon: coords.lon,
+                name: focusedLocation.name || ''
+            });
+            if (clearFocusedLocation) clearFocusedLocation();
+        }
+    }, [focusedLocation, clearFocusedLocation]);
+
+    // Geocode destination once if no itinerary pins exist
+    useEffect(() => {
+        if (allLocations.length > 0 || !destination?.trim()) return;
+        let cancelled = false;
+        const cleanDest = destination.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        geocodePlace(cleanDest).then(found => {
+            if (!cancelled && found) {
+                setFallbackCenter([found.lat, found.lon]);
+            }
+        });
+        return () => { cancelled = true; };
+    }, [destination, allLocations.length]);
+
+    const filteredLocations = useMemo(() => {
+        if (selectedDayFilter === 'all') return allLocations;
+        return allLocations.filter(loc => String(loc.dayId) === String(selectedDayFilter));
+    }, [allLocations, selectedDayFilter]);
+
+    const unpinnedCount = useMemo(() => {
+        const targetDays = selectedDayFilter === 'all'
+            ? days
+            : days.filter(d => String(d.id) === String(selectedDayFilter));
+        return targetDays.reduce(
+            (sum, d) => sum + (d.items?.filter(i => !parseCoords(i.location)).length || 0),
+            0
+        );
+    }, [days, selectedDayFilter]);
+
+    const routePositions = useMemo(() => {
+        if (selectedDayFilter === 'all' || filteredLocations.length < 2) return [];
+        return filteredLocations.map(l => [l.lat, l.lon]);
+    }, [selectedDayFilter, filteredLocations]);
+
+    const markerIcons = useMemo(() => {
+        return filteredLocations.map((loc, idx) => {
+            const isFocused = Boolean(activeFocus && activeFocus.lat === loc.lat && activeFocus.lon === loc.lon);
+            return createNumberedIcon(idx + 1, isFocused);
+        });
+    }, [filteredLocations, activeFocus]);
+
+    const handleTileError = () => {
+        tileErrorCountRef.current += 1;
+        if (tileErrorCountRef.current >= 3) {
+            if (tileProviderIdx < TILE_PROVIDERS.length - 1) {
+                tileErrorCountRef.current = 0;
+                setTileProviderIdx(prev => prev + 1);
+            } else {
+                setTilesUnavailable(true);
+            }
+        }
+    };
+
+    const handleTileLoad = () => {
+        tileErrorCountRef.current = 0;
+        if (tilesUnavailable) setTilesUnavailable(false);
+    };
 
     const handleSearch = async (e) => {
         e.preventDefault();
         if (!searchQuery.trim()) return;
         setIsSearching(true);
+        setSearchError('');
+        setAddedSuccess(false);
         try {
-            const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(searchQuery)}&limit=1`);
-            const data = await response.json();
-            if (data && data.features && data.features.length > 0) {
-                const feature = data.features[0];
-                const [lon, lat] = feature.geometry.coordinates;
-                const props = feature.properties;
-                
-                let name = props.name;
-                if (!name && props.street) {
-                    name = props.housenumber ? `${props.housenumber} ${props.street}` : props.street;
-                }
-                
-                const nameParts = [];
-                if (name) nameParts.push(name);
-                const cityOrTown = props.city || props.town || props.village;
-                if (cityOrTown && cityOrTown !== name) nameParts.push(cityOrTown);
-                if (props.state && props.state !== name && props.state !== cityOrTown) nameParts.push(props.state);
-                if (props.country && props.country !== name) nameParts.push(props.country);
-                
-                const displayName = nameParts.join(', ');
-                
-                setSelectedLocation({
-                    lat,
-                    lon,
-                    name: displayName
-                });
+            const found = await geocodePlace(searchQuery);
+            if (found) {
+                setSearchResult(found);
+                setActiveFocus(found);
+            } else {
+                setSearchError('No matching place found. Try a broader name.');
             }
         } catch (error) {
             console.error("Map search error:", error);
+            setSearchError('Unable to search right now.');
         } finally {
             setIsSearching(false);
         }
     };
 
+    const handleAddSearchResultToDay = async () => {
+        if (!searchResult || !targetAddDayId || !onAddPlaceToDay || isAddingPlace) return;
+        setIsAddingPlace(true);
+        try {
+            await onAddPlaceToDay(targetAddDayId, searchResult);
+            setAddedSuccess(true);
+            setSelectedDayFilter(String(targetAddDayId));
+            setTimeout(() => {
+                setSearchResult(null);
+                setSearchQuery('');
+                setAddedSuccess(false);
+            }, 900);
+        } catch (err) {
+            console.error('Failed to add place to itinerary:', err);
+        } finally {
+            setIsAddingPlace(false);
+        }
+    };
+
+    const activeTileProvider = TILE_PROVIDERS[tileProviderIdx] || TILE_PROVIDERS[0];
+
     return (
-        <div className="relative w-full h-[600px]  rounded-[3rem] overflow-hidden border border-white/60 shadow-xl shadow-slate-200/50 z-0">
-            <div className="absolute top-0 left-0 w-full h-full pointer-events-none shadow-[inset_0_0_40px_rgba(0,0,0,0.05)] z-[500] rounded-[3rem]"></div>
+        <div className="space-y-3.5 text-left">
+            {/* Day Filter Strip */}
+            {days.length > 0 && (
+                <div className="flex items-center gap-2 overflow-x-auto flex-nowrap pb-1 scrollbar-hide">
+                    <button
+                        onClick={() => { setSelectedDayFilter('all'); setActiveFocus(null); setRecenterKey(k => k + 1); }}
+                        className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors shrink-0 inline-flex items-center gap-1.5 ${selectedDayFilter === 'all'
+                            ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
+                            : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                            }`}
+                    >
+                        <span>All Days</span>
+                        <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${selectedDayFilter === 'all' ? 'bg-white/20 text-white' : 'bg-[#FFFFFF] text-[#0F172A] border border-[#E2E8F0]'}`}>
+                            {allLocations.length}
+                        </span>
+                    </button>
+                    {days.map((day, idx) => {
+                        const pinCount = (day.items || []).filter(i => Boolean(parseCoords(i.location))).length;
+                        const active = String(selectedDayFilter) === String(day.id);
+                        return (
+                            <button
+                                key={day.id}
+                                onClick={() => { setSelectedDayFilter(String(day.id)); setActiveFocus(null); setRecenterKey(k => k + 1); }}
+                                className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap border transition-colors shrink-0 inline-flex items-center gap-1.5 ${active
+                                    ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
+                                    : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                    }`}
+                            >
+                                <span>Day {idx + 1}</span>
+                                {pinCount > 0 && (
+                                    <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#FFFFFF] text-[#0F172A] border border-[#E2E8F0]'}`}>
+                                        {pinCount}
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
 
-            <MapContainer center={LONDON_COORDS} zoom={13} scrollWheelZoom={true} className="h-full w-full z-0">
-                <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-
-                {/* Render Planner Markers */}
-                {plannerLocations.map((loc) => (
-                    <Marker key={loc.id} position={[loc.lat, loc.lon]}>
-                        <Popup className="oneui-popup">
-                            <div className="p-2 min-w-[160px] text-center">
-                                <p className="font-black text-slate-800 text-sm mb-1">{loc.itemName ||'Activity'}</p>
-                                <div className="text-[10px] font-bold text-white bg-slate-800 px-2 py-0.5 rounded-full inline-block mb-1">{loc.dayName}</div>
-                                <p className="text-xs text-[#1A1A1A] font-bold truncate">{loc.name}</p>
-                            </div>
-                        </Popup>
-                    </Marker>
-                ))}
-
-                {/* Render Search Marker if active */}
-                {selectedLocation && (
-                    <Marker position={[selectedLocation.lat, selectedLocation.lon]}>
-                        <Popup offset={[0, -20]} className="oneui-popup">
-                            <div className="text-center font-bold px-2 py-1">📍 Search Result</div>
-                        </Popup>
-                    </Marker>
-                )}
-
-                <MapController locations={plannerLocations} selectedLocation={selectedLocation} />
-            </MapContainer>
-
-            {/* Search Overlay */}
-            <div className="absolute top-6 right-6 z-[800] w-full max-w-sm">
-                <form onSubmit={handleSearch} className="bg-white/90 backdrop-blur-xl p-2 rounded-[2rem] shadow-xl border border-white/60 flex gap-2">
+            {/* Search Bar placed ABOVE map so it never covers Leaflet zoom controls or map on phone */}
+            <div className="space-y-1.5">
+                <form onSubmit={handleSearch} className="bg-[#FFFFFF] p-1.5 rounded-xl border border-[#E2E8F0] flex gap-1.5">
                     <input
                         type="text"
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search for places..."
-                        className="flex-1 bg-transparent border-none text-sm font-bold text-slate-800 focus:ring-0 px-4 placeholder:font-normal placeholder:text-slate-400"
+                        onChange={(e) => { setSearchQuery(e.target.value); if (searchError) setSearchError(''); }}
+                        placeholder="Search a place to pin or add..."
+                        className="flex-1 min-w-0 bg-transparent border-none text-base sm:text-sm font-medium text-[#0F172A] focus:ring-0 px-3 placeholder:text-[#475569] outline-none"
                     />
-                    <button type="submit" disabled={isSearching} className="bg-slate-900 hover:bg-blue-600 text-white p-3 rounded-full transition-all shadow-lg shadow-slate-900/20">
-                        {isSearching ? <span className="animate-spin block w-4 h-4 border-2 border-white/30 border-t-white rounded-full"></span> : <MapPin size={18} />}
+                    {searchQuery && (
+                        <button
+                            type="button"
+                            onClick={() => { setSearchQuery(''); setSearchResult(null); setSearchError(''); setActiveFocus(null); }}
+                            className="min-w-10 min-h-11 flex items-center justify-center text-[#475569] hover:text-[#0F172A]"
+                            aria-label="Clear search"
+                        >
+                            <X size={16} />
+                        </button>
+                    )}
+                    <button
+                        type="submit"
+                        disabled={isSearching}
+                        className="min-w-11 min-h-11 flex items-center justify-center shrink-0 bg-[#0B4F6C] hover:bg-[#083D54] text-white rounded-lg transition-colors"
+                        aria-label="Search location"
+                    >
+                        {isSearching ? <Loader2 size={17} className="animate-spin" /> : <Search size={17} />}
                     </button>
                 </form>
-                <div className="mt-3 bg-white/80 backdrop-blur-md px-4 py-2 rounded-full shadow-lg border border-white/50 text-[11px] font-bold text-slate-500 uppercase tracking-wide text-center w-fit ml-auto">
-                    {plannerLocations.length} Locations Pinned
+                {searchError && (
+                    <p className="text-xs font-medium text-[#DC2626] px-1">{searchError}</p>
+                )}
+            </div>
+
+            {/* Map Canvas — unobstructed full viewport with mobile-friendly bottomright controls */}
+            <div className="relative w-full h-[340px] sm:h-[380px] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] z-0">
+                <MapContainer
+                    center={fallbackCenter}
+                    zoom={12}
+                    zoomControl={false}
+                    scrollWheelZoom={true}
+                    dragging={true}
+                    touchZoom={true}
+                    className="h-full w-full z-0"
+                    style={{ height: '100%', width: '100%', touchAction: 'none' }}
+                >
+                    <TileLayer
+                        key={activeTileProvider.url}
+                        attribution={activeTileProvider.attribution}
+                        url={activeTileProvider.url}
+                        eventHandlers={{
+                            tileerror: handleTileError,
+                            tileload: handleTileLoad
+                        }}
+                    />
+
+                    <ZoomControl position="bottomright" />
+
+                    {routePositions.length >= 2 && (
+                        <Polyline
+                            positions={routePositions}
+                            pathOptions={{ color: '#0B4F6C', weight: 3, dashArray: '6 6', opacity: 0.85 }}
+                        />
+                    )}
+
+                    {filteredLocations.map((loc, idx) => (
+                        <Marker
+                            key={loc.id}
+                            position={[loc.lat, loc.lon]}
+                            icon={markerIcons[idx]}
+                        >
+                            <Popup className="oneui-popup">
+                                <div className="p-1 min-w-[160px] text-left">
+                                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#0B4F6C] mb-0.5">
+                                        {loc.dayLabel}{loc.time ? ` · ${loc.time}` : ''}
+                                    </div>
+                                    <p className="font-bold text-[#0F172A] text-sm leading-snug mb-1">{loc.itemName}</p>
+                                    {loc.name && <p className="text-xs text-[#475569] mb-2">{loc.name}</p>}
+                                    <a
+                                        href={getDirectionsUrl(loc.lat, loc.lon)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B4F6C] hover:underline"
+                                    >
+                                        <Navigation size={12} /> Directions
+                                    </a>
+                                </div>
+                            </Popup>
+                        </Marker>
+                    ))}
+
+                    {searchResult && (
+                        <Marker position={[searchResult.lat, searchResult.lon]} icon={searchPinIcon}>
+                            <Popup offset={[0, -10]} className="oneui-popup">
+                                <div className="text-left font-semibold px-1 py-0.5 text-xs text-[#0F172A]">
+                                    {searchResult.name}
+                                </div>
+                            </Popup>
+                        </Marker>
+                    )}
+
+                    <MapController
+                        locations={filteredLocations}
+                        selectedLocation={activeFocus}
+                        fallbackCenter={fallbackCenter}
+                        recenterKey={recenterKey}
+                    />
+                </MapContainer>
+
+                {/* Recenter Button (top-right, away from zoom controls) */}
+                {(filteredLocations.length > 0 || activeFocus) && (
+                    <button
+                        type="button"
+                        onClick={() => { setActiveFocus(null); setRecenterKey(k => k + 1); }}
+                        className="absolute top-2.5 right-2.5 z-[500] min-w-10 min-h-10 bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#0B4F6C] text-[#0F172A] rounded-lg flex items-center justify-center shadow-sm"
+                        title="Fit all pins"
+                        aria-label="Fit all pins"
+                    >
+                        <LocateFixed size={16} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                    </button>
+                )}
+
+                {tilesUnavailable && (
+                    <div className="absolute inset-x-3 top-3 z-[500] bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs text-[#0F172A]">
+                        Map tiles couldn&apos;t load on this connection. You can still use Directions on stops below.
+                    </div>
+                )}
+            </div>
+
+            {/* Search Result Card BELOW Map — clean, tappable on phones without blocking map */}
+            {searchResult && (
+                <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-3.5 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#0B4F6C]">Search Result</p>
+                            <p className="text-sm font-bold text-[#0F172A] truncate">{searchResult.name}</p>
+                            <p className="text-xs text-[#475569] line-clamp-1">{searchResult.address}</p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => { setSearchResult(null); setActiveFocus(null); }}
+                            className="min-w-9 min-h-9 flex items-center justify-center text-[#475569] hover:text-[#0F172A] rounded-lg"
+                            aria-label="Dismiss result"
+                        >
+                            <X size={16} />
+                        </button>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        {!isCompleted && onAddPlaceToDay && days.length > 0 && (
+                            <div className="flex items-center gap-1.5 flex-1 min-w-[190px]">
+                                <select
+                                    value={targetAddDayId}
+                                    onChange={(e) => setTargetAddDayId(e.target.value)}
+                                    className="min-h-10 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] outline-none"
+                                >
+                                    {days.map((d, idx) => (
+                                        <option key={d.id} value={String(d.id)}>
+                                            Day {idx + 1}
+                                        </option>
+                                    ))}
+                                </select>
+                                <button
+                                    type="button"
+                                    onClick={handleAddSearchResultToDay}
+                                    disabled={isAddingPlace || addedSuccess}
+                                    className="btn-primary min-h-10 px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 flex-1 justify-center"
+                                >
+                                    {addedSuccess ? (
+                                        <><Check size={14} /> Added</>
+                                    ) : isAddingPlace ? (
+                                        <><Loader2 size={14} className="animate-spin" /> Adding</>
+                                    ) : (
+                                        <><Plus size={14} /> Add to Day</>
+                                    )}
+                                </button>
+                            </div>
+                        )}
+                        <a
+                            href={getDirectionsUrl(searchResult.lat, searchResult.lon)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-10 px-3 py-1.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-xs font-semibold text-[#0F172A] inline-flex items-center gap-1.5"
+                        >
+                            <Navigation size={13} className="text-[#0B4F6C]" />
+                            <span>Directions</span>
+                        </a>
+                    </div>
                 </div>
+            )}
+
+            {/* Synced Stop List */}
+            <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[#0F172A] tracking-tight">
+                        {selectedDayFilter === 'all'
+                            ? 'Pinned Stops'
+                            : `Day ${days.findIndex(d => String(d.id) === String(selectedDayFilter)) + 1} Route`}
+                    </h3>
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569] tabular-nums">
+                        {filteredLocations.length} pinned{unpinnedCount > 0 ? ` · ${unpinnedCount} unpinned` : ''}
+                    </span>
+                </div>
+
+                {filteredLocations.length === 0 ? (
+                    <div className="border-y border-[#E2E8F0] py-5 text-left space-y-2">
+                        <p className="text-sm font-semibold text-[#0F172A]">No pinned stops yet</p>
+                        <p className="text-xs text-[#475569]">
+                            Search for a place above to add it to a day, or pin locations inside your Itinerary activities.
+                        </p>
+                        {onGoToDay && days.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={() => onGoToDay(selectedDayFilter === 'all' ? days[0].id : selectedDayFilter)}
+                                className="min-h-10 px-3.5 py-2 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-xs font-semibold text-[#0B4F6C] inline-flex items-center gap-1.5"
+                            >
+                                <MapPin size={14} /> Open Itinerary to Pin
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <div className="border-y border-[#E2E8F0] divide-y divide-[#E2E8F0]">
+                        {filteredLocations.map((loc, idx) => {
+                            const isSelected = activeFocus && activeFocus.lat === loc.lat && activeFocus.lon === loc.lon;
+                            return (
+                                <div
+                                    key={loc.id}
+                                    className={`py-3 flex items-center justify-between gap-3 transition-colors ${isSelected ? 'bg-[#F1F5F9]/70 -mx-2 px-2 rounded-lg' : ''}`}
+                                >
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveFocus({ lat: loc.lat, lon: loc.lon, name: loc.name })}
+                                        className="flex items-start gap-3 min-w-0 flex-1 text-left"
+                                    >
+                                        <span className="w-7 h-7 rounded-full bg-[#0B4F6C] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                                            {idx + 1}
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-sm font-semibold text-[#0F172A] truncate">{loc.itemName}</p>
+                                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mt-0.5 tabular-nums">
+                                                {loc.dayLabel}{loc.time ? ` · ${loc.time}` : ''}{loc.name ? ` · ${loc.name}` : ''}
+                                            </p>
+                                        </div>
+                                    </button>
+                                    <a
+                                        href={getDirectionsUrl(loc.lat, loc.lon)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="min-w-10 min-h-10 flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#0B4F6C] text-[#0B4F6C] shrink-0"
+                                        title="Open directions in Google Maps"
+                                        aria-label={`Directions to ${loc.itemName}`}
+                                    >
+                                        <ArrowUpRight size={16} strokeWidth={1.75} />
+                                    </a>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+
+                {unpinnedCount > 0 && filteredLocations.length > 0 && onGoToDay && (
+                    <div className="flex items-center justify-between gap-2 pt-1 text-xs text-[#475569]">
+                        <span>{unpinnedCount} {unpinnedCount === 1 ? 'activity has' : 'activities have'} no location pin yet.</span>
+                        <button
+                            type="button"
+                            onClick={() => onGoToDay(selectedDayFilter === 'all' ? days[0].id : selectedDayFilter)}
+                            className="font-semibold text-[#0B4F6C] hover:underline shrink-0"
+                        >
+                            Pin in Itinerary
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
     );

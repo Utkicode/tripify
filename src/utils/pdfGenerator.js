@@ -14,36 +14,86 @@ import { getCurrencySymbol } from './currency.js';
 export const fetchAllExpenses = async (trips) => {
     const enrichmentPromises = trips.map(async (trip) => {
         try {
-            // Updated Path: Fetch from the dedicated 'expenses' sub-collection
             const expensesRef = collection(db, 'artifacts', appId, 'trips', trip.id, 'expenses');
-            const expensesSnap = await getDocs(expensesRef);
+            const daysRef = collection(db, 'artifacts', appId, 'trips', trip.id, 'days');
+            const [expensesSnap, daysSnap] = await Promise.all([
+                getDocs(expensesRef),
+                getDocs(daysRef)
+            ]);
 
-            let tripExpenses = [];
+            const tripExpenses = [];
+            const actualCategoryTotals = {};
 
-            expensesSnap.forEach(doc => {
-                const data = doc.data();
-                // ONLY include items with a positive amount
-                if (data.amount > 0) {
+            expensesSnap.forEach(docSnap => {
+                const data = docSnap.data();
+                // ONLY include actual spending items with a positive amount (exclude debt settlements)
+                if (data.amount > 0 && data.category !== 'Settlement' && data.splitType !== 'SETTLEMENT') {
+                    const cost = Number(data.amount) || 0;
+                    const cat = data.category || 'Misc';
+                    actualCategoryTotals[cat] = (actualCategoryTotals[cat] || 0) + cost;
                     tripExpenses.push({
                         ...data,
-                        id: doc.id,
-                        cost: Number(data.amount) || 0, // Map 'amount' to 'cost' for PDF compatibility
-                        activityName: data.description || data.category || 'Expense', // Map description to name
+                        id: docSnap.id,
+                        cost, // Map 'amount' to 'cost' for PDF compatibility
+                        activityName: data.description || data.category || 'Expense',
                         date: data.date,
-                        tripName: trip.tripName,
+                        tripId: trip.id,
+                        tripName: trip.tripName || trip.destination || 'Untitled Trip',
                         paidBy: data.paidBy || 'Me'
                     });
                 }
             });
 
+            let tripDays = daysSnap.docs.map(d => d.data()).sort((a, b) => (a.id || 0) - (b.id || 0));
+            if (tripDays.length === 0 && Array.isArray(trip.days)) {
+                tripDays = trip.days;
+            }
+
+            let totalItineraryEstimate = 0;
+            let plannedActivitiesCount = 0;
+            let plannedDaysCount = 0;
+            const plannedCategoryTotals = {};
+
+            tripDays.forEach(day => {
+                const items = Array.isArray(day.items) ? day.items : [];
+                if (items.length > 0) plannedDaysCount += 1;
+                items.forEach(item => {
+                    plannedActivitiesCount += 1;
+                    const est = Math.max(0, Number(item.amount) || 0);
+                    if (est > 0) {
+                        totalItineraryEstimate += est;
+                        const cat = item.category || 'Misc';
+                        plannedCategoryTotals[cat] = (plannedCategoryTotals[cat] || 0) + est;
+                    }
+                });
+            });
+
             return {
                 ...trip,
+                days: tripDays,
                 expenses: tripExpenses,
-                totalActualSpend: tripExpenses.reduce((sum, item) => sum + (item.cost || 0), 0)
+                totalActualSpend: tripExpenses.reduce((sum, item) => sum + (item.cost || 0), 0),
+                totalItineraryEstimate,
+                plannedCategoryTotals,
+                actualCategoryTotals,
+                plannedActivitiesCount,
+                plannedDaysCount,
+                totalDaysCount: tripDays.length || trip.dayCount || 0
             };
         } catch (error) {
             console.error(`Error fetching expenses for trip ${trip.id}:`, error);
-            return { ...trip, expenses: [], totalActualSpend: 0 };
+            return {
+                ...trip,
+                days: [],
+                expenses: [],
+                totalActualSpend: 0,
+                totalItineraryEstimate: 0,
+                plannedCategoryTotals: {},
+                actualCategoryTotals: {},
+                plannedActivitiesCount: 0,
+                plannedDaysCount: 0,
+                totalDaysCount: trip.dayCount || 0
+            };
         }
     });
 

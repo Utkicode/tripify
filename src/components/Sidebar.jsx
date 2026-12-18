@@ -18,7 +18,7 @@ const Sidebar = ({ currentView, setCurrentView, handleLogout, user, isCollapsed,
             animate={{ width: isCollapsed ? 80 : 260 }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
             className="h-screen sticky top-0 left-0 hidden md:flex flex-col z-50 shrink-0"
-            style={{ background: '#1E293B' }}
+            style={{ background: '#0F172A' }}
         >
             {/* Inner container */}
             <div className={`h-full flex flex-col overflow-hidden relative ${isCollapsed ? 'px-3' : 'px-4'} py-5`}>
@@ -27,12 +27,12 @@ const Sidebar = ({ currentView, setCurrentView, handleLogout, user, isCollapsed,
                 <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} mb-8 shrink-0`}>
                     <button
                         onClick={() => setCurrentView('dashboard')}
-                        className={`flex items-center gap-3 outline-none group ${isCollapsed ? 'justify-center' : ''}`}
+                        className={`flex items-center gap-3 min-h-[44px] outline-none group ${isCollapsed ? 'justify-center' : ''}`}
                     >
-                        {/* Logo mark — solid #FF6B35 */}
+                        {/* Logo mark — solid #D97706 */}
                         <div
-                            className="relative w-9 h-9 shrink-0 rounded-[0.75rem] flex items-center justify-center shadow-md"
-                            style={{ background: '#FF6B35' }}
+                            className="relative w-9 h-9 shrink-0 rounded-lg flex items-center justify-center"
+                            style={{ background: '#D97706' }}
                         >
                             <span className="font-black text-lg text-white tracking-tighter select-none">T</span>
                         </div>
@@ -52,7 +52,7 @@ const Sidebar = ({ currentView, setCurrentView, handleLogout, user, isCollapsed,
                     {!isCollapsed && (
                         <button
                             onClick={() => setIsCollapsed(true)}
-                            className="p-1.5 rounded-lg transition-colors"
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors"
                             style={{ color: 'rgba(255,255,255,0.35)' }}
                             onMouseEnter={e => e.currentTarget.style.color = 'rgba(255,255,255,0.75)'}
                             onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.35)'}
@@ -63,7 +63,7 @@ const Sidebar = ({ currentView, setCurrentView, handleLogout, user, isCollapsed,
                     {isCollapsed && (
                         <button
                             onClick={() => setIsCollapsed(false)}
-                            className="p-1.5 rounded-lg transition-colors"
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors"
                             style={{ color: 'rgba(255,255,255,0.35)' }}
                             onMouseEnter={e => e.currentTarget.style.color = 'rgba(255,255,255,0.75)'}
                             onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.35)'}
@@ -93,9 +93,9 @@ const Sidebar = ({ currentView, setCurrentView, handleLogout, user, isCollapsed,
                                 key={item.id}
                                 onClick={() => setCurrentView(item.id)}
                                 title={isCollapsed ? item.label : ''}
-                                className={`w-full flex items-center gap-3 py-2.5 rounded-xl transition-all relative overflow-hidden ${isCollapsed ? 'justify-center px-2' : 'px-3'}`}
+                                className={`w-full min-h-[44px] flex items-center gap-3 py-2.5 rounded-xl transition-all relative overflow-hidden ${isCollapsed ? 'justify-center px-2' : 'px-3'}`}
                                 style={isActive ? {
-                                    background: '#FF6B35',
+                                    background: '#D97706',
                                     color: '#fff',
                                 } : {
                                     color: 'rgba(255,255,255,0.55)',
@@ -139,7 +139,7 @@ const Sidebar = ({ currentView, setCurrentView, handleLogout, user, isCollapsed,
                 <div className={`shrink-0 flex items-center gap-3 ${isCollapsed ? 'justify-center' : ''}`}>
                     <div
                         className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0"
-                        style={{ background: '#FF6B35' }}
+                        style={{ background: '#D97706' }}
                     >
                         {(user.email || user.displayName || 'U')[0].toUpperCase()}
                     </div>
@@ -153,9 +153,9 @@ const Sidebar = ({ currentView, setCurrentView, handleLogout, user, isCollapsed,
                             <button
                                 onClick={handleLogout}
                                 title="Sign Out"
-                                className="p-1.5 rounded-lg transition-colors shrink-0"
+                                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors shrink-0"
                                 style={{ color: 'rgba(255,255,255,0.35)' }}
-                                onMouseEnter={e => e.currentTarget.style.color = '#FF6B35'}
+                                onMouseEnter={e => e.currentTarget.style.color = '#D97706'}
                                 onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.35)'}
                             >
                                 <SignOut size={18} />

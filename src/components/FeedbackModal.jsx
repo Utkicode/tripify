@@ -1,9 +1,9 @@
-import React, { useState } from'react';
-import { X, Check, SpinnerGap } from'@phosphor-icons/react';
-import { motion, AnimatePresence } from'framer-motion';
-import { collection, addDoc } from"firebase/firestore";
-import { db } from'../firebase';
-import { appId } from'../constants';
+import React, { useState } from 'react';
+import { X, Check, Loader2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { collection, addDoc } from "firebase/firestore";
+import { db } from '../firebase';
+import { appId } from '../constants';
 import { logError } from '../utils/logger.js';
 
 const FeedbackModal = ({ isOpen, onClose, user }) => {
@@ -19,21 +19,19 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
         setIsSubmitting(true);
 
         try {
-            // Save Feedback Doc
-            await addDoc(collection(db,'feedback'), {
+            await addDoc(collection(db, 'feedback'), {
                 appId: appId,
                 title,
                 description,
-                userEmail: user?.email ||'anonymous',
-                userId: user?.uid ||'anonymous',
+                userEmail: user?.email || 'anonymous',
+                userId: user?.uid || 'anonymous',
                 timestamp: Date.now(),
-                status:'new',
+                status: 'new',
                 userAgent: navigator.userAgent
             });
 
             setIsSuccess(true);
 
-            // Reset form after delay
             setTimeout(() => {
                 onClose();
                 setIsSuccess(false);
@@ -52,78 +50,71 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[60] flex items-end justify-center p-0">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/40"
                         onClick={onClose}
                     />
 
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                        transition={{ type:"spring", duration: 0.5, bounce: 0.3 }}
-                        className="relative bg-white/90 backdrop-blur-xl rounded-[2.5rem] shadow-2xl shadow-slate-900/20 w-full max-w-lg overflow-hidden border border-white/50"
+                        initial={{ y: '100%' }}
+                        animate={{ y: 0 }}
+                        exit={{ y: '100%' }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="relative bg-[#FFFFFF] rounded-t-2xl border-t border-x border-[#E2E8F0] w-full max-w-md overflow-hidden pb-[env(safe-area-inset-bottom)] text-left"
                     >
-                        {/* Decorative Gradient */}
-                        <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-br from-blue-500/10 to-indigo-500/10 pointer-events-none" />
-
                         {isSuccess ? (
-                            <div className="p-12 text-center relative z-10">
-                                <motion.div
-                                    initial={{ scale: 0 }}
-                                    animate={{ scale: 1 }}
-                                    transition={{ type:"spring", stiffness: 200, damping: 15 }}
-                                    className="w-20 h-20 bg-gradient-to-br from-emerald-400 to-green-500 rounded-full flex items-center justify-center mx-auto mb-6 text-white shadow-lg shadow-emerald-500/30"
-                                >
-                                    <Check size={40} strokeWidth={3} />
-                                </motion.div>
-                                <h3 className="text-2xl font-black text-slate-900 mb-2 tracking-tight">Thanks for helping us!</h3>
-                                <p className="text-slate-600 font-medium leading-relaxed">Your feedback has been sent to the team.<br />We're building TravelCFO together. 🚀</p>
+                            <div className="p-6 text-left">
+                                <div className="w-12 h-12 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-4 text-[#0B4F6C]">
+                                    <Check size={24} strokeWidth={1.75} />
+                                </div>
+                                <h3 className="text-lg font-bold text-[#0F172A] mb-1 tracking-tight">Thanks for helping us</h3>
+                                <p className="text-sm text-[#475569] leading-relaxed">
+                                    Your feedback has been sent to the team. We are building TravelCFO together.
+                                </p>
                             </div>
                         ) : (
                             <>
-                                <div className="p-6 md:p-8 pb-0 relative z-10">
-                                    <div className="flex items-start justify-between mb-2">
-                                        <div>
-                                            <h3 className="text-2xl font-black text-slate-900 tracking-tight">Feedback & Bugs</h3>
-                                            <p className="text-slate-500 font-medium text-sm">Help us improve your experience</p>
-                                        </div>
-                                        <button
-                                            onClick={onClose}
-                                            className="p-2 hover: rounded-full text-slate-400 hover:text-slate-600 transition-colors"
-                                        >
-                                            <X size={20} />
-                                        </button>
+                                <div className="px-5 pt-5 pb-3 border-b border-[#E2E8F0] flex items-start justify-between">
+                                    <div>
+                                        <h3 className="text-lg font-bold text-[#0F172A] tracking-tight">Feedback & Bugs</h3>
+                                        <p className="text-xs text-[#475569] mt-0.5">Help us improve your experience</p>
                                     </div>
+                                    <button
+                                        onClick={onClose}
+                                        className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] transition-colors"
+                                        aria-label="Close modal"
+                                    >
+                                        <X size={20} strokeWidth={1.75} />
+                                    </button>
                                 </div>
 
-                                <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-5 relative z-10">
-                                    <div className="space-y-2">
-                                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider ml-1">Subject</label>
+                                <form onSubmit={handleSubmit} className="p-5 space-y-4">
+                                    <div className="space-y-1.5">
+                                        <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">Subject</label>
                                         <input
                                             type="text"
                                             required
                                             value={title}
                                             onChange={(e) => setTitle(e.target.value)}
                                             placeholder="Found a bug in..."
-                                            className="w-full px-5 py-4 rounded-2xl  border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-bold text-slate-700 placeholder:text-slate-400 placeholder:font-medium"
+                                            className="w-full min-h-11 px-3.5 py-2.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none transition-colors text-base font-medium text-[#0F172A] placeholder:text-[#475569]"
                                             maxLength={200}
                                         />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider ml-1">Details</label>
+                                    <div className="space-y-1.5">
+                                        <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">Details</label>
                                         <textarea
                                             required
                                             rows={4}
                                             value={description}
                                             onChange={(e) => setDescription(e.target.value)}
                                             placeholder="Tell us what happened..."
-                                            className="w-full px-5 py-4 rounded-2xl  border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all resize-none font-medium text-slate-700 placeholder:text-slate-400 leading-relaxed"
+                                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none transition-colors resize-none text-base font-medium text-[#0F172A] placeholder:text-[#475569] leading-relaxed"
                                             maxLength={2000}
                                         />
                                     </div>
@@ -131,10 +122,10 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
                                     <button
                                         type="submit"
                                         disabled={isSubmitting}
-                                        className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-xl shadow-blue-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed mt-2"
+                                        className="btn-primary w-full min-h-11 py-3 rounded-lg text-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                                     >
                                         {isSubmitting ? (
-                                            <SpinnerGap className="animate-spin text-white/80" size={20} />
+                                            <Loader2 className="animate-spin text-white" size={18} strokeWidth={1.75} />
                                         ) : (
                                             <>Send Feedback</>
                                         )}

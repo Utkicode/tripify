@@ -39,23 +39,16 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0, scale: 1.04, filter: 'blur(4px)' }}
                     transition={{ duration: 0.55, ease: 'easeInOut' }}
-                    className="fixed inset-0 z-[99999] bg-[#FAFAF7] flex flex-col items-center justify-center overflow-hidden"
+                    className="fixed inset-0 z-[99999] bg-[#F8F9FA] flex flex-col items-center justify-center overflow-hidden"
                     style={{ isolation: 'isolate' }}
                 >
                     {/* Pulsing Logo Mark */}
                     <motion.div
-                        animate={{
-                            scale: [1, 1.08, 1],
-                            boxShadow: [
-                                '0 4px 20px rgba(255, 107, 53, 0.18)',
-                                '0 6px 36px rgba(255, 107, 53, 0.38)',
-                                '0 4px 20px rgba(255, 107, 53, 0.18)'
-                            ]
-                        }}
+                        animate={{ scale: [1, 1.06, 1] }}
                         transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-                        className="w-20 h-20 bg-gradient-to-br from-[#FF6B35] to-[#e8553d] rounded-3xl flex items-center justify-center text-white mb-12 border border-white/20 select-none"
+                        className="w-16 h-16 bg-[#0B4F6C] rounded-2xl flex items-center justify-center text-white mb-10 border border-[#E2E8F0] select-none"
                     >
-                        <span className="text-3xl font-black tracking-tighter">T</span>
+                        <span className="text-2xl font-bold tracking-tight">T</span>
                     </motion.div>
 
                     {/* SVG Flight Path Draw-on */}
@@ -66,10 +59,10 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                             aria-hidden="true"
                         >
                             {/* Origin dot */}
-                            <circle cx="24" cy="90" r="5" fill="#FF6B35" />
+                            <circle cx="24" cy="90" r="5" fill="#0B4F6C" />
                             <circle
                                 cx="24" cy="90" r="9"
-                                fill="none" stroke="#FF6B35" strokeWidth="1.5"
+                                fill="none" stroke="#0B4F6C" strokeWidth="1.5"
                                 style={{ animation: 'ping 1.2s cubic-bezier(0,0,0.2,1) infinite' }}
                                 opacity="0.6"
                             />
@@ -78,7 +71,7 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                             <motion.path
                                 d="M 24 90 Q 128 -10 232 90"
                                 fill="none"
-                                stroke="#FF6B35"
+                                stroke="#0B4F6C"
                                 strokeWidth="2.5"
                                 strokeDasharray="7 5"
                                 strokeLinecap="round"
@@ -90,7 +83,7 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                             {/* Animated plane dot travelling along path */}
                             <motion.circle
                                 cx="0" cy="0" r="5"
-                                fill="#FF6B35"
+                                fill="#0B4F6C"
                                 initial={{ offsetDistance: '0%' }}
                                 animate={{ offsetDistance: '100%' }}
                                 transition={{ duration: 1.6, ease: 'easeInOut', delay: 0.1 }}
@@ -103,7 +96,7 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                             {/* Destination dot */}
                             <motion.circle
                                 cx="232" cy="90" r="5"
-                                fill="#FF6B35"
+                                fill="#0B4F6C"
                                 initial={{ opacity: 0, scale: 0 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 transition={{ delay: 1.6, duration: 0.3 }}
@@ -111,7 +104,7 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                             {isDataReady && (
                                 <circle
                                     cx="232" cy="90" r="9"
-                                    fill="none" stroke="#FF6B35" strokeWidth="1.5"
+                                    fill="none" stroke="#0B4F6C" strokeWidth="1.5"
                                     style={{ animation: 'ping 1.2s cubic-bezier(0,0,0.2,1) infinite' }}
                                     opacity="0.6"
                                 />
@@ -140,7 +133,7 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                         {[0, 1, 2].map(i => (
                             <motion.div
                                 key={i}
-                                className="w-1.5 h-1.5 rounded-full bg-[#FF6B35]"
+                                className="w-1.5 h-1.5 rounded-full bg-[#D97706]"
                                 animate={{ opacity: [0.3, 1, 0.3] }}
                                 transition={{
                                     repeat: Infinity,

@@ -1,20 +1,20 @@
-import React, { useState } from'react';
-import { CaretDown } from'@phosphor-icons/react';
+import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
-const Select = ({ label, icon: Icon, options = [], className ='', error, ...props }) => {
+const Select = ({ label, icon: Icon, options = [], className = '', error, ...props }) => {
     const [isFocused, setIsFocused] = useState(false);
 
     return (
         <div className={`relative ${className}`}>
             {label && (
-                <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 transition-colors ${isFocused ?'text-[#FF6B35]' :'text-slate-500'}`}>
+                <label className={`block text-[11px] font-medium uppercase tracking-wider mb-1.5 transition-colors ${isFocused ? 'text-[#0B4F6C]' : 'text-[#475569]'}`}>
                     {label}
                 </label>
             )}
-            <div className={`relative group transition-all duration-200 ${isFocused ?'transform -translate-y-[1px]' :''}`}>
+            <div className="relative">
                 {Icon && (
-                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${isFocused ?'text-[#FF6B35]' :'text-slate-400 group-hover:text-slate-500'}`}>
-                        <Icon size={18} />
+                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${isFocused ? 'text-[#0B4F6C]' : 'text-[#475569]'}`}>
+                        <Icon size={17} strokeWidth={1.75} />
                     </div>
                 )}
 
@@ -29,18 +29,16 @@ const Select = ({ label, icon: Icon, options = [], className ='', error, ...prop
                         props.onBlur && props.onBlur(e);
                     }}
                     className={`
-            w-full bg-white text-slate-900 appearance-none
-            border-2 rounded-xl py-3
-            ${Icon ?'pl-10' :'pl-4'} pr-10
-            text-sm font-medium
-            transition-all duration-200 ease-in-out
-            outline-none
-            cursor-pointer
+            w-full min-h-11 bg-[#F1F5F9] text-[#0F172A] appearance-none
+            border rounded-lg py-2.5
+            ${Icon ? 'pl-10' : 'pl-3.5'} pr-10
+            text-base font-medium
+            transition-colors outline-none cursor-pointer
             ${error
-                            ?'border-red-300 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
+                            ? 'border-[#DC2626]'
                             : isFocused
-                                ?'border-[#FF6B35] shadow-[0_0_0_4px_rgba(255,107,53,0.15)]'
-                                :'border-slate-200 hover:border-slate-300'
+                                ? 'border-[#0B4F6C] bg-[#FFFFFF]'
+                                : 'border-[#E2E8F0]'
                         }
           `}
                 >
@@ -51,11 +49,11 @@ const Select = ({ label, icon: Icon, options = [], className ='', error, ...prop
                     ))}
                 </select>
 
-                <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${isFocused ?'text-[#1A1A1A]' :'text-slate-400'}`}>
-                    <CaretDown size={16} strokeWidth={3} />
+                <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${isFocused ? 'text-[#0B4F6C]' : 'text-[#475569]'}`}>
+                    <ChevronDown size={16} strokeWidth={1.75} />
                 </div>
             </div>
-            {error && <p className="mt-1 text-xs text-[#1A1A1A]">{error}</p>}
+            {error && <p className="mt-1 text-xs text-[#DC2626]">{error}</p>}
         </div>
     );
 };

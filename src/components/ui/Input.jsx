@@ -6,14 +6,14 @@ const Input = ({ label, icon: Icon, className = '', error, ...props }) => {
     return (
         <div className={`relative ${className}`}>
             {label && (
-                <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 transition-colors ${isFocused ? 'text-[#FF6B35]' : 'text-slate-500'}`}>
+                <label className={`block text-[11px] font-medium uppercase tracking-wider mb-1.5 transition-colors ${isFocused ? 'text-[#0B4F6C]' : 'text-[#475569]'}`}>
                     {label}
                 </label>
             )}
-            <div className={`relative group transition-all duration-200 ${isFocused ? 'transform -translate-y-[1px]' : ''}`}>
+            <div className="relative">
                 {Icon && (
-                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${isFocused ? 'text-[#FF6B35]' : 'text-slate-400 group-hover:text-slate-500'}`}>
-                        <Icon size={18} />
+                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${isFocused ? 'text-[#0B4F6C]' : 'text-[#475569]'}`}>
+                        <Icon size={17} strokeWidth={1.75} />
                     </div>
                 )}
                 <input
@@ -27,22 +27,21 @@ const Input = ({ label, icon: Icon, className = '', error, ...props }) => {
                         props.onBlur && props.onBlur(e);
                     }}
                     className={`
-            w-full bg-white text-slate-900 placeholder-slate-400
-            border-2 rounded-xl py-3
-            ${Icon ? 'pl-10' : 'pl-4'} pr-4
-            text-sm font-medium
-            transition-all duration-200 ease-in-out
-            outline-none
+            w-full min-h-11 bg-[#F1F5F9] text-[#0F172A] placeholder-[#475569]
+            border rounded-lg py-2.5
+            ${Icon ? 'pl-10' : 'pl-3.5'} pr-3.5
+            text-base font-medium
+            transition-colors outline-none
             ${error
-                            ? 'border-red-300 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
+                            ? 'border-[#DC2626]'
                             : isFocused
-                                ? 'border-[#FF6B35] shadow-[0_0_0_4px_rgba(255,107,53,0.15)]'
-                                : 'border-slate-200 hover:border-slate-300'
+                                ? 'border-[#0B4F6C] bg-[#FFFFFF]'
+                                : 'border-[#E2E8F0]'
                         }
           `}
                 />
             </div>
-            {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+            {error && <p className="mt-1 text-xs text-[#DC2626]">{error}</p>}
         </div>
     );
 };

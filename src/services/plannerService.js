@@ -212,25 +212,20 @@ export const plannerService = {
                         ? Number(apiCost)
                         : (FALLBACK_COST[mappedCategory] ?? 0);
 
-                    // Only create a location object if the API supplies distinct lat/lng AND
-                    // a location name that is meaningfully different from the activity title.
-                    // This prevents the "duplicate title/location pill" bug.
+                    // Save location whenever valid coordinates are present
                     let locationObj = null;
-                    if (block.lat && block.lng) {
+                    const parsedLat = parseFloat(block.lat);
+                    const parsedLon = parseFloat(block.lng ?? block.lon);
+                    if (Number.isFinite(parsedLat) && Number.isFinite(parsedLon) && (parsedLat !== 0 || parsedLon !== 0)) {
                         const rawLocName = (block.location || block.place || '').trim();
                         const titleBase = (block.title || '').split(':')[0].trim();
                         const locName = rawLocName || titleBase;
-
-                        // Only set location if the name is genuinely distinct from the activity title
-                        const isDifferent = locName.toLowerCase() !== titleBase.toLowerCase();
-                        if (isDifferent && rawLocName) {
-                            locationObj = {
-                                name: rawLocName,
-                                address: block.address || rawLocName,
-                                lat: parseFloat(block.lat),
-                                lon: parseFloat(block.lng)
-                            };
-                        }
+                        locationObj = {
+                            name: locName,
+                            address: block.address || locName,
+                            lat: parsedLat,
+                            lon: parsedLon
+                        };
                     }
 
                     const { name: shortName, notes: extendedNotes } = processTitleAndNotes(block.title, block.notes);
@@ -308,19 +303,18 @@ export const plannerService = {
                 : (FALLBACK_COST[mappedCategory] ?? 0);
 
             let locationObj = null;
-            if (block.lat && block.lng) {
+            const parsedLat = parseFloat(block.lat);
+            const parsedLon = parseFloat(block.lng ?? block.lon);
+            if (Number.isFinite(parsedLat) && Number.isFinite(parsedLon) && (parsedLat !== 0 || parsedLon !== 0)) {
                 const rawLocName = (block.location || block.place || '').trim();
                 const titleBase = (block.title || '').split(':')[0].trim();
                 const locName = rawLocName || titleBase;
-                const isDifferent = locName.toLowerCase() !== titleBase.toLowerCase();
-                if (isDifferent && rawLocName) {
-                    locationObj = {
-                        name: rawLocName,
-                        address: block.address || rawLocName,
-                        lat: parseFloat(block.lat),
-                        lon: parseFloat(block.lng)
-                    };
-                }
+                locationObj = {
+                    name: locName,
+                    address: block.address || locName,
+                    lat: parsedLat,
+                    lon: parsedLon
+                };
             }
 
             const { name: shortName, notes: extendedNotes } = processTitleAndNotes(block.title, block.notes);

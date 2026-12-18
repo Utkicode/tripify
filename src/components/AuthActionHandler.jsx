@@ -121,31 +121,31 @@ export default function AuthActionHandler({ onComplete }) {
         );
     }
 
-    if (status ==='input-password') {
+    if (status === 'input-password') {
         return (
-            <div className="min-h-screen  flex items-center justify-center p-4">
-                <div className="bg-white max-w-md w-full p-8 rounded-2xl shadow-xl border border-slate-100">
-                    <div className="text-center mb-6">
-                        <div className="w-16 h-16  rounded-full flex items-center justify-center mx-auto mb-4 text-[#1A1A1A]">
-                            <LockKey size={32} />
+            <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
+                <div className="bg-[#FFFFFF] max-w-md w-full p-6 rounded-xl border border-[#E2E8F0] text-left">
+                    <div className="mb-5">
+                        <div className="w-11 h-11 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-3 text-[#0B4F6C]">
+                            <LockKey size={22} />
                         </div>
-                        <h2 className="text-2xl font-bold text-slate-800">Reset Password</h2>
-                        <p className="text-slate-500 mt-2">Enter a new password for {email}</p>
+                        <h2 className="text-xl font-bold text-[#0F172A] tracking-tight">Reset Password</h2>
+                        <p className="text-sm text-[#475569] mt-1">Enter a new password for {email}</p>
                     </div>
 
                     <form onSubmit={handlePasswordResetSubmit} className="space-y-4">
                         {error && (
-                            <div className="p-3 mb-4 rounded-xl text-red-600 bg-red-50 text-sm font-semibold text-center">
+                            <div className="p-3 rounded-lg border border-[#E2E8F0] text-[#DC2626] bg-[#F1F5F9] text-xs font-semibold text-left">
                                 {error}
                             </div>
                         )}
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">New Password</label>
+                            <label className="block text-[11px] uppercase tracking-wider font-medium text-[#475569] mb-1.5">New Password</label>
                             <input
                                 type="password"
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
-                                className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                className="w-full min-h-11 px-3.5 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg focus:border-[#0B4F6C] focus:bg-[#FFFFFF] outline-none text-base font-medium text-[#0F172A]"
                                 placeholder="Enter new password"
                                 required
                                 minLength={6}
@@ -153,7 +153,7 @@ export default function AuthActionHandler({ onComplete }) {
                         </div>
                         <button
                             type="submit"
-                            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20"
+                            className="btn-primary w-full min-h-11 py-3 rounded-lg font-semibold text-sm"
                         >
                             Reset Password
                         </button>
@@ -164,35 +164,32 @@ export default function AuthActionHandler({ onComplete }) {
     }
 
     return (
-        <div className="min-h-screen  flex items-center justify-center p-4">
-            <div className="bg-white max-w-md w-full p-8 rounded-2xl shadow-xl border border-slate-100 text-center">
-                {status ==='success' ? (
-                    <div className="w-16 h-16  rounded-full flex items-center justify-center mx-auto mb-4 text-[#1A1A1A]">
-                        <CheckCircle size={32} />
+        <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
+            <div className="bg-[#FFFFFF] max-w-md w-full p-6 rounded-xl border border-[#E2E8F0] text-left">
+                {status === 'success' ? (
+                    <div className="w-11 h-11 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-4 text-[#0B4F6C]">
+                        <CheckCircle size={22} />
                     </div>
                 ) : (
-                    <div className="w-16 h-16  rounded-full flex items-center justify-center mx-auto mb-4 text-[#1A1A1A]">
-                        <XCircle size={32} />
+                    <div className="w-11 h-11 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-4 text-[#DC2626]">
+                        <XCircle size={22} />
                     </div>
                 )}
 
-                <h2 className="text-2xl font-bold text-slate-800 mb-2">
-                    {status ==='success' ?'Success!' :'Something went wrong'}
+                <h2 className="text-xl font-bold text-[#0F172A] mb-1.5 tracking-tight">
+                    {status === 'success' ? 'Success!' : 'Something went wrong'}
                 </h2>
 
-                <p className="text-slate-600 mb-8 leading-relaxed">
+                <p className="text-sm text-[#475569] mb-6 leading-relaxed">
                     {message}
                 </p>
 
                 <button
                     onClick={handleContinue}
-                    className={`w-full py-3 px-6 rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${status ==='success'
-                        ?'bg-slate-900 text-white hover:bg-slate-800 shadow-lg shadow-slate-900/20'
-                        :' text-slate-700 hover:bg-slate-300'
-                        }`}
+                    className="btn-primary w-full min-h-11 py-3 px-6 rounded-lg font-semibold flex items-center justify-center gap-2 text-sm"
                 >
-                    {status ==='success' ? (mode ==='resetPassword' ?'Go to Login' :'Continue to TravelCFO') :'Back to Home'}
-                    <ArrowRight size={18} />
+                    {status === 'success' ? (mode === 'resetPassword' ? 'Go to Login' : 'Continue to TravelCFO') : 'Back to Home'}
+                    <ArrowRight size={16} />
                 </button>
             </div>
         </div>

@@ -1,66 +1,58 @@
-import React from'react';
-import { motion, AnimatePresence } from'framer-motion';
-import { Sparkle, ArrowRight, Warning, MapTrifold, Wallet, CheckSquare } from'@phosphor-icons/react';
-import { getNextBestActions } from'../../utils/intelligence';
+import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Sparkles, ArrowRight, AlertTriangle, Map, Wallet, CheckSquare } from 'lucide-react';
+import { getNextBestActions } from '../../utils/intelligence';
 
 const NBAWidget = ({ trips, user, onActionClick }) => {
-    // Get recommendations
     const actions = React.useMemo(() => getNextBestActions(trips, user), [trips, user]);
     const topAction = actions.length > 0 ? actions[0] : null;
 
     if (!topAction) return null;
 
-    // Icon mapping based on action type/ID
     const getIcon = () => {
-        if (topAction.id.includes('dest')) return MapTrifold;
+        if (topAction.id.includes('dest')) return Map;
         if (topAction.id.includes('budget')) return Wallet;
         if (topAction.id.includes('plan')) return CheckSquare;
-        if (topAction.type ==='critical') return Warning;
-        return Sparkle; // Default
+        if (topAction.type === 'critical') return AlertTriangle;
+        return Sparkles;
     };
 
     const Icon = getIcon();
-
-    const isPrimary = topAction.type ==='primary';
 
     return (
         <AnimatePresence mode="wait">
             <motion.div
                 key={topAction.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="wallet-hero p-6 md:p-8"
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+                className="border-b border-[#E2E8F0] py-4 text-left"
             >
-                {/* Background Decor (Only for Primary) */}
-                {isPrimary && (
-                    <div className="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 bg-white opacity-10 rounded-full blur-3xl pointer-events-none" />
-                )}
-
-                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div className="flex items-start gap-5 flex-1">
-                        <div className="p-4 rounded-[1.5rem] shrink-0 bg-white/15 shadow-sm border border-white/10">
-                            <Icon size={28} className="text-white" />
+                <div className="flex flex-col gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] flex items-center justify-center shrink-0 text-[#0B4F6C]">
+                            <Icon size={18} strokeWidth={1.75} />
                         </div>
-                        <div>
-                            <div className="wallet-hero__label mb-1.5">
-                                Recommended for you
-                            </div>
-                            <h2 className="text-2xl md:text-3xl font-black mb-2 leading-tight tracking-tight text-white">{topAction.title}</h2>
-                            <p className="text-base leading-relaxed text-white/75">
+                        <div className="min-w-0 text-left flex-1">
+                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-0.5">
+                                Recommended Next Step
+                            </p>
+                            <h2 className="text-sm font-bold tracking-tight text-[#0F172A] leading-snug">
+                                {topAction.title}
+                            </h2>
+                            <p className="text-xs text-[#475569] leading-relaxed mt-0.5">
                                 {topAction.message}
                             </p>
                         </div>
                     </div>
 
-                    <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                    <button
                         onClick={() => onActionClick(topAction)}
-                        className="btn-primary w-full md:w-auto rounded-full px-8 py-3.5"
+                        className="btn-primary min-h-11 w-full rounded-lg px-4 py-2.5 text-sm"
                     >
-                        {topAction.cta} <ArrowRight size={18} />
-                    </motion.button>
+                        {topAction.cta} <ArrowRight size={16} strokeWidth={1.75} />
+                    </button>
                 </div>
             </motion.div>
         </AnimatePresence>

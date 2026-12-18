@@ -1,19 +1,18 @@
 import React, { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { Calendar, Users, ArrowRight, WarningCircle, CheckCircle } from '@phosphor-icons/react';
+import { Calendar, Users, ArrowRight } from 'lucide-react';
 import { calculateTripReadiness } from '../../utils/intelligence';
 import { getCurrencySymbol } from '../../utils/currency';
 import { getImageUrl } from '../../services/plannerService';
+import LazyImage from '../ui/LazyImage';
 
 const TripStoryCard = ({ trip, onClick }) => {
     const readiness = useMemo(() => calculateTripReadiness(trip), [trip]);
 
-    // Color coding based on readiness level
     const statusColor = {
-        'High': 'text-emerald-600',
-        'Medium': 'text-amber-600',
-        'Low': 'text-rose-600'
-    }[readiness.level] || 'text-slate-500';
+        'High': 'text-[#0B4F6C]',
+        'Medium': 'text-[#475569]',
+        'Low': 'text-[#DC2626]'
+    }[readiness.level] || 'text-[#475569]';
 
     const symbol = getCurrencySymbol(trip.currency || 'INR');
 
@@ -30,128 +29,74 @@ const TripStoryCard = ({ trip, onClick }) => {
             if (isNaN(endDate.getTime())) return startFormat;
 
             const endFormat = endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-            return `${startFormat} - ${endFormat}`;
+            return `${startFormat} – ${endFormat}`;
         } catch (e) {
             return '';
         }
     };
 
-    return (
-        <motion.div
-            layout
-            onClick={() => onClick(trip.id)}
-            whileHover={{ y: -8, boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.15)' }}
-            whileTap={{ scale: 0.98 }}
-            className="group relative bg-white/60 backdrop-blur-xl rounded-[3rem] border border-white/60 shadow-xl shadow-slate-200/50 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col h-full"
-        >
-            <div
-                className="h-32 relative overflow-hidden group-hover:h-36 transition-all duration-300 bg-cover bg-center"
-                style={{
-                    backgroundImage: (trip.imageUrl || trip.destination)
-                        ? `url(${getImageUrl(trip.imageUrl || `/media/destination?q=${encodeURIComponent(trip.destination.replace(/\s*\([^)]*\)\s*$/, '').trim())}`)})`
-                        : 'none',
-                    background: (trip.imageUrl || trip.destination)
-                        ? undefined
-                        : 'linear-gradient(to bottom right, #eff6ff, #e0e7ff)'
-                }}
-            >
-                {!(trip.imageUrl || trip.destination) && (
-                    <>
-                        <div className="absolute -top-10 -right-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-[50px] group-hover:bg-indigo-500/20 transition-colors"></div>
-                        <div className="absolute bottom-[-20%] left-[-10%] w-32 h-32 bg-indigo-500/10 rounded-full blur-[40px]"></div>
-                    </>
-                )}
-                {(trip.imageUrl || trip.destination) && (
-                    <div className="absolute inset-0 bg-black/35" />
-                )}
+    const dateLabel = trip.startDate ? formatDateRange(trip.startDate, trip.endDate) : 'Dates TBD';
 
-                {trip.isCompleted && (
-                    <div className="absolute top-4 right-4 z-20">
-                        <span className="flex items-center gap-1 px-3 py-1 bg-emerald-500 text-white rounded-full text-[10px] font-black uppercase tracking-wider shadow-md">
-                            Completed
+    return (
+        <button
+            type="button"
+            onClick={() => onClick(trip.id)}
+            className="w-full min-h-11 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F1F5F9]/50 transition-colors group border-b border-[#E2E8F0] last:border-b-0"
+        >
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-12 h-12 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] relative overflow-hidden shrink-0">
+                    {(trip.imageUrl || trip.destination) && (
+                        <LazyImage
+                            src={getImageUrl(trip.imageUrl || `/media/destination?q=${encodeURIComponent(trip.destination.replace(/\s*\([^)]*\)\s*$/, '').trim())}`)}
+                            alt={trip.destination || trip.tripName || 'Trip destination'}
+                            className="absolute inset-0 w-full h-full object-cover"
+                        />
+                    )}
+                </div>
+
+                <div className="min-w-0 flex-1 text-left">
+                    <div className="flex items-center gap-1.5">
+                        <h3 className="font-semibold text-sm text-[#0F172A] truncate tracking-tight">
+                            {trip.destination || trip.tripName || 'Untitled Trip'}
+                        </h3>
+                        {trip.isCompleted && (
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#0B4F6C] shrink-0">
+                                · Done
+                            </span>
+                        )}
+                    </div>
+
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mt-0.5 truncate tabular-nums">
+                        {dateLabel} · <span className={trip.isCompleted ? 'text-[#0B4F6C]' : statusColor}>
+                            {trip.isCompleted ? 'Settled' : readiness.level}
+                        </span>
+                    </p>
+
+                    <div className="flex items-center gap-3 mt-1 text-xs text-[#475569] tabular-nums">
+                        <span className="inline-flex items-center gap-1">
+                            <Calendar size={12} strokeWidth={1.75} /> {trip.dayCount || 0}d
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                            <Users size={12} strokeWidth={1.75} /> {trip.travelerCount || 1}
                         </span>
                     </div>
-                )}
+                </div>
+            </div>
 
-                <div className="absolute bottom-6 left-8 right-8 z-10">
-                    <h3 className={`font-black text-2xl leading-tight transition-colors drop-shadow-sm truncate tracking-tight ${
-                        (trip.imageUrl || trip.destination) ? 'text-white group-hover:text-white/95' : 'text-slate-900 group-hover:text-[#1A1A1A]'
-                    }`}>
-                        {trip.destination || trip.tripName}
-                    </h3>
-                    {trip.startDate && (
-                        <p className={`text-xs font-semibold mt-1 ${
-                            (trip.imageUrl || trip.destination) ? 'text-white/80' : 'text-slate-500'
-                        }`}>
-                            {formatDateRange(trip.startDate, trip.endDate)}
+            <div className="shrink-0 flex items-center gap-2 text-right">
+                <div>
+                    <p className="text-sm font-bold text-[#0F172A] tabular-nums tracking-tight">
+                        {symbol}{(trip.totalCost || 0).toLocaleString()}
+                    </p>
+                    {trip.budget > 0 && (
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] tabular-nums">
+                            of {symbol}{trip.budget.toLocaleString()}
                         </p>
                     )}
                 </div>
+                <ArrowRight size={15} strokeWidth={1.75} className="text-[#475569] group-hover:text-[#0B4F6C] transition-colors" />
             </div>
-
-            <div className="p-8 flex-1 flex flex-col justify-between relative z-10">
-
-                {/* Status/Readiness Section */}
-                {trip.isCompleted ? (
-                    <div className="flex items-center gap-4 mb-5 p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100/50 w-full">
-                        <CheckCircle size={28} className="text-emerald-600 shrink-0" weight="fill" />
-                        <div>
-                            <p className="text-[10px] font-black text-emerald-800 uppercase tracking-widest mb-0.5">
-                                Trip Status
-                            </p>
-                            <p className="text-sm font-bold text-emerald-950">
-                                Successfully Completed
-                            </p>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="flex items-start gap-4 mb-5">
-                        <div className="shrink-0 mt-0.5">
-                            {readiness.level === 'High' ? (
-                                <CheckCircle size={28} className="text-emerald-500" weight="fill" />
-                            ) : (
-                                <WarningCircle size={28} className={readiness.level === 'Medium' ? 'text-amber-500' : 'text-rose-500'} weight="fill" />
-                            )}
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                                Readiness
-                            </p>
-                            <p className={`text-sm font-bold ${statusColor}`}>
-                                {readiness.level}
-                            </p>
-                            <p className="text-xs text-slate-500 leading-snug font-medium mt-1">
-                                {readiness.missing.length > 0
-                                    ? `Missing: ${readiness.missing[0]}${readiness.missing.length > 1 ? ` +${readiness.missing.length - 1}` : ''}`
-                                    : 'All set! Ready to go.'
-                                }
-                            </p>
-                        </div>
-                    </div>
-                )}
-
-                {/* Details Footer */}
-                <div className="pt-5 border-t border-slate-200/60 flex justify-between items-center mt-auto">
-                    <div className="flex flex-col gap-2">
-                        <div className="flex gap-2 text-xs text-slate-500 font-bold uppercase tracking-wide">
-                            <span className="flex items-center gap-1.5 px-3 py-1 bg-slate-100/80 rounded-full"><Calendar size={12} strokeWidth={2.5} /> {trip.dayCount || 0}d</span>
-                            <span className="flex items-center gap-1.5 px-3 py-1 bg-slate-100/80 rounded-full"><Users size={12} strokeWidth={2.5} /> {trip.travelerCount || 1}</span>
-                        </div>
-                        <div className="text-xs font-bold text-slate-500 px-1">
-                            {trip.budget > 0 ? (
-                                <span>Spent: <span className="text-slate-800">{symbol}{(trip.totalCost || 0).toLocaleString()}</span> / {symbol}{(trip.budget).toLocaleString()}</span>
-                            ) : (
-                                <span>Spent: <span className="text-slate-800">{symbol}{(trip.totalCost || 0).toLocaleString()}</span></span>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm shrink-0">
-                        <ArrowRight size={18} strokeWidth={2.5} />
-                    </div>
-                </div>
-            </div>
-        </motion.div>
+        </button>
     );
 };
 

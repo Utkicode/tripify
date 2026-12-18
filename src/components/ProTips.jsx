@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 const ProTips = () => {
     const tips = [
@@ -40,87 +40,64 @@ const ProTips = () => {
         }
     ];
 
-    // Featured tip (larger) + remaining 4
     const [featured, ...rest] = tips;
 
     return (
-        <div className="bg-[#FAFAF7] min-h-screen">
-            {/* ── Header ── */}
-            <div className="max-w-5xl mx-auto px-6 md:px-10 pt-14 pb-14">
-                <motion.div
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
-                >
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#9CA3AF] mb-4">Practical advice</p>
-                    <h1 className="text-5xl md:text-6xl font-black text-[#1A1A1A] tracking-tighter leading-[0.93] mb-5">
-                        Stuff we wish someone<br />
-                        <em className="not-italic text-[#9CA3AF]">told us first.</em>
-                    </h1>
-                    <p className="text-lg text-[#6B7280] font-medium max-w-lg leading-relaxed">
-                        No "pack light" advice. These are things that actually changed how we travel.
-                    </p>
-                </motion.div>
+        <div className="bg-[#F8F9FA] text-left overflow-x-hidden pb-6">
+            {/* Header */}
+            <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="pt-2 pb-5 border-b border-[#E2E8F0]"
+            >
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">Practical advice</p>
+                <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight leading-tight mb-2">
+                    Stuff we wish someone told us first.
+                </h1>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                    No "pack light" advice. These are things that actually changed how we travel.
+                </p>
+            </motion.div>
+
+            {/* Featured Tip Row */}
+            <div className="py-5 border-b border-[#E2E8F0] border-l-2 border-l-[#0B4F6C] pl-4">
+                <div className="flex items-center gap-2.5 mb-2">
+                    <span className="text-[11px] font-bold text-[#0B4F6C] tabular-nums">{featured.num}</span>
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-[#0B4F6C]">{featured.category}</span>
+                </div>
+                <h2 className="text-lg font-bold text-[#0F172A] tracking-tight mb-1.5">
+                    {featured.title}
+                </h2>
+                <p className="text-sm text-[#475569] leading-relaxed">{featured.content}</p>
             </div>
 
-            {/* ── Staggered layout: featured card full-width, then 2×2 ── */}
-            <div className="border-t border-[#E5E7EB] bg-white">
-                <div className="max-w-5xl mx-auto px-6 md:px-10 py-14 md:py-20 space-y-5">
-
-                    {/* Featured tip — spans full width, left-border accent */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4 }}
-                        className="border-l-4 border-slate-900 pl-7 pr-7 py-8 bg-white border border-l-slate-900 border-[#E5E7EB] rounded-r-xl"
-                    >
-                        <div className="flex items-center gap-3 mb-3">
-                            <span className="text-xs font-black text-slate-300 tabular-nums">{featured.num}</span>
-                            <span className="text-xs font-bold uppercase tracking-widest text-[#E8A317]">{featured.category}</span>
+            {/* Flat Divider Rows */}
+            <div className="divide-y divide-[#E2E8F0] border-b border-[#E2E8F0]">
+                {rest.map((tip) => (
+                    <div key={tip.id} className="py-4">
+                        <div className="flex items-center gap-2.5 mb-1.5">
+                            <span className="text-[11px] font-bold text-[#475569] tabular-nums">{tip.num}</span>
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">{tip.category}</span>
                         </div>
-                        <h2 className="text-2xl md:text-3xl font-black text-[#1A1A1A] tracking-tight mb-3">
-                            {featured.title}
-                        </h2>
-                        <p className="text-[#6B7280] font-medium leading-relaxed max-w-2xl">{featured.content}</p>
-                    </motion.div>
-
-                    {/* 2×2 grid for remaining tips */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        {rest.map((tip, index) => (
-                            <motion.div
-                                key={tip.id}
-                                initial={{ opacity: 0, y: 12 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.07 }}
-                                className="border border-[#E5E7EB] rounded-xl p-7 bg-white hover:border-[#E5E7EB] transition-colors"
-                            >
-                                <div className="flex items-center gap-3 mb-3">
-                                    <span className="text-xs font-black text-slate-300 tabular-nums">{tip.num}</span>
-                                    <span className="text-xs font-bold uppercase tracking-widest text-[#9CA3AF]">{tip.category}</span>
-                                </div>
-                                <h3 className="text-lg font-black text-[#1A1A1A] tracking-tight mb-2">{tip.title}</h3>
-                                <p className="text-[#6B7280] font-medium leading-relaxed text-sm">{tip.content}</p>
-                            </motion.div>
-                        ))}
+                        <h3 className="text-base font-semibold text-[#0F172A] tracking-tight mb-1">{tip.title}</h3>
+                        <p className="text-sm text-[#475569] leading-relaxed">{tip.content}</p>
                     </div>
-                </div>
+                ))}
             </div>
 
-            {/* ── Honest footer note ── */}
-            <div className="border-t border-[#E5E7EB]">
-                <div className="max-w-5xl mx-auto px-6 md:px-10 py-10">
-                    <p className="text-[#9CA3AF] text-sm font-medium">
-                        Got a tip that actually helped?{' '}
-                        <a
-                            href="mailto:support@travelcfo.app"
-                            className="text-[#374151] font-semibold underline underline-offset-2 hover:text-[#1A1A1A] transition-colors"
-                        >
-                            Send it our way.
-                        </a>
-                        {' '}The good ones end up on this page.
-                    </p>
-                </div>
+            {/* Honest Footer Note */}
+            <div className="pt-5">
+                <p className="text-xs text-[#475569] leading-relaxed">
+                    Got a tip that actually helped?{' '}
+                    <a
+                        href="mailto:support@travelcfo.app"
+                        className="inline-flex items-center min-h-11 text-[#0B4F6C] font-semibold underline underline-offset-2"
+                    >
+                        Send it our way.
+                    </a>{' '}
+                    The good ones end up on this page.
+                </p>
             </div>
         </div>
     );

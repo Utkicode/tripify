@@ -11,9 +11,13 @@ import { auth } from'../firebase.js';
 import { logError } from '../utils/logger.js';
 import { AUTH_ERROR_MESSAGES } from '../utils/validation.js';
 
-const Auth = ({ isModal = false, onClose }) => {
+const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
     // Mode State
-    const [isSignUp, setIsSignUp] = useState(false);
+    const [isSignUp, setIsSignUp] = useState(initialIsSignUp);
+
+    useEffect(() => {
+        setIsSignUp(initialIsSignUp);
+    }, [initialIsSignUp]);
 
     // Email State
     const [email, setEmail] = useState('');
@@ -78,12 +82,12 @@ const Auth = ({ isModal = false, onClose }) => {
 
     // If NOT modal, we use full screen. If modal, we fit content.
     const containerClasses = isModal
-        ?"w-full bg-white rounded-xl p-8 md:p-10 relative z-10 shadow-2xl border border-[#E5E7EB]"
-        :"w-full max-w-[420px] bg-white rounded-xl p-8 md:p-10 relative z-10 shadow-lg border border-[#E5E7EB]";
+        ?"w-full bg-[#FFFFFF] rounded-t-2xl sm:rounded-xl p-6 relative z-10 border border-[#E2E8F0] text-left"
+        :"w-full max-w-[420px] bg-[#FFFFFF] rounded-xl p-6 relative z-10 border border-[#E2E8F0] text-left";
 
     const wrapperClasses = isModal
         ?"relative w-full"
-        :"min-h-screen bg-[#FAFAF7] flex items-center justify-center p-6";
+        :"min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4 overflow-x-hidden";
 
     return (
         <div className={wrapperClasses}>
@@ -102,40 +106,36 @@ const Auth = ({ isModal = false, onClose }) => {
                 {isModal && onClose && (
                     <button
                         onClick={onClose}
-                        className="absolute top-6 right-6 p-2  hover: rounded-full text-[#6B7280] transition-colors"
+                        className="absolute top-4 right-4 sm:top-6 sm:right-6 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#475569] transition-colors"
+                        aria-label="Close modal"
                     >
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 )}
 
                 {/* Brand Logo Area */}
-                <div className="flex flex-col items-center mb-10 gap-5">
-                    {/* Orange brand gradient logo mark */}
-                    <div className="w-14 h-14 bg-gradient-to-br from-[#FF6B35] to-[#e8553d] rounded-2xl flex items-center justify-center text-white shadow-lg shadow-[#FF6B35]/20 border border-white/20">
-                        <span className="text-2xl font-black tracking-tighter">T</span>
+                <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 bg-[#0B4F6C] rounded-lg flex items-center justify-center text-white shrink-0">
+                        <span className="text-lg font-bold tracking-tight">T</span>
                     </div>
-
-                    <div className="text-center space-y-2">
-                        <div className="flex items-center justify-center gap-2">
-                            <span className="font-black text-3xl tracking-tighter text-[#1A1A1A]">
+                    <div className="text-left">
+                        <div className="flex items-center gap-2">
+                            <span className="font-bold text-xl tracking-tight text-[#0F172A]">
                                 TravelCFO
                             </span>
-                            <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#6B7280] border border-[#E5E7EB]">
-                                BETA
-                            </span>
                         </div>
-                        <p className="text-[#9CA3AF] font-bold text-xs uppercase tracking-wider">
+                        <p className="text-[#475569] font-medium text-[11px] uppercase tracking-wider">
                             Plan smarter. Spend in control.
                         </p>
                     </div>
                 </div>
 
                 {/* Form Header */}
-                <div className="text-center mb-8">
-                    <h1 className="text-2xl font-black text-[#1A1A1A] tracking-tight mb-2">
+                <div className="text-left mb-6">
+                    <h1 className="text-xl font-bold text-[#0F172A] tracking-tight mb-1">
                         {isSignUp ?'Create Account' :'Welcome Back'}
                     </h1>
-                    <p className="text-[#6B7280] font-medium text-sm">
+                    <p className="text-[#475569] text-sm">
                         {isSignUp ?'Start your journey with us today' :'Enter your details to access your account'}
                     </p>
                 </div>
@@ -203,7 +203,8 @@ const Auth = ({ isModal = false, onClose }) => {
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#374151] p-1.5 transition-all"
+                                        className="absolute right-1 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#374151] min-w-[44px] min-h-[44px] flex items-center justify-center transition-all"
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     >
                                         {showPassword ? <EyeSlash size={16} strokeWidth={2} /> : <Eye size={16} strokeWidth={2} />}
                                     </button>
@@ -214,7 +215,7 @@ const Auth = ({ isModal = false, onClose }) => {
                                             <div
                                                 key={i}
                                                 className={`h-1 flex-1 rounded-full transition-all duration-300 ${passStrength >= i
-                                                    ? (passStrength < 3 ?'bg-[#E8A317]' :'bg-[#16A34A]')
+                                                    ? (passStrength < 3 ?'bg-[#E8A317]' :'bg-[#0B4F6C]')
                                                     :''
                                                     }`}
                                             />
@@ -238,7 +239,7 @@ const Auth = ({ isModal = false, onClose }) => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="btn-primary w-full py-3.5 px-6 rounded-lg text-base shadow-sm flex items-center justify-center gap-2 group disabled:opacity-70 disabled:cursor-not-allowed mt-4"
+                        className="btn-primary w-full min-h-11 py-3 px-6 rounded-lg text-sm flex items-center justify-center gap-2 group disabled:opacity-70 disabled:cursor-not-allowed mt-4"
                     >
                         {loading ? (
                             <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -252,12 +253,12 @@ const Auth = ({ isModal = false, onClose }) => {
                 </form>
 
                 {/* Footer Toggle */}
-                <div className="mt-8 text-center">
-                    <p className="text-[#6B7280] font-medium text-sm">
+                <div className="mt-6 text-left">
+                    <p className="text-[#475569] font-medium text-sm">
                         {isSignUp ?'Already have an account?' :"Don't have an account?"}
                         <button
                             onClick={() => { setIsSignUp(!isSignUp); setError(''); }}
-                            className="ml-2 font-black text-[#1A1A1A] hover:text-[#1A1A1A] transition-colors"
+                            className="ml-1 min-h-11 px-2 inline-flex items-center font-semibold text-[#0B4F6C] hover:underline transition-colors"
                         >
                             {isSignUp ?'Log in' :'Sign up'}
                         </button>

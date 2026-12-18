@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { logError } from '../utils/logger.js';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, EnvelopeSimple, UserPlus, CheckCircle, MagnifyingGlass, WarningCircle } from '@phosphor-icons/react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Mail, UserPlus, CheckCircle, AlertCircle } from 'lucide-react';
 import { collection, query, where, getDocs, updateDoc, doc, arrayUnion, getDoc } from "firebase/firestore";
 import { db } from '../firebase';
 import { appId } from '../constants';
@@ -105,65 +105,65 @@ const InviteModal = ({ isOpen, onClose, tripId, tripName, currentUser, currentCo
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[60] flex items-end justify-center p-0">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+                        className="absolute inset-0 bg-black/40"
                     />
                     <motion.div
-                        initial={{ scale: 0.95, opacity: 0, y: 20 }}
-                        animate={{ scale: 1, opacity: 1, y: 0 }}
-                        exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                        className="bg-white/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl shadow-slate-900/40 w-full max-w-md overflow-hidden relative z-10 border border-white/50"
+                        initial={{ y: '100%' }}
+                        animate={{ y: 0 }}
+                        exit={{ y: '100%' }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="bg-[#FFFFFF] rounded-t-2xl border-t border-x border-[#E2E8F0] w-full max-w-md overflow-hidden relative z-10 pb-[env(safe-area-inset-bottom)] text-left"
                     >
-                        <div className="p-8">
-                            <div className="flex justify-between items-center mb-6">
+                        <div className="p-5">
+                            <div className="flex justify-between items-center mb-5 pb-3 border-b border-[#E2E8F0]">
                                 <div>
-                                    <h2 className="text-2xl font-black text-slate-900 flex items-center gap-2 mb-1">
-                                        <UserPlus size={24} className="text-[#1A1A1A]" />
+                                    <h2 className="text-lg font-bold text-[#0F172A] flex items-center gap-2 tracking-tight">
+                                        <UserPlus size={18} strokeWidth={1.75} className="text-[#0B4F6C]" />
                                         Invite Friends
                                     </h2>
-                                    <p className="text-sm font-medium text-slate-500">Trip planning is better together.</p>
+                                    <p className="text-xs text-[#475569] mt-0.5">Trip planning is better together.</p>
                                 </div>
-                                <button onClick={onClose} className="p-2  hover: rounded-full text-slate-500 transition-colors">
-                                    <X size={20} />
+                                <button onClick={onClose} className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] transition-colors" aria-label="Close modal">
+                                    <X size={20} strokeWidth={1.75} />
                                 </button>
                             </div>
 
-                            <form onSubmit={handleInvite} className="space-y-6">
+                            <form onSubmit={handleInvite} className="space-y-4">
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 pl-1">Email Address</label>
-                                    <div className="relative group">
-                                        <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1A1A1A] transition-colors">
-                                            <EnvelopeSimple size={20} strokeWidth={2.5} />
+                                    <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider mb-1.5">Email Address</label>
+                                    <div className="relative">
+                                        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]">
+                                            <Mail size={18} strokeWidth={1.75} />
                                         </div>
                                         <input
                                             type="email"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            className="w-full pl-14 pr-5 py-4  border-2 border-transparent focus:bg-white focus:border-blue-500/20 focus:ring-4 focus:ring-blue-500/10 rounded-2xl text-slate-900 font-bold transition-all outline-none placeholder:text-slate-300 placeholder:font-medium"
+                                            className="w-full min-h-11 pl-10 pr-4 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] rounded-lg text-base text-[#0F172A] font-medium transition-colors outline-none placeholder:text-[#475569]"
                                             placeholder="friend@example.com"
                                             required
                                         />
                                     </div>
-                                    <p className="text-xs text-slate-400 mt-2 pl-1 font-medium">Make sure they have a TravelCFO account.</p>
+                                    <p className="text-xs text-[#475569] mt-1.5">Make sure they have a TravelCFO account.</p>
                                 </div>
 
                                 <AnimatePresence mode="wait">
                                     {status === 'error' && (
-                                        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3 text-[#1A1A1A] text-sm font-bold  p-4 rounded-2xl border border-red-100">
-                                            <WarningCircle size={20} className="shrink-0" />
+                                        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2.5 text-[#DC2626] text-sm font-medium p-3 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0]">
+                                            <AlertCircle size={18} strokeWidth={1.75} className="shrink-0" />
                                             {error || message}
                                         </motion.div>
                                     )}
 
                                     {status === 'success' && (
-                                        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3 text-[#1A1A1A] text-sm font-bold  p-4 rounded-2xl border border-emerald-100">
-                                            <CheckCircle size={20} className="shrink-0" />
+                                        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2.5 text-[#0B4F6C] text-sm font-medium p-3 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0]">
+                                            <CheckCircle size={18} strokeWidth={1.75} className="shrink-0" />
                                             Invitation sent successfully!
                                         </motion.div>
                                     )}
@@ -172,15 +172,15 @@ const InviteModal = ({ isOpen, onClose, tripId, tripName, currentUser, currentCo
                                 <button
                                     type="submit"
                                     disabled={status === 'searching' || status === 'inviting' || status === 'success'}
-                                    className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black rounded-[1.5rem] shadow-xl shadow-blue-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed text-lg"
+                                    className="btn-primary w-full min-h-11 py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                                 >
                                     {(status === 'searching' || status === 'inviting') ? (
                                         <>
-                                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                            sending...
+                                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                            Sending...
                                         </>
                                     ) : (
-                                        <>Send Invite <UserPlus size={20} strokeWidth={2.5} /></>
+                                        <>Send Invite <UserPlus size={17} strokeWidth={1.75} /></>
                                     )}
                                 </button>
                             </form>

@@ -3,20 +3,38 @@ import { CATEGORIES } from '../constants';
 export const calculateGlobalStats = (trips = []) => {
     let totalBudget = 0;
     let totalSpent = 0;
+    let totalPlanned = 0;
     const categoryTotals = {};
+    const plannedCategoryTotals = {};
 
     // Initialize categories
     CATEGORIES.forEach(cat => {
         categoryTotals[cat.name] = 0;
+        plannedCategoryTotals[cat.name] = 0;
     });
 
     trips.forEach(trip => {
         // Budget
         if (trip.budget) totalBudget += Number(trip.budget);
 
+        // Planned itinerary estimates (when enriched)
+        if (trip.totalItineraryEstimate) {
+            totalPlanned += Number(trip.totalItineraryEstimate) || 0;
+        }
+        if (trip.plannedCategoryTotals) {
+            Object.entries(trip.plannedCategoryTotals).forEach(([cat, val]) => {
+                if (plannedCategoryTotals[cat] !== undefined) {
+                    plannedCategoryTotals[cat] += Number(val) || 0;
+                } else {
+                    plannedCategoryTotals['Misc'] += Number(val) || 0;
+                }
+            });
+        }
+
         // Expenses: Check for efficient flat list first (from GlobalExpenses/PDF), else fall back to nested days (legacy/planner)
         if (trip.expenses && Array.isArray(trip.expenses)) {
             trip.expenses.forEach(item => {
+                if (item.category === 'Settlement' || item.splitType === 'SETTLEMENT') return;
                 const amount = Math.max(0, Number(item.cost || item.amount) || 0); // handle both cost (PDF) and amount (original)
                 totalSpent += amount;
 
@@ -35,6 +53,7 @@ export const calculateGlobalStats = (trips = []) => {
                 if (day.items && Array.isArray(day.items)) {
                     day.items.forEach(item => {
                         const amount = Math.max(0, Number(item.amount) || 0);
+                        totalPlanned += amount;
                         totalSpent += amount;
 
                         // Category Breakdown
@@ -55,7 +74,9 @@ export const calculateGlobalStats = (trips = []) => {
     return {
         totalBudget,
         totalSpent,
-        categoryTotals
+        totalPlanned,
+        categoryTotals,
+        plannedCategoryTotals
     };
 };
 

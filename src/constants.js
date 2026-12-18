@@ -1,11 +1,11 @@
 export const SITE_URL = 'https://travelcfo.app';
 
 export const CATEGORIES = [
-    { name: 'Transport', color: '#2563eb', icon: 'Plane' },
-    { name: 'Stay', color: '#059669', icon: 'Hotel' },
-    { name: 'Food', color: '#ff6b35', icon: 'Utensils' },
-    { name: 'Activity', color: '#f59e0b', icon: 'Ticket' },
-    { name: 'Misc', color: '#64748b', icon: 'ShoppingBag' }
+    { name: 'Transport', color: '#0F172A', icon: 'Plane' },
+    { name: 'Stay', color: '#0B4F6C', icon: 'Hotel' },
+    { name: 'Food', color: '#D97706', icon: 'Utensils' },
+    { name: 'Activity', color: '#F59E0B', icon: 'Ticket' },
+    { name: 'Misc', color: '#64748B', icon: 'ShoppingBag' }
 ];
 
 export const createInitialDays = () => [

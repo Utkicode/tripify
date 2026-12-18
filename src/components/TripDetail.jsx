@@ -1,20 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Users, Calendar, Gear, ShareNetwork, Plus, MapPin, CheckCircle, Sparkle, SpinnerGap } from '@phosphor-icons/react';
+import { ArrowLeft, Users, Calendar, Share2, Plus, MapPin, CheckCircle, Sparkles, Loader2 } from 'lucide-react';
 import { doc, onSnapshot, updateDoc, collection, query, orderBy, writeBatch, deleteField, addDoc } from "firebase/firestore";
 import { db } from '../firebase';
 import { appId, createInitialDays, createInitialTravelers } from '../constants';
+import { getCurrencySymbol } from '../utils/currency';
 import Planner from './Planner';
 import Travelers from './Travelers';
 import Insights from './Insights';
 import Expenses from './Expenses';
 import TripMap from './TripMap';
 import NotificationBell from './NotificationBell';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 
 import InviteModal from './InviteModal';
 import { useConfirm } from '../context/ConfirmContext';
 import { useProfile } from '../context/ProfileContext';
 import { plannerService, getImageUrl } from '../services/plannerService';
+import LazyImage from './ui/LazyImage';
 
 const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTab }) => {
     const [tripName, setTripName] = useState('My Trip');
@@ -33,10 +35,15 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
     const [currency, setCurrency] = useState('INR');
     const [actualCost, setActualCost] = useState(0);
     const [expensesCount, setExpensesCount] = useState(0);
+    const [expenses, setExpenses] = useState([]);
+    const [expensesLoading, setExpensesLoading] = useState(true);
+    const [focusedMapLocation, setFocusedMapLocation] = useState(null);
+    const [plannerSelectedDayId, setPlannerSelectedDayId] = useState(null);
     const confirm = useConfirm();
     const { profile } = useProfile();
     const [isRegenerating, setIsRegenerating] = useState(false);
     const [regeneratingDayId, setRegeneratingDayId] = useState(null);
+    const currencySymbol = getCurrencySymbol(currency || profile?.behavior?.defaultCurrency || 'INR');
 
     const handleRegenerateItinerary = async () => {
         if (!user || !tripId || isRegenerating) return;
@@ -51,7 +58,7 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
                 confirmLabel: 'OK',
                 cancelLabel: 'Close',
                 isDestructive: false,
-                onConfirm: () => {}
+                onConfirm: () => { }
             });
             return;
         }
@@ -114,7 +121,7 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
                         confirmLabel: 'OK',
                         cancelLabel: '',
                         isDestructive: false,
-                        onConfirm: () => {}
+                        onConfirm: () => { }
                     });
                 } finally {
                     setIsRegenerating(false);
@@ -136,7 +143,7 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
                 confirmLabel: 'OK',
                 cancelLabel: 'Close',
                 isDestructive: false,
-                onConfirm: () => {}
+                onConfirm: () => { }
             });
             return;
         }
@@ -189,7 +196,7 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
                         confirmLabel: 'OK',
                         cancelLabel: '',
                         isDestructive: false,
-                        onConfirm: () => {}
+                        onConfirm: () => { }
                     });
                 } finally {
                     setRegeneratingDayId(null);
@@ -273,17 +280,32 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
         });
 
         // 3. Expenses Sub-collection Listener
+        setExpensesLoading(true);
         const expensesQuery = query(
             collection(db, 'artifacts', appId, 'trips', tripId, 'expenses')
         );
 
         const unsubscribeExpenses = onSnapshot(expensesQuery, (snapshot) => {
-            const expensesData = snapshot.docs.map(doc => doc.data());
-            const computedActualCost = expensesData.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            const expensesData = snapshot.docs.map(d => ({
+                id: d.id,
+                ...d.data()
+            }));
+            expensesData.sort((a, b) => {
+                if ((b.date || '') > (a.date || '')) return 1;
+                if ((b.date || '') < (a.date || '')) return -1;
+                const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt || 0);
+                const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt || 0);
+                return tB - tA;
+            });
+            const spendingOnly = expensesData.filter(item => item.category !== 'Settlement' && item.splitType !== 'SETTLEMENT');
+            const computedActualCost = spendingOnly.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            setExpenses(expensesData);
             setActualCost(computedActualCost);
-            setExpensesCount(snapshot.docs.length);
+            setExpensesCount(spendingOnly.length);
+            setExpensesLoading(false);
         }, (error) => {
             console.error("Error listening to expenses:", error);
+            setExpensesLoading(false);
         });
 
         return () => {
@@ -299,6 +321,74 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
     const hasItineraryItems = days.some(day => day.items && day.items.length > 0);
     const hasExpenses = expensesCount > 0;
     const isMarkCompleteDisabled = !hasItineraryItems || !hasExpenses;
+
+    const totalActivitiesCount = days.reduce((sum, d) => sum + (d.items?.length || 0), 0);
+    const pinnedLocationsCount = days.reduce(
+        (sum, d) => sum + (d.items?.filter(i => Number.isFinite(Number(i.location?.lat)) && Number.isFinite(Number(i.location?.lon ?? i.location?.lng))).length || 0),
+        0
+    );
+
+    const formatShortDateRange = () => {
+        const datedDays = days.map(d => d.date).filter(Boolean).sort();
+        const start = tripData?.startDate || datedDays[0];
+        const end = tripData?.endDate || datedDays[datedDays.length - 1];
+        if (!start) return `${days.length} ${days.length === 1 ? 'Day' : 'Days'}`;
+        const fmt = (iso) => {
+            const d = new Date(`${iso}T00:00:00`);
+            return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        };
+        if (!end || start === end) return fmt(start);
+        return `${fmt(start)} – ${fmt(end)}`;
+    };
+
+    const handleOpenLocationOnMap = (location, dayId) => {
+        const lat = Number(location?.lat);
+        const lon = Number(location?.lon ?? location?.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+        setFocusedMapLocation({ ...location, lat, lon, dayId });
+        setActiveTab('map');
+    };
+
+    const handleAddPlaceToDay = async (dayId, place) => {
+        if (!user || !tripId || isCompleted || !place) return;
+        const targetDay = days.find(d => String(d.id) === String(dayId));
+        if (!targetDay) return;
+
+        const newItem = {
+            id: crypto.randomUUID(),
+            name: place.name || 'Saved Place',
+            amount: '',
+            isEstimate: false,
+            category: 'Activity',
+            time: '12:00',
+            notes: place.address && place.address !== place.name ? place.address : '',
+            location: {
+                name: place.name,
+                address: place.address || place.name,
+                lat: Number(place.lat),
+                lon: Number(place.lon)
+            }
+        };
+
+        const updatedItems = [...(targetDay.items || []), newItem].sort((a, b) =>
+            (a.time || '').localeCompare(b.time || '')
+        );
+        const dayRef = doc(db, 'artifacts', appId, 'trips', tripId, 'days', String(targetDay.id));
+        await updateDoc(dayRef, { items: updatedItems });
+        await addDoc(collection(db, 'artifacts', appId, 'trips', tripId, 'activities'), {
+            text: `added "${newItem.name}" to ${targetDay.dayName || 'itinerary'} from Map`,
+            type: 'add',
+            timestamp: Date.now(),
+            performedBy: user.uid,
+            userName: user.displayName || 'Traveler',
+            collaborators
+        });
+    };
+
+    const handleGoToDayInPlanner = (dayId) => {
+        setPlannerSelectedDayId(dayId);
+        setActiveTab('itinerary');
+    };
 
     const handleCompleteTrip = () => {
         confirm({
@@ -450,12 +540,12 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
 
     if (!detailLoading && !tripData) {
         return (
-            <div className="flex items-center justify-center h-screen bg-[#FAFAF7]">
-                <div className="text-center">
-                    <h2 className="text-xl font-semibold text-slate-700">Trip Not Found</h2>
-                    <p className="text-slate-500 mt-2">This trip doesn't exist or you don't have access.</p>
+            <div className="flex items-center justify-center min-h-screen bg-[#F8F9FA] px-4">
+                <div className="text-left max-w-md w-full border-y border-[#E2E8F0] py-6">
+                    <h2 className="text-lg font-bold text-[#0F172A]">Trip Not Found</h2>
+                    <p className="text-[#475569] mt-1 text-sm">This trip doesn&apos;t exist or you don&apos;t have access.</p>
                     <button onClick={() => { setCurrentTripId(null); }}
-                        className="mt-4 px-4 py-2 bg-slate-900 text-white rounded-lg">
+                        className="btn-primary mt-4 min-h-11 px-5 py-2.5 rounded-lg text-sm">
                         Back to My Trips
                     </button>
                 </div>
@@ -464,249 +554,266 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
     }
 
     return (
-        <div className="min-h-screen  text-slate-800 font-sans flex flex-col">
-            {/* Top Navigation Bar (Workspace Header) */}
-            <div className="bg-white/80 backdrop-blur-xl border-b border-slate-200/60 sticky top-0 z-30 px-4 md:px-8 h-16 md:h-20 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 md:gap-6 flex-1 min-w-0">
-                    <button
-                        onClick={() => setCurrentTripId(null)}
-                        className="p-2.5 hover: rounded-full text-slate-500 transition-colors shrink-0"
-                        title="Back to Dashboard"
-                    >
-                        <ArrowLeft size={22} className="stroke-[2.5]" />
-                    </button>
-                    <div className="h-8 w-px  shrink-0 hidden md:block"></div>
-                    <div className="flex flex-col justify-center flex-1 min-w-0">
-                        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider hidden md:block text-left">Trip Workspace</span>
-                        <input
-                            type="text"
-                            value={tripName}
-                            onChange={(e) => handleUpdateTripInfo('tripName', e.target.value)}
-                            disabled={isCompleted}
-                            className={`text-lg md:text-xl font-black text-slate-800 border-none bg-transparent focus:ring-0 p-0 w-full min-w-[100px] text-ellipsis placeholder:text-slate-300 text-left ${isCompleted ? 'cursor-default' : 'hover:text-[#1A1A1A] cursor-text transition-colors'}`}
-                            placeholder="Untitled Trip"
-                        />
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-2 md:gap-4 shrink-0">
-                    {/* Complete Trip / Completed Badge */}
-                    {isCompleted ? (
-                        <div className="flex items-center gap-2">
-                            <span className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 text-white rounded-full text-xs font-black uppercase tracking-wider shadow-lg shadow-emerald-500/20">
-                                <CheckCircle size={16} weight="fill" />
-                                <span>Completed</span>
-                            </span>
+        <div className="min-h-screen w-full overflow-x-hidden bg-[#F8F9FA] text-[#0F172A] font-sans">
+            <div className="max-w-md mx-auto min-h-screen flex flex-col bg-[#F8F9FA] md:border-x md:border-[#E2E8F0]">
+                {/* Top Navigation Bar (h-14) */}
+                <div className="bg-[#F8F9FA] border-b border-[#E2E8F0] sticky top-0 z-30 px-3 h-14 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <button
+                            onClick={() => setCurrentTripId(null)}
+                            className="min-w-11 min-h-11 -ml-1.5 flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] transition-colors shrink-0"
+                            title="Back to Dashboard"
+                        >
+                            <ArrowLeft size={20} strokeWidth={1.75} />
+                        </button>
+                        <div className="flex flex-col justify-center flex-1 min-w-0">
+                            <input
+                                type="text"
+                                value={tripName}
+                                onChange={(e) => handleUpdateTripInfo('tripName', e.target.value)}
+                                disabled={isCompleted}
+                                className={`text-base font-bold text-[#0F172A] border-none bg-transparent focus:ring-0 p-0 w-full min-w-0 text-ellipsis placeholder:text-[#475569] text-left tracking-tight ${isCompleted ? 'cursor-default' : 'cursor-text'}`}
+                                placeholder="Untitled Trip"
+                            />
                         </div>
-                    ) : (
-                        <button
-                            onClick={handleCompleteTrip}
-                            disabled={isMarkCompleteDisabled}
-                            className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-full transition-all border ${isMarkCompleteDisabled
-                                    ? 'text-slate-400 bg-slate-100/50 border-slate-200 cursor-not-allowed opacity-60'
-                                    : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 active:scale-95 border-emerald-200/50 cursor-pointer'
-                                }`}
-                            title={isMarkCompleteDisabled ? 'Add at least one itinerary activity and one expense to complete the trip' : 'Complete Trip'}
-                        >
-                            <CheckCircle size={16} className="stroke-[2.5]" />
-                            <span>Complete Trip</span>
-                        </button>
-                    )}
+                    </div>
 
-                    {/* Share Button One UI (Only shown if NOT completed) */}
-                    {!isCompleted && (
-                        <button
-                            onClick={() => setIsInviteOpen(true)}
-                            className="hidden md:flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-[#1A1A1A]  hover: rounded-full transition-all active:scale-95"
-                        >
-                            <ShareNetwork size={18} className="stroke-[2.5]" />
-                            <span>Share</span>
-                        </button>
-                    )}
+                    <div className="flex items-center gap-1 shrink-0">
+                        {!isCompleted && syncStatus !== 'synced' && (
+                            <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${syncStatus === 'error'
+                                ? 'text-[#DC2626] bg-[#FFFFFF] border-[#E2E8F0]'
+                                : 'text-[#475569] bg-[#F1F5F9] border-[#E2E8F0]'
+                                }`}>
+                                {syncStatus === 'saving' ? 'Saving…' : 'Sync error'}
+                            </span>
+                        )}
+                        {isCompleted ? (
+                            <span className="flex items-center gap-1 px-2.5 py-1 bg-[#F1F5F9] border border-[#E2E8F0] text-[#0B4F6C] rounded-full text-[11px] font-medium uppercase tracking-wider">
+                                <CheckCircle size={13} strokeWidth={1.75} />
+                                <span>Done</span>
+                            </span>
+                        ) : (
+                            <button
+                                onClick={handleCompleteTrip}
+                                disabled={isMarkCompleteDisabled}
+                                className={`min-h-11 flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors border ${isMarkCompleteDisabled
+                                    ? 'text-[#475569] bg-[#F1F5F9] border-[#E2E8F0] cursor-not-allowed opacity-60'
+                                    : 'text-[#0B4F6C] bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#0B4F6C] cursor-pointer'
+                                    }`}
+                                title={isMarkCompleteDisabled ? 'Add at least one itinerary activity and one expense to complete the trip' : 'Complete Trip'}
+                            >
+                                <CheckCircle size={14} strokeWidth={1.75} />
+                                <span className="hidden xs:inline">Complete</span>
+                            </button>
+                        )}
 
-                    <div className="hidden sm:flex -space-x-3 mr-2">
-                        {travelers.slice(0, 3).map((t, i) => (
-                            <div key={i} className="w-10 h-10 rounded-full border-[3px] border-white bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center text-xs font-bold text-slate-600 shadow-sm relative z-0 hover:z-10 hover:scale-110 transition-transform cursor-context-menu">
-                                {t.name?.[0] || 'T'}
-                            </div>
-                        ))}
                         {!isCompleted && (
                             <button
                                 onClick={() => setIsInviteOpen(true)}
-                                className="w-10 h-10 rounded-full border-[3px] border-white  flex items-center justify-center text-slate-400 hover: hover:text-[#1A1A1A] transition-all z-0 shadow-sm"
+                                className="min-w-11 min-h-11 flex items-center justify-center text-[#475569] hover:text-[#0F172A] rounded-lg transition-colors"
+                                aria-label="Share trip"
                             >
-                                <Plus size={18} />
+                                <Share2 size={18} strokeWidth={1.75} />
                             </button>
                         )}
+
+                        <NotificationBell user={user} tripId={tripId} />
+                    </div>
+                </div>
+
+                {/* Content Area */}
+                <div className="flex-1 overflow-hidden flex flex-col">
+                    {/* Cover Band */}
+                    <div
+                        className="h-36 relative shrink-0 transition-all z-10 overflow-hidden border-b border-[#E2E8F0]"
+                        style={{ backgroundColor: '#0F172A' }}
+                    >
+                        {(tripData?.imageUrl || (tripData?.destination || destination)) && (
+                            <LazyImage
+                                src={getImageUrl(tripData?.imageUrl || `/media/destination?q=${encodeURIComponent((tripData?.destination || destination).replace(/\s*\([^)]*\)\s*$/, '').trim())}`)}
+                                alt={tripData?.destination || destination || 'Trip destination'}
+                                className="absolute inset-0 w-full h-full object-cover"
+                            />
+                        )}
+                        <div className="absolute inset-0 bg-black/50" />
+                        <div className="absolute bottom-0 left-0 w-full p-4 flex justify-between items-end">
+                            <div className="text-white w-full flex flex-col gap-2">
+                                <div>
+                                    <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mb-1 text-white/85 text-[11px] font-medium uppercase tracking-wider tabular-nums">
+                                        <span className="inline-flex items-center gap-1"><Calendar size={12} strokeWidth={1.75} /> {formatShortDateRange()}</span>
+                                        <span>·</span>
+                                        <span className="inline-flex items-center gap-1"><Users size={12} strokeWidth={1.75} /> {travelers.length}</span>
+                                        {budget > 0 && (
+                                            <>
+                                                <span>·</span>
+                                                <span className={actualCost > budget ? 'text-red-300 font-semibold' : ''}>
+                                                    {currencySymbol}{actualCost.toLocaleString()} / {currencySymbol}{Number(budget).toLocaleString()}
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <MapPin size={16} strokeWidth={1.75} className="text-white/80 shrink-0" />
+                                        <input
+                                            type="text"
+                                            value={destination}
+                                            onChange={(e) => handleUpdateTripInfo('destination', e.target.value)}
+                                            disabled={isCompleted}
+                                            placeholder="Add Destination"
+                                            className={`bg-transparent border-none text-lg font-bold text-white placeholder-white/50 p-0 focus:ring-0 w-full tracking-tight ${isCompleted ? 'cursor-default' : 'cursor-text'}`}
+                                        />
+                                    </div>
+                                </div>
+
+                                {!isCompleted && destination && activeTab === 'itinerary' && (
+                                    <button
+                                        onClick={handleRegenerateItinerary}
+                                        disabled={isRegenerating}
+                                        className="min-h-11 px-3.5 py-2 bg-[#0B4F6C] hover:bg-[#083D54] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 w-fit disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        {isRegenerating ? (
+                                            <Loader2 size={14} strokeWidth={1.75} className="animate-spin text-white" />
+                                        ) : (
+                                            <Sparkles size={14} strokeWidth={1.75} className="text-[#F59E0B]" />
+                                        )}
+                                        <span>{isRegenerating ? 'Regenerating...' : 'Regenerate Itinerary'}</span>
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="w-px h-8  hidden sm:block mx-1"></div>
-
-                    <NotificationBell user={user} tripId={tripId} />
-
-                    {!isCompleted && (
-                        <span className={`text-[10px] font-bold px-3 py-1.5 rounded-full transition-all hidden sm:inline-block border ${syncStatus === 'synced' ? ' text-[#1A1A1A] border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
-                            {syncStatus === 'saving' ? 'SAVING...' : 'SAVED'}
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            {/* Content Area */}
-            <div className="flex-1 overflow-hidden flex flex-col">
-                {/* Cover Band — z-10 keeps it below workspace header (z-30) but above content */}
-                <div
-                    className="h-40 md:h-48 relative shrink-0 transition-all z-10 bg-cover bg-center"
-                    style={{
-                        backgroundImage: (tripData?.imageUrl || (tripData?.destination || destination))
-                            ? `url(${getImageUrl(tripData?.imageUrl || `/media/destination?q=${encodeURIComponent((tripData?.destination || destination).replace(/\s*\([^)]*\)\s*$/, '').trim())}`)})`
-                            : 'none',
-                        backgroundColor: '#1E293B'
-                    }}
-                >
-                    <div className="absolute inset-0 bg-black/35" />
-                    <div className="absolute bottom-0 left-0 w-full p-4 md:p-6 flex justify-between items-end" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.45), transparent)' }}>
-                        <div className="text-white w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                            <div>
-                                <div className="flex items-center gap-2 mb-2 text-white/60 text-xs md:text-sm font-medium">
-                                    <Calendar size={14} className="md:w-4 md:h-4" /> {days.length} Days  •  <Users size={14} className="md:w-4 md:h-4" /> {travelers.length} Travelers
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <MapPin size={20} className="text-white/60 md:w-6 md:h-6" />
-                                    <input
-                                        type="text"
-                                        value={destination}
-                                        onChange={(e) => handleUpdateTripInfo('destination', e.target.value)}
-                                        disabled={isCompleted}
-                                        placeholder="Add Destination"
-                                        className={`bg-transparent border-none text-2xl md:text-3xl font-bold text-white placeholder-white/30 p-0 focus:ring-0 w-full max-w-md ${isCompleted ? 'cursor-default' : 'cursor-text'}`}
-                                    />
-                                </div>
-                            </div>
-
-                            {!isCompleted && destination && activeTab === 'itinerary' && (
-                                <motion.button
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={handleRegenerateItinerary}
-                                    disabled={isRegenerating}
-                                    className="px-4 py-2 bg-white/20 hover:bg-white/30 border border-white/20 text-white rounded-full text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition-all shrink-0 w-fit disabled:opacity-50 disabled:cursor-not-allowed"
+                    {/* Horizontal Scrollable Pill Tabs — sticky below h-14 header */}
+                    <div className="border-b border-[#E2E8F0] bg-[#F8F9FA] px-4 py-2.5 z-20 sticky top-14">
+                        <div className="flex items-center gap-2 overflow-x-auto flex-nowrap scrollbar-hide">
+                            {[
+                                { id: 'itinerary', label: 'Itinerary', meta: totalActivitiesCount > 0 ? String(totalActivitiesCount) : null },
+                                { id: 'expenses', label: 'Expenses', meta: expensesCount > 0 ? String(expensesCount) : null },
+                                { id: 'map', label: 'Map', meta: pinnedLocationsCount > 0 ? String(pinnedLocationsCount) : null },
+                                { id: 'travelers', label: 'Travelers', meta: travelers.length > 0 ? String(travelers.length) : null }
+                            ].map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`min-h-11 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors shrink-0 inline-flex items-center gap-1.5 ${activeTab === tab.id
+                                        ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
+                                        : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                        }`}
                                 >
-                                    {isRegenerating ? (
-                                        <SpinnerGap size={14} className="animate-spin text-white" />
-                                    ) : (
-                                        <Sparkle size={14} weight="fill" className="text-amber-300" />
+                                    <span>{tab.label}</span>
+                                    {tab.meta && (
+                                        <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-[#FFFFFF] text-[#0F172A] border border-[#E2E8F0]'}`}>
+                                            {tab.meta}
+                                        </span>
                                     )}
-                                    <span>{isRegenerating ? 'Regenerating...' : 'Regenerate Itinerary'}</span>
-                                </motion.button>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Read-Only Status Banner */}
+                    {isCompleted && (
+                        <div className="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium border-b border-[#E2E8F0] shrink-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                                <CheckCircle size={15} strokeWidth={1.75} className="text-[#0B4F6C] shrink-0" />
+                                <span className="truncate">Trip completed (read-only).</span>
+                            </div>
+                            {isOwner && (
+                                <button
+                                    onClick={handleReopenTrip}
+                                    className="min-h-11 bg-[#0B4F6C] hover:bg-[#083D54] text-white px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0"
+                                >
+                                    Reopen
+                                </button>
                             )}
                         </div>
-                    </div>
-                </div>
+                    )}
 
-                {/* Tabs — sticky below workspace header (h-16 md:h-20 = 64px/80px) */}
-                <div className="border-b border-slate-200 bg-white/95 backdrop-blur-xl px-4 md:px-8 z-20 sticky top-16 md:top-20">
-                    <div className="flex gap-8 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
-                        {[
-                            { id: 'itinerary', label: 'Itinerary' },
-                            { id: 'expenses', label: 'Expenses' },
-                            { id: 'map', label: 'Map' },
-                            { id: 'travelers', label: 'Travelers' }
-                        ].map(tab => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`py-4 text-sm font-bold border-b-[3px] transition-all relative whitespace-nowrap px-1 ${activeTab === tab.id
-                                    ? 'border-[#FF6B35] text-[#FF6B35]'
-                                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
-                                    }`}
-                            >
-                                {tab.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Read-Only Status Banner */}
-                {isCompleted && (
-                    <div className="bg-slate-900 text-white px-4 md:px-8 py-3.5 flex items-center justify-between gap-4 text-xs md:text-sm font-bold border-b border-slate-800 shrink-0">
-                        <div className="flex items-center gap-2">
-                            <CheckCircle size={18} weight="fill" className="text-emerald-400 shrink-0" />
-                            <span>This trip is completed and is in read-only mode.</span>
+                    {/* Main Tab Content */}
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-5">
+                        <div className="pb-16">
+                            <AnimatePresence mode="wait">
+                                <motion.div
+                                    key={activeTab}
+                                    initial={activeTab === 'map' ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                                    animate={activeTab === 'map' ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                                    exit={activeTab === 'map' ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                                >
+                                    {activeTab === 'itinerary' && (
+                                        <Planner
+                                            days={days}
+                                            setDays={handleSetDays}
+                                            user={user}
+                                            tripId={tripId}
+                                            collaborators={collaborators}
+                                            isLoading={detailLoading || daysLoading}
+                                            isCompleted={isCompleted}
+                                            isRegenerating={isRegenerating}
+                                            regeneratingDayId={regeneratingDayId}
+                                            onRegenerateDay={handleRegenerateDay}
+                                            travelers={travelers}
+                                            currencyCode={currency}
+                                            onOpenLocationOnMap={handleOpenLocationOnMap}
+                                            externalSelectedDayId={plannerSelectedDayId}
+                                            clearExternalSelectedDayId={() => setPlannerSelectedDayId(null)}
+                                        />
+                                    )}
+                                    {activeTab === 'travelers' && (
+                                        <Travelers
+                                            travelers={travelers}
+                                            setTravelers={handleSetTravelers}
+                                            isCompleted={isCompleted}
+                                            tripId={tripId}
+                                            user={user}
+                                            ownerId={tripData?.ownerId}
+                                            collaborators={collaborators}
+                                            expenses={expenses}
+                                            currencyCode={currency}
+                                            onOpenInvite={() => setIsInviteOpen(true)}
+                                        />
+                                    )}
+                                    {activeTab === 'expenses' && (
+                                        <Expenses
+                                            days={days}
+                                            user={user}
+                                            tripId={tripId}
+                                            budget={budget}
+                                            onUpdateTripInfo={handleUpdateTripInfo}
+                                            travelers={travelers}
+                                            currencyCode={currency}
+                                            isCompleted={isCompleted}
+                                            expensesProp={expenses}
+                                            expensesLoadingProp={expensesLoading}
+                                        />
+                                    )}
+                                    {activeTab === 'map' && (
+                                        <TripMap
+                                            days={days}
+                                            destination={destination}
+                                            focusedLocation={focusedMapLocation}
+                                            clearFocusedLocation={() => setFocusedMapLocation(null)}
+                                            onAddPlaceToDay={handleAddPlaceToDay}
+                                            onGoToDay={handleGoToDayInPlanner}
+                                            isCompleted={isCompleted}
+                                        />
+                                    )}
+                                </motion.div>
+                            </AnimatePresence>
                         </div>
-                        {isOwner && (
-                            <button
-                                onClick={handleReopenTrip}
-                                className="bg-white/10 hover:bg-white/20 text-white px-4 py-1.5 rounded-full text-xs transition-all active:scale-95 shrink-0"
-                            >
-                                Reopen Trip
-                            </button>
-                        )}
-                    </div>
-                )}
-
-                {/* Main Tab Content */}
-                <div className="flex-1 overflow-y-auto  p-4 md:p-6">
-                    <div className="max-w-5xl mx-auto pb-20">
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={activeTab}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                transition={{ duration: 0.2 }}
-                            >
-                                {activeTab === 'itinerary' && (
-                                    <Planner
-                                        days={days}
-                                        setDays={handleSetDays}
-                                        user={user}
-                                        tripId={tripId}
-                                        collaborators={collaborators}
-                                        isLoading={detailLoading || daysLoading}
-                                        isCompleted={isCompleted}
-                                        isRegenerating={isRegenerating}
-                                        regeneratingDayId={regeneratingDayId}
-                                        onRegenerateDay={handleRegenerateDay}
-                                        travelers={travelers}
-                                    />
-                                )}
-                                {activeTab === 'travelers' && (
-                                    <Travelers
-                                        travelers={travelers}
-                                        setTravelers={handleSetTravelers}
-                                        isCompleted={isCompleted}
-                                        tripId={tripId}
-                                    />
-                                )}
-                                {activeTab === 'expenses' && (
-                                    <Expenses
-                                        days={days}
-                                        user={user}
-                                        tripId={tripId}
-                                        budget={budget}
-                                        onUpdateTripInfo={handleUpdateTripInfo}
-                                        travelers={travelers}
-                                        currencyCode={currency}
-                                        isCompleted={isCompleted}
-                                    />
-                                )}
-                                {activeTab === 'map' && <TripMap days={days} />}
-                            </motion.div>
-                        </AnimatePresence>
                     </div>
                 </div>
-            </div>
 
-            {/* Invite Modal */}
-            <InviteModal
-                isOpen={isInviteOpen}
-                onClose={() => setIsInviteOpen(false)}
-                tripId={tripId}
-                tripName={tripName}
-                currentUser={user}
-                currentCollaborators={collaborators}
-            />
+                {/* Invite Modal */}
+                <InviteModal
+                    isOpen={isInviteOpen}
+                    onClose={() => setIsInviteOpen(false)}
+                    tripId={tripId}
+                    tripName={tripName}
+                    currentUser={user}
+                    currentCollaborators={collaborators}
+                />
+            </div>
         </div>
     );
 };

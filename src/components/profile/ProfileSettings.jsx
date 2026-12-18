@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from'react';
-import { CreditCard, Wallet, WarningCircle, FloppyDisk, SpinnerGap, CurrencyDollar, FileText, Bell, Download, UserMinus, ShieldWarning } from'@phosphor-icons/react';
-import { motion, AnimatePresence } from'framer-motion';
+import { AlertCircle, Save, Loader2, DollarSign, FileText, Bell, Download, UserMinus, ShieldAlert, ChevronDown } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useProfile } from'../../context/ProfileContext';
 import { generateExpenseReport } from'../../utils/pdfGenerator'; // Use new generator
 import { logError } from '../../utils/logger.js';
@@ -136,83 +136,79 @@ const ProfileSettings = () => {
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-10"
+            transition={{ duration: 0.14 }}
+            className="space-y-6 text-left"
         >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-6">
+            <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-slate-800">App Settings</h2>
-                    <p className="text-slate-500 mt-1">Manage notifications, currency, and data.</p>
+                    <h2 className="text-base font-bold text-[#0F172A] tracking-tight">App Settings</h2>
+                    <p className="text-xs text-[#475569] mt-0.5">Manage notifications, currency, and data.</p>
                 </div>
                 <button
                     onClick={handleSubmit}
                     disabled={saving}
-                    className="btn-primary flex items-center gap-2 group"
+                    className="btn-primary min-h-11 px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shrink-0"
                 >
-                    {saving ? <SpinnerGap className="animate-spin" size={18} /> : <><FloppyDisk size={18} /> Save Settings</>}
+                    {saving ? <Loader2 className="animate-spin" size={15} strokeWidth={1.75} /> : <><Save size={15} strokeWidth={1.75} /> Save</>}
                 </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-12">
+            <form onSubmit={handleSubmit} className="space-y-6">
 
                 {/* Section: Financial */}
-                <section className="space-y-6">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2  text-[#1A1A1A] rounded-lg">
-                            <CurrencyDollar size={20} />
-                        </div>
-                        <h3 className="text-xl font-bold text-slate-800">Financial Preferences</h3>
+                <section className="space-y-4">
+                    <div className="flex items-center gap-2">
+                        <DollarSign size={16} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                        <h3 className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">Financial Preferences</h3>
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-6">
-                        {/* Currency Card */}
-                        <div className="p-6 rounded-2xl border border-slate-200">
-                            <label className="block text-sm font-bold text-slate-700 mb-3">Default Currency</label>
+                    <div className="space-y-3">
+                        <div className="space-y-1.5">
+                            <label className="block text-[11px] font-medium uppercase tracking-wider text-[#475569]">Default Currency</label>
                             <div className="relative">
                                 <select
                                     name="defaultCurrency"
                                     value={formData.defaultCurrency}
                                     onChange={handleChange}
-                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:border-blue-500 transition-all font-bold text-slate-800 outline-none appearance-none"
+                                    className="w-full min-h-11 px-3.5 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg focus:border-[#0B4F6C] focus:bg-[#FFFFFF] transition-colors text-base font-medium text-[#0F172A] outline-none appearance-none"
                                 >
                                     {CURRENCIES.map(c => (
                                         <option key={c.value} value={c.value}>{c.label}</option>
                                     ))}
                                 </select>
-                                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                                <ChevronDown size={16} strokeWidth={1.75} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#475569]" />
                             </div>
                         </div>
 
-                        {/* Budget Card */}
-                        <div className="p-6 rounded-2xl border border-slate-200">
-                            <label className="block text-sm font-bold text-slate-700 mb-3">Daily Soft Limit</label>
+                        <div className="space-y-1.5">
+                            <label className="block text-[11px] font-medium uppercase tracking-wider text-[#475569]">Daily Soft Limit</label>
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
+                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569] font-semibold">₹</span>
                                 <input
                                     type="number"
                                     name="dailyBudgetSoftLimit"
-                                    value={formData.dailyBudgetSoftLimit ||''}
+                                    value={formData.dailyBudgetSoftLimit || ''}
                                     onChange={handleChange}
                                     placeholder="No limit"
-                                    className="w-full pl-8 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:border-blue-500 outline-none font-bold text-slate-800"
+                                    className="w-full min-h-11 pl-8 pr-4 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg focus:border-[#0B4F6C] focus:bg-[#FFFFFF] outline-none text-base font-medium text-[#0F172A] tabular-nums"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    {/* Payment Mode */}
-                    <div className="p-6 rounded-2xl border border-slate-200">
-                        <label className="block text-sm font-bold text-slate-700 mb-4">Default Payment Method</label>
-                        <div className="flex gap-4">
+                    <div className="space-y-1.5">
+                        <label className="block text-[11px] font-medium uppercase tracking-wider text-[#475569]">Default Payment Method</label>
+                        <div className="flex flex-wrap gap-2">
                             {CONTENT_TYPES.map(type => (
                                 <button
                                     type="button"
                                     key={type.value}
                                     onClick={() => setFormData({ ...formData, defaultPaymentMode: type.value })}
-                                    className={`flex-1 py-3 px-4 rounded-xl border-2 font-bold text-sm transition-all ${formData.defaultPaymentMode === type.value
-                                        ?'border-blue-500  text-[#1A1A1A] shadow-sm'
-                                        :'border-slate-200 bg-white text-slate-500 hover:border-slate-300'
+                                    className={`flex-1 min-w-[100px] min-h-11 py-2 px-3 rounded-lg border font-semibold text-xs transition-colors ${formData.defaultPaymentMode === type.value
+                                        ? 'border-[#0B4F6C] bg-[#0B4F6C] text-white'
+                                        : 'border-[#E2E8F0] bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'
                                         }`}
                                 >
                                     {type.label}
@@ -222,118 +218,103 @@ const ProfileSettings = () => {
                     </div>
                 </section>
 
-                <div className="w-full h-px" />
-
                 {/* Section: Notifications */}
-                <section className="space-y-6">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2  text-[#1A1A1A] rounded-lg">
-                            <Bell size={20} />
-                        </div>
-                        <h3 className="text-xl font-bold text-slate-800">Notifications</h3>
+                <section className="space-y-3 pt-4 border-t border-[#E2E8F0]">
+                    <div className="flex items-center gap-2">
+                        <Bell size={16} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                        <h3 className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">Notifications</h3>
                     </div>
 
-                    <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100 overflow-hidden">
-                        <label className="flex items-center justify-between p-5 hover: cursor-pointer transition-colors">
-                            <div className="flex items-center gap-4">
-                                <div className="p-2  text-[#1A1A1A] rounded-lg"><Bell size={20} /></div>
+                    <div className="border-y border-[#E2E8F0] divide-y divide-[#E2E8F0]">
+                        <label className="flex items-center justify-between py-3.5 cursor-pointer min-h-11">
+                            <div className="flex items-center gap-3">
+                                <Bell size={17} strokeWidth={1.75} className="text-[#0F172A]" />
                                 <div>
-                                    <span className="block font-bold text-slate-800">Push Notifications</span>
-                                    <span className="block text-xs text-slate-500">Real-time alerts for shared trips.</span>
+                                    <span className="block font-semibold text-sm text-[#0F172A]">Push Notifications</span>
+                                    <span className="block text-xs text-[#475569]">Real-time alerts for shared trips.</span>
                                 </div>
                             </div>
-                            <div className={`w-12 h-7 rounded-full p-1 transition-colors ${formData.notifications?.push ? 'bg-blue-600' : 'bg-slate-300'}`}>
-                                <div className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${formData.notifications?.push ? 'translate-x-5' : 'translate-x-0'}`} />
+                            <div className={`w-11 h-6 rounded-full p-0.5 transition-colors ${formData.notifications?.push ? 'bg-[#0B4F6C]' : 'bg-[#E2E8F0]'}`}>
+                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${formData.notifications?.push ? 'translate-x-5' : 'translate-x-0'}`} />
                             </div>
                             <input type="checkbox" name="notify_push" checked={formData.notifications?.push ?? true} onChange={handleChange} className="hidden" />
                         </label>
 
-                        <label className="flex items-center justify-between p-5 hover: cursor-pointer transition-colors">
-                            <div className="flex items-center gap-4">
-                                <div className="p-2  text-[#1A1A1A] rounded-lg"><WarningCircle size={20} /></div>
+                        <label className="flex items-center justify-between py-3.5 cursor-pointer min-h-11">
+                            <div className="flex items-center gap-3">
+                                <AlertCircle size={17} strokeWidth={1.75} className="text-[#0F172A]" />
                                 <div>
-                                    <span className="block font-bold text-slate-800">Email Alerts</span>
-                                    <span className="block text-xs text-slate-500">Weekly summaries and security notices.</span>
+                                    <span className="block font-semibold text-sm text-[#0F172A]">Email Alerts</span>
+                                    <span className="block text-xs text-[#475569]">Weekly summaries and security notices.</span>
                                 </div>
                             </div>
-                            <div className={`w-12 h-7 rounded-full p-1 transition-colors ${formData.notifications?.email ? 'bg-blue-600' : 'bg-slate-300'}`}>
-                                <div className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${formData.notifications?.email ? 'translate-x-5' : 'translate-x-0'}`} />
+                            <div className={`w-11 h-6 rounded-full p-0.5 transition-colors ${formData.notifications?.email ? 'bg-[#0B4F6C]' : 'bg-[#E2E8F0]'}`}>
+                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${formData.notifications?.email ? 'translate-x-5' : 'translate-x-0'}`} />
                             </div>
                             <input type="checkbox" name="notify_email" checked={formData.notifications?.email ?? true} onChange={handleChange} className="hidden" />
                         </label>
-                    </div>
 
-                    {/* Receipt Auto-Link */}
-                    <div className="p-5 rounded-2xl border border-slate-200 flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <div className="p-2  text-[#1A1A1A] rounded-lg"><FileText size={20} /></div>
-                            <div>
-                                <span className="block font-bold text-slate-800">Auto-Link Receipts</span>
-                                <span className="block text-xs text-slate-500">Automatically try to match uploaded files.</span>
+                        <label className="flex items-center justify-between py-3.5 cursor-pointer min-h-11">
+                            <div className="flex items-center gap-3">
+                                <FileText size={17} strokeWidth={1.75} className="text-[#0F172A]" />
+                                <div>
+                                    <span className="block font-semibold text-sm text-[#0F172A]">Auto-Link Receipts</span>
+                                    <span className="block text-xs text-[#475569]">Match uploaded receipt files.</span>
+                                </div>
                             </div>
-                        </div>
-                        <label className="cursor-pointer">
-                            <input type="checkbox" name="receiptAutoLink" checked={formData.receiptAutoLink} onChange={handleChange} className="w-5 h-5 accent-blue-600" />
+                            <input type="checkbox" name="receiptAutoLink" checked={formData.receiptAutoLink} onChange={handleChange} className="w-5 h-5 accent-[#0B4F6C]" />
                         </label>
                     </div>
                 </section>
             </form>
 
-            <div className="w-full h-px" />
-
             {/* Section: Account Management */}
-            <section className="space-y-6">
-                <div className="flex items-center gap-3">
-                    <div className="p-2  text-slate-600 rounded-lg">
-                        <ShieldWarning size={20} />
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-800">Account & Data</h3>
+            <section className="space-y-3 pt-4 border-t border-[#E2E8F0]">
+                <div className="flex items-center gap-2">
+                    <ShieldAlert size={16} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                    <h3 className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">Account & Data</h3>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-6">
-                    {/* Export */}
-                    <motion.button
-                        whileHover={{ y: -2 }}
-                        whileTap={{ scale: 0.98 }}
+                <div className="border-y border-[#E2E8F0] divide-y divide-[#E2E8F0]">
+                    <button
                         onClick={handleExport}
                         disabled={exportLoading}
-                        className="flex flex-col items-start p-6 bg-white border border-slate-200 rounded-2xl hover:shadow-lg hover:border-blue-200 transition-all text-left group"
+                        className="w-full min-h-11 flex items-center justify-between py-3.5 text-left hover:bg-[#F1F5F9]/50 transition-colors"
                     >
-                        <div className="p-3  text-[#1A1A1A] rounded-xl mb-4 group-hover: transition-colors">
-                            <Download size={24} />
+                        <div className="flex items-center gap-3">
+                            <Download size={17} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                            <div>
+                                <h4 className="font-semibold text-[#0F172A] text-sm">Export Data</h4>
+                                <p className="text-xs text-[#475569]">Download a full PDF report of your trips.</p>
+                            </div>
                         </div>
-                        <h4 className="font-bold text-slate-800 text-lg">Export Data</h4>
-                        <p className="text-sm text-slate-500 mt-1 mb-4">Download a full PDF report of your trips.</p>
-                        <div className={`mt-auto text-[#1A1A1A] font-bold text-sm ${exportLoading ?'opacity-50' :''}`}>
-                            {exportLoading ?'Generating Report...' :'Download PDF →'}
-                        </div>
-                    </motion.button>
+                        <span className="text-xs font-semibold text-[#0B4F6C] shrink-0">
+                            {exportLoading ? 'Exporting...' : 'PDF'}
+                        </span>
+                    </button>
 
-                    {/* Delete */}
-                    <motion.button
-                        whileHover={{ y: -2 }}
-                        whileTap={{ scale: 0.98 }}
+                    <button
                         onClick={confirmDeleteAccount}
-                        className="flex flex-col items-start p-6 bg-white border border-slate-200 rounded-2xl hover:shadow-lg hover:border-red-200 transition-all text-left group"
+                        className="w-full min-h-11 flex items-center justify-between py-3.5 text-left hover:bg-[#F1F5F9]/50 transition-colors"
                     >
-                        <div className="p-3  text-[#1A1A1A] rounded-xl mb-4 group-hover: transition-colors">
-                            <UserMinus size={24} />
+                        <div className="flex items-center gap-3">
+                            <UserMinus size={17} strokeWidth={1.75} className="text-[#DC2626]" />
+                            <div>
+                                <h4 className="font-semibold text-[#DC2626] text-sm">Delete Account</h4>
+                                <p className="text-xs text-[#475569]">Permanently remove all your personal data.</p>
+                            </div>
                         </div>
-                        <h4 className="font-bold text-slate-800 text-lg">Delete Account</h4>
-                        <p className="text-sm text-slate-500 mt-1 mb-4">Permanently remove all your personal data.</p>
-                        <span className="mt-auto text-[#1A1A1A] font-bold text-sm">Delete Account →</span>
-                    </motion.button>
+                    </button>
                 </div>
             </section>
 
-            {/* Floating Success Message */}
             <AnimatePresence>
                 {message && (
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 20 }}
-                        className={`fixed bottom-8 right-8 px-6 py-3 rounded-xl shadow-lg font-bold text-white flex items-center gap-2 z-50 ${message.includes('Failed') ?'0' :'0'}`}
+                        exit={{ opacity: 0, y: 10 }}
+                        className={`p-3 rounded-lg border border-[#E2E8F0] text-xs font-semibold ${message.includes('Failed') ? 'bg-[#F1F5F9] text-[#DC2626]' : 'bg-[#F1F5F9] text-[#0B4F6C]'}`}
                     >
                         {message}
                     </motion.div>

@@ -94,10 +94,12 @@ export const ExpenseService = {
     },
 
     /**
-     * Calculate budget stats locally
+     * Calculate budget stats locally (excluding settlement transfers)
      */
     calculateStats: (expenses, budgetTotal) => {
-        const totalSpent = expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        const totalSpent = expenses
+            .filter(item => item.category !== 'Settlement' && item.splitType !== 'SETTLEMENT')
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
         const remaining = budgetTotal - totalSpent;
         const percentageUsed = budgetTotal > 0 ? (totalSpent / budgetTotal) * 100 : 0;
 

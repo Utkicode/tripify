@@ -84,8 +84,9 @@ export const ProfileProvider = ({ children }) => {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-            setUser(currentUser);
             if (currentUser) {
+                setLoading(true);
+                setUser(currentUser);
                 try {
                     // Ensure profile exists (migration/init)
                     let userProfile = await profileService.ensureProfileExists(currentUser.uid, currentUser);
@@ -134,11 +135,14 @@ export const ProfileProvider = ({ children }) => {
                 } catch (err) {
                     console.error("Profile init error:", err);
                     setError(err);
+                } finally {
+                    setLoading(false);
                 }
             } else {
+                setUser(null);
                 setProfile(null);
+                setLoading(false);
             }
-            setLoading(false);
         });
 
         return () => unsubscribe();
@@ -151,7 +155,10 @@ export const ProfileProvider = ({ children }) => {
         error,
         updateProfile,
         refreshProfile,
-        isProfileComplete: profile?.metadata?.completenessScore > 0.3 || profile?.isProfileComplete // Backwards compat
+        isProfileComplete: Boolean(
+            profile &&
+            (profile.isProfileComplete === true || (profile.metadata?.completenessScore ?? 0) > 0.3)
+        )
     };
 
     return (

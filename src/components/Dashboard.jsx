@@ -1,11 +1,9 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { TrendUp, MapTrifold, CurrencyInr, ArrowRight, Plus, CurrencyDollar } from '@phosphor-icons/react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { useProfile } from '../context/ProfileContext';
 import { getCurrencySymbol } from '../utils/currency';
 import { EMPTY_STATE_MESSAGES } from './dashboard/SmartExamples';
 
-// New Components
 import NBAWidget from './dashboard/NBAWidget';
 import InsightCard from './dashboard/InsightCard';
 import TripStoryCard from './dashboard/TripStoryCard';
@@ -14,39 +12,32 @@ import { calculateGlobalStats, calculateTripStats } from '../utils/analytics';
 
 import { DashboardSkeleton } from './common/LoadingSkeleton';
 
-// ... existing imports ...
-
 const Dashboard = ({ tripsList, setCurrentTripId, createNewTrip, setCurrentView, setTargetTab, isLoading }) => {
     const { profile, user } = useProfile();
 
-    if (isLoading) return <DashboardSkeleton />;
-
-    // safe fallbacks
     const currencyCode = profile?.behavior?.defaultCurrency || 'INR';
     const currencySymbol = getCurrencySymbol(currencyCode);
     const displayName = profile?.identity?.displayName || user?.displayName || 'Traveler';
     const firstName = displayName.split(' ')[0];
 
-    // --- Metric Calculations ---
     const { totalBudget, totalSpent } = React.useMemo(() => calculateGlobalStats(tripsList), [tripsList]);
 
-    // Disambiguate duplicate trip names
     const processedTripsList = React.useMemo(() => {
         return tripsList.map(trip => {
             const baseName = trip.tripName || trip.destination || 'Untitled Trip';
             if (baseName === 'Untitled Trip' || baseName === 'New Trip') return trip;
-            
+
             const duplicates = tripsList.filter(t => {
                 const tName = t.tripName || t.destination || 'Untitled Trip';
                 return tName.toLowerCase() === baseName.toLowerCase();
             });
-            
+
             if (duplicates.length > 1) {
-                const dateTag = trip.startDate 
+                const dateTag = trip.startDate
                     ? new Date(trip.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
                     : 'Draft';
-                return { 
-                    ...trip, 
+                return {
+                    ...trip,
                     tripName: trip.tripName ? `${trip.tripName} (${dateTag})` : trip.tripName,
                     destination: trip.destination ? `${trip.destination} (${dateTag})` : trip.destination
                 };
@@ -55,13 +46,14 @@ const Dashboard = ({ tripsList, setCurrentTripId, createNewTrip, setCurrentView,
         });
     }, [tripsList]);
 
-    // Enrich trips with financial stats for Intelligence Engine
     const enrichedTrips = React.useMemo(() => {
         return processedTripsList.map(trip => {
             const stats = calculateTripStats(trip);
-            return { ...trip, ...stats, totalCost: stats.spent }; // Ensure totalCost is present
+            return { ...trip, ...stats, totalCost: stats.spent };
         });
     }, [processedTripsList]);
+
+    if (isLoading) return <DashboardSkeleton />;
 
     const totalTrips = processedTripsList.length;
 
@@ -70,7 +62,11 @@ const Dashboard = ({ tripsList, setCurrentTripId, createNewTrip, setCurrentView,
         .sort((a, b) => (a.startDate || 0) - (b.startDate || 0))
         .slice(0, 3);
 
-    // --- Handlers ---
+    const activeHeroTrip = enrichedTrips.find(t => !t.isArchived && !t.isCompleted) || enrichedTrips[0] || null;
+    const heroBudget = activeHeroTrip ? (activeHeroTrip.budget || totalBudget) : totalBudget;
+    const heroSpent = activeHeroTrip ? (activeHeroTrip.spent || 0) : totalSpent;
+    const heroRemaining = heroBudget > 0 ? heroBudget - heroSpent : null;
+
     const handleNBAAction = (action) => {
         if (action.action === 'create_trip') {
             createNewTrip();
@@ -104,140 +100,150 @@ const Dashboard = ({ tripsList, setCurrentTripId, createNewTrip, setCurrentView,
         setCurrentTripId(tripId);
     };
 
-    // Helper to format currency
     const formatMoney = (amount) => {
-        return `${currencySymbol}${(amount / 1000).toFixed(1)}k`;
+        return `${currencySymbol}${(amount || 0).toLocaleString()}`;
     };
 
+    const greeting = (() => {
+        const hours = new Date().getHours();
+        if (hours < 12) return 'Good Morning';
+        if (hours < 18) return 'Good Afternoon';
+        return 'Good Evening';
+    })();
+
     return (
-        <div className="space-y-12 pb-24">
-            {/* 1. Page Header — solid-color title, CTA inline in header row */}
-            <header className="py-8 md:py-10 px-4 md:px-0">
-                <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
-                    <div>
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="inline-block px-4 py-1.5 rounded-full bg-white border border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-widest mb-4 shadow-sm"
-                        >
-                            {(() => {
-                                const hours = new Date().getHours();
-                                if (hours < 12) return 'Good Morning';
-                                if (hours < 18) return 'Good Afternoon';
-                                return 'Good Evening';
-                            })()}
-                        </motion.div>
-                        {/* Solid-color h1 — 26px/800 weight, no gradient */}
-                        <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#1E293B', letterSpacing: '-0.01em', lineHeight: 1.2, marginBottom: '6px' }}>
-                            Hello, <span style={{ color: '#FF6B35' }}>{firstName}</span>.
-                        </h1>
-                        <p className="text-sm text-slate-500 font-medium max-w-xl leading-relaxed">
-                            Your financial compass for every journey. Ready to plan?
+        <div className="space-y-6 pb-8 overflow-x-hidden text-left">
+            {/* 1. Left-aligned Header */}
+            <header className="flex items-end justify-between gap-3">
+                <div className="text-left min-w-0">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-0.5">
+                        {greeting}
+                    </p>
+                    <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight leading-tight truncate">
+                        Hello, {firstName}.
+                    </h1>
+                </div>
+
+                <button
+                    onClick={createNewTrip}
+                    className="btn-primary min-h-11 px-4 py-2.5 rounded-lg flex items-center gap-1.5 shrink-0 text-sm"
+                >
+                    <Plus size={16} strokeWidth={1.75} />
+                    <span>New Trip</span>
+                </button>
+            </header>
+
+            {/* 2. Single Hero Summary Card (bg-white ONLY for this summary card) */}
+            <section aria-label="Active trip budget summary" className="bg-white border border-[#E2E8F0] rounded-2xl p-4 text-left">
+                <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+                    <div className="text-left min-w-0">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1 truncate">
+                            {activeHeroTrip ? `Active Trip · ${activeHeroTrip.tripName || activeHeroTrip.destination || 'Untitled'}` : 'Total Budget Overview'}
+                        </p>
+                        <p className="text-3xl font-bold text-[#0F172A] tabular-nums tracking-tight leading-none">
+                            {formatMoney(heroSpent)}
+                        </p>
+                        <p className="text-xs text-[#475569] mt-1.5 tabular-nums">
+                            {heroBudget > 0 ? (
+                                <>
+                                    of {formatMoney(heroBudget)} budgeted
+                                    {heroRemaining !== null && (
+                                        <span className={heroRemaining >= 0 ? ' text-[#0B4F6C] font-medium' : ' text-[#DC2626] font-medium'}>
+                                            {' '}· {heroRemaining >= 0 ? `${formatMoney(heroRemaining)} left` : `${formatMoney(Math.abs(heroRemaining))} over`}
+                                        </span>
+                                    )}
+                                </>
+                            ) : (
+                                'No budget limit set yet'
+                            )}
                         </p>
                     </div>
 
-                    {/* Primary CTA lives inside header row */}
-                    <motion.button
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={createNewTrip}
-                        className="btn-primary pl-5 pr-6 py-3 rounded-xl flex items-center gap-2.5 w-fit shrink-0 text-sm"
-                    >
-                        <Plus size={18} />
-                        <span className="font-bold">New Trip</span>
-                    </motion.button>
+                    {activeHeroTrip && (
+                        <button
+                            onClick={() => { setTargetTab('expenses'); setCurrentTripId(activeHeroTrip.id); }}
+                            className="min-h-11 px-3 py-2 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] hover:border-[#0B4F6C] inline-flex items-center gap-1 shrink-0"
+                        >
+                            Wallet <ArrowRight size={13} strokeWidth={1.75} />
+                        </button>
+                    )}
                 </div>
-            </header>
 
-            {/* 2. Next Best Action (Hero) */}
-            <section className="relative z-10">
+                {/* Divider-separated metric strip */}
+                <div className="pt-3 divide-y divide-[#E2E8F0]">
+                    <InsightCard
+                        label="Active Trips"
+                        value={totalTrips}
+                        subtext="Planned adventures"
+                        trend="up"
+                        trendLabel="+1"
+                    />
+                    <InsightCard
+                        label="Total Budget"
+                        value={formatMoney(totalBudget)}
+                        subtext="Across all trips"
+                    />
+                    <InsightCard
+                        label="Actual Spent"
+                        value={formatMoney(totalSpent)}
+                        subtext="Recorded spend"
+                        trend={totalSpent > totalBudget ? 'down' : 'up'}
+                        trendLabel={totalSpent > totalBudget ? 'Over Budget' : 'Under Budget'}
+                    />
+                </div>
+            </section>
+
+            {/* 3. Flat Recommendations & Tips */}
+            <section className="border-t border-[#E2E8F0]">
                 <NBAWidget
                     trips={enrichedTrips}
                     user={user}
                     onActionClick={handleNBAAction}
                 />
+                <SmartTipWidget onViewTip={handleTipAction} />
             </section>
 
-            {/* 3. Insight Grid (Metrics) */}
-            <section className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 relative z-10">
-                <InsightCard
-                    label="Active Trips"
-                    value={totalTrips}
-                    subtext="All planned adventures"
-                    icon={MapTrifold}
-                    color="0"
-                    trend="up"
-                    trendLabel="+1"
-                />
-                <InsightCard
-                    label="Total Budget"
-                    value={formatMoney(totalBudget)}
-                    subtext="Planned across trips"
-                    icon={currencyCode === 'INR' ? CurrencyInr : CurrencyDollar}
-                    color="0"
-                />
-                <InsightCard
-                    label="Actual Spent"
-                    value={formatMoney(totalSpent)}
-                    subtext="Current total spending"
-                    icon={TrendUp}
-                    color="0"
-                    trend={totalSpent > totalBudget ? 'down' : 'up'}
-                    trendLabel={totalSpent > totalBudget ? 'Over Budget' : 'On Track'}
-                />
-
-                {/* Smart Tips */}
-                <div className="md:col-span-2 lg:col-span-3">
-                    <SmartTipWidget onViewTip={handleTipAction} />
-                </div>
-            </section>
-
-            {/* 4. Active Trips */}
-            <section className="space-y-6 relative z-10">
-                {/* Section header — solid-color title, grey subtitle, CTA inline */}
-                <div className="flex justify-between items-end px-1">
-                    <div>
-                        <h2 style={{ fontSize: '26px', fontWeight: 800, color: '#1E293B', letterSpacing: '-0.01em', lineHeight: 1.15 }}>
+            {/* 4. Full-Bleed Trips List (1px bottom borders) */}
+            <section className="space-y-2">
+                <div className="flex justify-between items-center">
+                    <div className="text-left">
+                        <h2 className="text-base font-bold text-[#0F172A] tracking-tight">
                             Your Adventures
                         </h2>
-                        <p className="text-sm text-slate-500 font-medium mt-1">Continue where you left off</p>
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                            Recent itineraries
+                        </p>
                     </div>
                     {tripsList.length > 3 && (
                         <button
                             onClick={() => setCurrentView('trips')}
-                            className="px-5 py-2 bg-white rounded-lg font-semibold text-slate-600 transition-all shadow-sm border border-slate-200 flex items-center gap-2 group text-sm hover:border-[#FF6B35] hover:text-[#FF6B35]"
+                            className="min-h-11 px-2 font-semibold text-[#0B4F6C] hover:underline inline-flex items-center gap-1 text-xs shrink-0"
                         >
-                            View All <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                            View All <ArrowRight size={14} strokeWidth={1.75} />
                         </button>
                     )}
                 </div>
 
                 {upcomingTrips.length === 0 ? (
-                    // Empty State
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="card p-12 md:p-20 text-center"
-                    >
-                        <div className="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center mx-auto mb-6">
-                            <MapTrifold size={32} strokeWidth={1.5} style={{ color: '#FF6B35' }} />
-                        </div>
-                        <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#1E293B', marginBottom: '8px' }}>
+                    <div className="border-y border-[#E2E8F0] py-6 text-left">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">
+                            No Trips Planned
+                        </p>
+                        <h3 className="text-base font-bold text-[#0F172A] mb-1">
                             {EMPTY_STATE_MESSAGES.no_trips.headline}
                         </h3>
-                        <p className="text-slate-500 max-w-lg mx-auto mb-8 leading-relaxed text-sm">
+                        <p className="text-[#475569] mb-4 leading-relaxed text-sm">
                             {EMPTY_STATE_MESSAGES.no_trips.subhead}
                         </p>
                         <button
                             onClick={createNewTrip}
-                            className="btn-primary px-8 py-3 rounded-xl text-sm"
+                            className="btn-primary min-h-11 px-5 py-2.5 rounded-lg text-sm"
                         >
                             {EMPTY_STATE_MESSAGES.no_trips.cta}
                         </button>
-                    </motion.div>
+                    </div>
                 ) : (
-                    // Story Grid
-                    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <div className="border-y border-[#E2E8F0]">
                         {upcomingTrips.map(trip => (
                             <TripStoryCard
                                 key={trip.id}
@@ -251,4 +257,5 @@ const Dashboard = ({ tripsList, setCurrentTripId, createNewTrip, setCurrentView,
         </div>
     );
 };
+
 export default Dashboard;

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,42 +7,46 @@
 :root {
   color-scheme: light;
 
-  /* Brand palette: Travelo warmth with fintech trust */
-  --color-bg: #f7f8fa;
-  --color-bg-warm: #faf7f2;
-  --color-surface: #ffffff;
-  --color-surface-soft: #fffaf6;
-  --color-surface-muted: #f1f5f9;
-  --color-surface-raised: #ffffff;
+  /* TravelCFO Design System: Deep Ocean Teal + Navy Blue + Warm Amber/Gold */
+  --color-bg: #F8F9FA;
+  --color-bg-warm: #F8F9FA;
+  --color-surface: #FFFFFF;
+  --color-surface-soft: #F1F5F9;
+  --color-surface-muted: #F1F5F9;
+  --color-surface-raised: #FFFFFF;
 
-  --color-ink: #1e293b;
-  --color-ink-strong: #0f172a;
-  --color-ink-muted: #64748b;
-  --color-ink-faint: #94a3b8;
-  --color-navy: #172033;
-  --color-navy-2: #25324a;
+  --color-ink: #0F172A;
+  --color-ink-strong: #0F172A;
+  --color-ink-muted: #475569;
+  --color-ink-faint: #475569;
+  --color-navy: #0F172A;
+  --color-navy-2: #1E293B;
 
-  --color-primary: #ff6b35;
-  --color-primary-hover: #e8553d;
-  --color-primary-pressed: #cf442a;
-  --color-primary-soft: rgba(255, 107, 53, 0.1);
-  --color-primary-glow: rgba(255, 107, 53, 0.22);
+  --color-primary: #0B4F6C;
+  --color-primary-hover: #083D54;
+  --color-primary-pressed: #062E40;
+  --color-primary-soft: rgba(11, 79, 108, 0.1);
+  --color-primary-glow: rgba(11, 79, 108, 0.15);
 
-  --color-money: #059669;
-  --color-money-soft: rgba(5, 150, 105, 0.1);
-  --color-warning: #f59e0b;
-  --color-danger: #dc2626;
-  --color-info: #2563eb;
-  --color-info-soft: rgba(37, 99, 235, 0.1);
+  --color-gold: #D97706;
+  --color-gold-bright: #F59E0B;
+  --color-gold-soft: rgba(217, 119, 6, 0.12);
 
-  --color-border: rgba(0, 0, 0, 0.08);
-  --color-border-soft: rgba(0, 0, 0, 0.05); /* per design spec: 1px border rgba(0,0,0,0.05) */
-  --color-focus-ring: rgba(255, 107, 53, 0.15);
+  --color-money: #0B4F6C;
+  --color-money-soft: rgba(11, 79, 108, 0.1);
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+  --color-info: #0B4F6C;
+  --color-info-soft: rgba(11, 79, 108, 0.1);
+
+  --color-border: #E2E8F0;
+  --color-border-soft: #E2E8F0;
+  --color-focus-ring: rgba(11, 79, 108, 0.2);
 
   /* Type */
-  --font-sans: 'Outfit', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Inter', 'Outfit', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono-numeric: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono-numeric: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* 8px spacing grid */
   --space-1: 0.25rem;
@@ -58,21 +62,23 @@
   /* Shape */
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
-  --radius-lg: 1rem;      /* 16px — card radius per design system */
+  --radius-lg: 1rem;
+  /* 16px — card radius per design system */
   --radius-xl: 1.25rem;
   --radius-pill: 9999px;
 
-  /* Depth */
-  --shadow-card: 0 4px 20px -4px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-card-hover: 0 8px 25px -5px rgba(15, 23, 42, 0.12), 0 3px 8px rgba(15, 23, 42, 0.06);
-  --shadow-button: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 18px -12px rgba(255, 107, 53, 0.75);
-  --shadow-wallet: 0 20px 45px -24px rgba(15, 23, 42, 0.55);
+  /* Depth — flat 1px borders, zero heavy shadows */
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-button: none;
+  --shadow-wallet: none;
 
   --transition-fast: 160ms ease;
   --transition-base: 220ms ease;
 }
 
 @layer base {
+
   *,
   *::before,
   *::after {
@@ -81,26 +87,31 @@
 
   html {
     min-height: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     background: var(--color-bg);
     text-rendering: optimizeLegibility;
   }
 
   body {
     min-height: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     margin: 0;
     color: var(--color-ink);
     font-family: var(--font-body);
-    background: var(--color-bg); /* flat #F7F8FA — no decorative radial blobs */
+    background: var(--color-bg);
+    /* flat #F7F8FA — no decorative radial blobs */
     font-feature-settings: 'kern' 1, 'tnum' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  button,
   input,
   textarea,
   select {
     font: inherit;
+    font-size: max(1rem, 16px);
   }
 
   button {
@@ -130,17 +141,16 @@
 }
 
 @layer components {
+
   .card,
   .premium-card,
   .glass-panel {
     position: relative;
-    border: 1px solid var(--color-border-soft);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    background: var(--color-surface-raised);
-    box-shadow: var(--shadow-card);
+    background: var(--color-surface);
+    box-shadow: none;
     transition:
-      transform var(--transition-base),
-      box-shadow var(--transition-base),
       border-color var(--transition-base),
       background-color var(--transition-base);
   }
@@ -152,27 +162,23 @@
   .card:hover,
   .premium-card:hover,
   .glass-panel:hover {
-    transform: translateY(-2px);
-    border-color: rgba(15, 23, 42, 0.08);
-    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(17, 24, 39, 0.16);
   }
 
   .glass-panel {
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: blur(18px);
+    background: var(--color-surface);
   }
 
   .glass-button {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.82);
-    box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.16);
+    background: var(--color-surface);
+    box-shadow: none;
     transition: all var(--transition-fast);
   }
 
   .glass-button:hover {
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
+    background: var(--color-surface-soft);
   }
 
   .btn-primary {
@@ -182,34 +188,29 @@
     gap: var(--space-2);
     min-height: 2.75rem;
     padding: 0.75rem 1.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--color-primary);
     border-radius: var(--radius-md);
     color: var(--color-surface);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 44%),
-      linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
-    box-shadow: var(--shadow-button);
+    background: var(--color-primary);
+    box-shadow: none;
     font-family: var(--font-sans);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1;
     transition:
-      transform var(--transition-fast),
-      box-shadow var(--transition-fast),
-      filter var(--transition-fast),
-      background var(--transition-fast);
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      transform var(--transition-fast);
   }
 
   .btn-primary:hover {
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 44%),
-      linear-gradient(135deg, var(--color-primary-hover) 0%, var(--color-primary-pressed) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 22px -14px rgba(232, 85, 61, 0.85);
-    transform: translateY(-1px);
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
   }
 
   .btn-primary:active {
-    transform: translateY(0) scale(0.98);
+    background: var(--color-primary-pressed);
+    transform: scale(0.98);
   }
 
   .btn-secondary {
@@ -223,17 +224,15 @@
     border-radius: var(--radius-md);
     color: var(--color-ink);
     background: var(--color-surface);
-    box-shadow: 0 2px 10px -8px rgba(15, 23, 42, 0.24);
+    box-shadow: none;
     font-family: var(--font-sans);
-    font-weight: 700;
+    font-weight: 600;
     transition: all var(--transition-fast);
   }
 
   .btn-secondary:hover {
-    border-color: rgba(15, 23, 42, 0.14);
+    border-color: rgba(17, 24, 39, 0.2);
     background: var(--color-surface-soft);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-card);
   }
 
   .badge {
@@ -244,98 +243,74 @@
     width: fit-content;
     min-height: 1.5rem;
     padding: 0.25rem 0.625rem;
-    border: 1px solid rgba(255, 107, 53, 0.14);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-pill);
-    color: var(--color-primary-hover);
-    background: var(--color-primary-soft);
+    color: var(--color-ink);
+    background: var(--color-surface-soft);
     font-family: var(--font-sans);
-    font-size: 0.75rem;
-    font-weight: 800;
+    font-size: 0.6875rem;
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
   }
 
   .badge-money {
-    border-color: rgba(5, 150, 105, 0.14);
-    color: #047857;
+    border-color: var(--color-border);
+    color: var(--color-money);
     background: var(--color-money-soft);
   }
 
   .badge-info {
-    border-color: rgba(37, 99, 235, 0.14);
-    color: #1d4ed8;
-    background: var(--color-info-soft);
+    border-color: var(--color-border);
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
   }
 
   .input-field {
     width: 100%;
-    min-height: 2.875rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid transparent;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     outline: none;
     color: var(--color-ink);
-    background: var(--color-surface-muted);
-    font-weight: 600;
+    background: var(--color-surface-soft);
+    font-size: 1rem;
+    font-weight: 500;
     transition:
       background-color var(--transition-fast),
-      border-color var(--transition-fast),
-      box-shadow var(--transition-fast);
+      border-color var(--transition-fast);
   }
 
   .input-field::placeholder {
-    color: var(--color-ink-faint);
-    font-weight: 500;
+    color: var(--color-ink-muted);
+    font-weight: 400;
   }
 
   .input-field:hover {
-    background: #eef3f8;
+    background: #E2E8F0;
   }
 
   .input-field:focus {
     border-color: var(--color-primary);
     background: var(--color-surface);
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
   }
 
   .wallet-hero {
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--radius-xl);
-    color: var(--color-surface);
-    background:
-      radial-gradient(circle at 88% 18%, rgba(255, 107, 53, 0.24), transparent 18rem),
-      linear-gradient(135deg, var(--color-navy) 0%, var(--color-navy-2) 100%);
-    box-shadow: var(--shadow-wallet);
-  }
-
-  .wallet-hero::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, var(--color-primary), #ffb088, transparent);
-    box-shadow: 0 0 22px var(--color-primary-glow);
-  }
-
-  .wallet-hero::after {
-    content: '';
-    position: absolute;
-    right: -4rem;
-    bottom: -5rem;
-    width: 15rem;
-    height: 15rem;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.055);
-    pointer-events: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-ink);
+    background: var(--color-surface);
+    box-shadow: none;
   }
 
   .wallet-hero__label {
-    color: rgba(255, 255, 255, 0.68);
-    font-size: 0.75rem;
-    font-weight: 700;
+    color: var(--color-ink-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -343,21 +318,39 @@
   .wallet-hero__amount,
   .money,
   .numeric,
-  [class*="money"],
-  [class*="stat"] {
+  .tabular-nums {
     font-family: var(--font-mono-numeric);
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1, 'kern' 1;
-    letter-spacing: 0; /* Plex Mono needs reset to not over-kern */
+    letter-spacing: -0.025em;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
   .wallet-hero__amount {
-    color: var(--color-surface);
+    color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 900;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
   }
 
   .money-positive {
@@ -381,9 +374,8 @@
     top: 0.5rem;
     bottom: 0.5rem;
     left: 0.625rem;
-    width: 2px;
-    border-radius: 9999px;
-    background: linear-gradient(180deg, rgba(255, 107, 53, 0.40), rgba(255, 107, 53, 0.08)); /* single accent only */
+    width: 1px;
+    background: var(--color-border);
   }
 
   .timeline-time {
@@ -392,18 +384,19 @@
     min-height: 1.625rem;
     padding: 0.25rem 0.625rem;
     border-radius: var(--radius-pill);
-    color: var(--color-primary-hover);
-    background: var(--color-primary-soft);
-    font-size: 0.75rem;
-    font-weight: 800;
+    color: var(--color-ink-muted);
+    background: var(--color-surface-soft);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     font-variant-numeric: tabular-nums;
   }
 
   .activity-card {
-    border-left: 4px solid var(--activity-accent, var(--color-primary));
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
+    border-bottom: 1px solid var(--color-border);
+    background: transparent;
+    box-shadow: none;
   }
 
   .activity-card--food {
@@ -418,10 +411,8 @@
     --activity-accent: var(--color-money);
   }
 
-  .accent-underline {
-    text-decoration: underline;
-    text-decoration-color: var(--color-primary);
-    text-underline-offset: 4px;
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .shimmer {
@@ -446,7 +437,9 @@
 }
 
 @keyframes ping {
-  75%, 100% {
+
+  75%,
+  100% {
     transform: scale(2);
     opacity: 0;
   }

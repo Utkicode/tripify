@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { CurrencyInr, Tag, TrendUp, Faders, WarningCircle, ArrowUpRight, Plus, Trash, PencilSimple, ChartPie, Users, CheckCircle, X, ArrowRight, ForkKnife, ArrowsLeftRight, Car, House, Storefront, MagnifyingGlass } from '@phosphor-icons/react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Tag, SlidersHorizontal, Plus, Trash2, Pencil, Users, CheckCircle, X, Utensils, ArrowLeftRight, Car, Home, Store } from 'lucide-react';
+import { addDoc, collection } from 'firebase/firestore';
+import { db } from '../firebase';
+import { appId } from '../constants';
+import { motion, AnimatePresence } from 'motion/react';
 import { CATEGORIES } from '../constants';
 import { ExpenseService } from '../services/ExpenseService';
 import AddExpenseModal from './AddExpenseModal';
@@ -8,57 +11,101 @@ import { calculateTripBalances, calculateSettlements } from '../utils/expenseUti
 import { getCurrencySymbol } from '../utils/currency.js';
 import { useProfile } from '../context/ProfileContext';
 import { useConfirm } from '../context/ConfirmContext';
+import Pagination from './ui/Pagination';
 
-// Category icon map
+const EXPENSES_PAGE_SIZE = 10;
+
 const CATEGORY_ICONS = {
     Transport: Car,
-    Stay: House,
-    Food: ForkKnife,
-    Activity: Faders,
-    Misc: Storefront,
+    Stay: Home,
+    Food: Utensils,
+    Activity: SlidersHorizontal,
+    Misc: Store,
 };
 
-const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, travelers = [], currencyCode: currencyProp, isCompleted = false }) => {
+const isSettlementExpense = (e) => e?.category === 'Settlement' || e?.splitType === 'SETTLEMENT';
+
+const Expenses = ({
+    days = [],
+    user,
+    tripId,
+    budget = 0,
+    onUpdateTripInfo,
+    travelers = [],
+    currencyCode: currencyProp,
+    isCompleted = false,
+    expensesProp = null,
+    expensesLoadingProp = null,
+}) => {
     const { profile } = useProfile();
     const confirm = useConfirm();
     const currencyCode = currencyProp || profile?.behavior?.defaultCurrency || 'INR';
     const symbol = getCurrencySymbol(currencyCode);
-    const [expenses, setExpenses] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [localExpenses, setLocalExpenses] = useState([]);
+    const [localLoading, setLocalLoading] = useState(true);
     const [filterCategory, setFilterCategory] = useState('All');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditingBudget, setIsEditingBudget] = useState(false);
     const [tempBudget, setTempBudget] = useState(budget);
-    const [viewMode, setViewMode] = useState('transactions'); // 'transactions' or 'balances'
+    const [viewMode, setViewMode] = useState('transactions');
     const [showSettlementModal, setShowSettlementModal] = useState(false);
+    const [settlingIdx, setSettlingIdx] = useState(null);
+    const [txPage, setTxPage] = useState(1);
 
-    // --- Data Sync ---
+    const expenses = expensesProp !== null ? expensesProp : localExpenses;
+    const loading = expensesProp !== null ? Boolean(expensesLoadingProp) : localLoading;
+
     useEffect(() => {
+        if (expensesProp !== null) return;
         if (!user || !tripId) return;
         const unsubscribe = ExpenseService.subscribeToExpenses(
             user.uid,
             tripId,
-            (data) => { setExpenses(data); setLoading(false); },
-            (error) => { console.error("Expense sync error:", error); setLoading(false); }
+            (data) => { setLocalExpenses(data); setLocalLoading(false); },
+            (error) => { console.error("Expense sync error:", error); setLocalLoading(false); }
         );
         return () => unsubscribe();
-    }, [user, tripId]);
+    }, [user, tripId, expensesProp]);
 
     useEffect(() => { setTempBudget(budget); }, [budget]);
 
-    // --- Helpers ---
-    const getDayName = (dateStr) => {
-        const day = days.find(d => d.date === dateStr);
-        return day ? `Day ${days.indexOf(day) + 1}` : 'Extra Day';
+    const getDayName = (expense) => {
+        if (expense.dayId === 'pre-trip') return 'Pre-Trip';
+        if (expense.dayId) {
+            const byIdIdx = days.findIndex(d => String(d.id) === String(expense.dayId));
+            if (byIdIdx !== -1) return `Day ${byIdIdx + 1}`;
+        }
+        if (expense.date) {
+            const byDateIdx = days.findIndex(d => d.date === expense.date);
+            if (byDateIdx !== -1) return `Day ${byDateIdx + 1}`;
+            const firstTripDate = days.find(d => d.date)?.date;
+            if (firstTripDate && expense.date < firstTripDate) return 'Pre-Trip';
+        }
+        return 'Trip Day';
     };
 
-    const openDeleteModal = (id) => {
+    const openDeleteModal = (expense) => {
         confirm({
             title: 'Delete Expense?',
-            message: 'Are you sure you want to remove this expense? This will affect trip totals and splits.',
+            message: `Remove "${expense.description || expense.category}" (${symbol}${Number(expense.amount).toLocaleString()})? This will update trip totals and balances.`,
             confirmLabel: 'Delete',
             isDestructive: true,
-            onConfirm: () => ExpenseService.deleteExpense(user.uid, tripId, id)
+            onConfirm: async () => {
+                await ExpenseService.deleteExpense(user.uid, tripId, expense.id);
+                try {
+                    const collaboratorIds = Array.from(new Set([user.uid, ...travelers.map(t => t.id)]));
+                    await addDoc(collection(db, 'artifacts', appId, 'trips', tripId, 'activities'), {
+                        text: `deleted expense: ${expense.description || expense.category} (${symbol}${Number(expense.amount).toLocaleString()})`,
+                        type: 'delete',
+                        timestamp: Date.now(),
+                        performedBy: user.uid,
+                        userName: user.displayName || 'Traveler',
+                        collaborators: collaboratorIds
+                    });
+                } catch (err) {
+                    console.error('Failed to log expense deletion', err);
+                }
+            }
         });
     };
 
@@ -67,16 +114,81 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
         setIsEditingBudget(false);
     };
 
-    // --- Stats Calculation ---
-    const enrichedExpenses = expenses.map(e => ({ ...e, dayName: getDayName(e.date) }));
-    const totalCost = enrichedExpenses.reduce((acc, item) => acc + Number(item.amount), 0);
-    const avgDaily = days.length > 0 ? Math.round(totalCost / days.length) : 0;
+    const enrichedExpenses = useMemo(
+        () => expenses.map(e => ({ ...e, dayName: getDayName(e), isSettlement: isSettlementExpense(e) })),
+        [expenses, days]
+    );
+    const spendingExpenses = useMemo(
+        () => enrichedExpenses.filter(e => !e.isSettlement),
+        [enrichedExpenses]
+    );
+    const hasSettlements = enrichedExpenses.some(e => e.isSettlement);
 
-    // Balances
-    const { balances, myBalance } = useMemo(() => calculateTripBalances(expenses, travelers, user.uid), [expenses, travelers, user.uid]);
+    const totalCost = spendingExpenses.reduce((acc, item) => acc + Number(item.amount), 0);
+    const avgDaily = days.length > 0 ? Math.round(totalCost / days.length) : 0;
+    const plannedTotal = useMemo(
+        () => days.reduce((sum, d) => sum + (d.items || []).reduce((s, i) => s + (Number(i.amount) || 0), 0), 0),
+        [days]
+    );
+
+    const categoryBreakdown = useMemo(() => {
+        if (totalCost <= 0) return [];
+        const totals = {};
+        spendingExpenses.forEach(e => {
+            const cat = e.category || 'Misc';
+            totals[cat] = (totals[cat] || 0) + (Number(e.amount) || 0);
+        });
+        return Object.entries(totals)
+            .map(([name, amount]) => {
+                const catMeta = CATEGORIES.find(c => c.name === name);
+                return {
+                    name,
+                    amount,
+                    pct: Math.round((amount / totalCost) * 100),
+                    color: catMeta?.color || '#64748b'
+                };
+            })
+            .filter(c => c.amount > 0)
+            .sort((a, b) => b.amount - a.amount);
+    }, [spendingExpenses, totalCost]);
+
+    const { balances, spending, myBalance } = useMemo(
+        () => calculateTripBalances(expenses, travelers, user.uid),
+        [expenses, travelers, user.uid]
+    );
     const settlements = useMemo(() => calculateSettlements(balances), [balances]);
 
-    // Budget stats
+    const handleMarkSettled = (settlement, idx) => {
+        const fromName = settlement.from === user.uid ? 'You' : (travelers.find(t => t.id === settlement.from)?.name || 'Someone');
+        const toName = settlement.to === user.uid ? 'You' : (travelers.find(t => t.id === settlement.to)?.name || 'Someone');
+
+        confirm({
+            title: 'Record Settlement?',
+            message: `Confirm that ${fromName} paid ${toName} ${symbol}${settlement.amount.toLocaleString()}? This updates trip balances without inflating trip spending.`,
+            confirmLabel: 'Mark Paid',
+            isDestructive: false,
+            onConfirm: async () => {
+                setSettlingIdx(idx);
+                try {
+                    await ExpenseService.addExpense(user.uid, tripId, {
+                        amount: Number(settlement.amount),
+                        category: 'Settlement',
+                        description: `Settlement: ${fromName} → ${toName}`,
+                        date: new Date().toISOString().split('T')[0],
+                        currency: currencyCode,
+                        userName: user.displayName || user.email,
+                        userId: user.uid,
+                        paidBy: settlement.from,
+                        splitType: 'SETTLEMENT',
+                        splitDetails: { [settlement.to]: Number(settlement.amount) }
+                    });
+                } finally {
+                    setSettlingIdx(null);
+                }
+            }
+        });
+    };
+
     const budgetStats = ExpenseService.calculateStats(expenses, budget);
     const isBudgetSet = budget > 0;
     const perPersonBudget = travelers.length > 0 && isBudgetSet ? Math.round(budget / travelers.length) : 0;
@@ -87,143 +199,161 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
         ? enrichedExpenses
         : enrichedExpenses.filter(e => e.category === filterCategory);
 
+    const totalTxPages = Math.max(1, Math.ceil(filteredExpenses.length / EXPENSES_PAGE_SIZE));
+    const safeTxPage = Math.min(txPage, totalTxPages);
+    const paginatedExpenses = useMemo(() => {
+        const start = (safeTxPage - 1) * EXPENSES_PAGE_SIZE;
+        return filteredExpenses.slice(start, start + EXPENSES_PAGE_SIZE);
+    }, [filteredExpenses, safeTxPage]);
+
+    useEffect(() => {
+        setTxPage(1);
+    }, [filterCategory]);
+
+    useEffect(() => {
+        if (txPage > totalTxPages) {
+            setTxPage(totalTxPages);
+        }
+    }, [txPage, totalTxPages]);
+
     if (loading) {
-        return <div className="p-12 text-center text-slate-400">Loading expenses...</div>;
+        return <div className="py-10 text-left text-[#475569] text-sm">Loading expenses...</div>;
     }
 
     return (
-        <div className="space-y-8 relative">
+        <div className="space-y-5 relative overflow-x-hidden text-left">
 
-            {/* ── WALLET HERO ── */}
+            {/* ── SINGLE HERO SUMMARY CARD (bg-white) ── */}
             <motion.div
-                initial={{ y: 20, opacity: 0 }}
+                initial={{ y: 6, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                className="wallet-hero p-8 md:p-10"
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+                className="bg-white border border-[#E2E8F0] rounded-2xl p-4 text-left"
             >
-                {/* Top row: label + action buttons */}
-                <div className="flex items-start justify-between mb-8 relative z-10">
-                    <div>
-                        <p className="wallet-hero__label mb-2">Trip Wallet</p>
-                        <div className="wallet-hero__amount">
-                            {symbol}{totalCost.toLocaleString()}
-                        </div>
-                        <p className="text-white/50 text-sm font-medium mt-1">
-                            Total spent &nbsp;·&nbsp; {expenses.length} transaction{expenses.length !== 1 ? 's' : ''}
-                        </p>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center gap-3 flex-wrap justify-end">
-                        {/* View Toggle — pill style */}
-                        <div className="flex bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-1 gap-0.5">
-                            {['transactions', 'balances'].map(mode => (
-                                <button
-                                    key={mode}
-                                    onClick={() => setViewMode(mode)}
-                                    className={`px-4 py-2 text-xs font-bold rounded-xl capitalize transition-all ${
-                                        viewMode === mode
-                                            ? 'bg-white text-slate-900 shadow-sm'
-                                            : 'text-white/70 hover:text-white hover:bg-white/10'
-                                    }`}
-                                >
-                                    {mode}
-                                </button>
-                            ))}
+                <div className="flex flex-col gap-3 pb-4 border-b border-[#E2E8F0]">
+                    <div className="flex items-start justify-between gap-3">
+                        <div>
+                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">Trip Wallet</p>
+                            <div className="text-3xl font-bold text-[#0F172A] tabular-nums tracking-tight leading-none">
+                                {symbol}{totalCost.toLocaleString()}
+                            </div>
+                            <p className="text-xs text-[#475569] mt-1.5 tabular-nums">
+                                Total spent · {spendingExpenses.length} expense{spendingExpenses.length !== 1 ? 's' : ''}
+                            </p>
+                            {plannedTotal > 0 && (
+                                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mt-1 tabular-nums">
+                                    Itinerary Est. {symbol}{plannedTotal.toLocaleString()}
+                                    {totalCost > 0 && (
+                                        <span className={totalCost > plannedTotal ? ' text-[#DC2626]' : ' text-[#0B4F6C]'}>
+                                            {' '}· {totalCost > plannedTotal ? `+${symbol}${(totalCost - plannedTotal).toLocaleString()} over plan` : `${symbol}${(plannedTotal - totalCost).toLocaleString()} under plan`}
+                                        </span>
+                                    )}
+                                </p>
+                            )}
                         </div>
 
-                        {/* Log Expense — brand orange */}
                         {!isCompleted && (
                             <button
                                 onClick={() => setIsAddModalOpen(true)}
-                                className="btn-primary px-5 py-2.5 rounded-xl text-sm flex items-center gap-2"
+                                className="btn-primary min-h-11 px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shrink-0"
                             >
-                                <Plus size={18} strokeWidth={2.5} />
-                                <span className="hidden sm:inline">Log Expense</span>
-                                <span className="sm:hidden">Log</span>
+                                <Plus size={15} strokeWidth={1.75} />
+                                <span>Log</span>
                             </button>
                         )}
                     </div>
+
+                    <div className="flex bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg p-1 gap-1">
+                        {['transactions', 'balances'].map(mode => (
+                            <button
+                                key={mode}
+                                onClick={() => setViewMode(mode)}
+                                className={`flex-1 min-h-11 px-3 py-2 text-xs font-semibold rounded-md capitalize transition-colors ${
+                                    viewMode === mode
+                                        ? 'bg-[#0B4F6C] text-white'
+                                        : 'text-[#475569] hover:text-[#0F172A]'
+                                }`}
+                            >
+                                {mode}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                {/* Stats row */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 relative z-10">
-                    {/* Daily Average */}
-                    <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                        <p className="wallet-hero__label mb-1">Daily Avg</p>
-                        <p className="text-white font-black text-xl" style={{ fontFamily: 'var(--font-mono-numeric)' }}>
+                {/* Inline Stats Strip */}
+                <div className="pt-3 divide-y divide-[#E2E8F0]">
+                    <div className="py-2.5 flex items-center justify-between">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">Daily Avg</span>
+                        <span className="text-[#0F172A] font-bold text-base tabular-nums tracking-tight">
                             {symbol}{avgDaily.toLocaleString()}
-                        </p>
+                        </span>
                     </div>
 
-                    {/* My Position (only if group trip) */}
                     {travelers.length > 1 ? (
-                        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                            <p className="wallet-hero__label mb-1">My Position</p>
-                            <p className={`font-black text-xl ${myBalance > 0 ? 'text-emerald-300' : myBalance < 0 ? 'text-rose-300' : 'text-white/60'}`}
-                               style={{ fontFamily: 'var(--font-mono-numeric)' }}>
+                        <div className="py-2.5 flex items-center justify-between">
+                            <div>
+                                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">My Position</p>
+                                <p className="text-[11px] uppercase font-medium tracking-wider text-[#475569]">
+                                    {myBalance > 0 ? 'you are owed' : myBalance < 0 ? 'you owe' : 'all square'}
+                                </p>
+                            </div>
+                            <span className={`font-bold text-base tabular-nums tracking-tight ${myBalance > 0 ? 'text-[#0B4F6C]' : myBalance < 0 ? 'text-[#DC2626]' : 'text-[#475569]'}`}>
                                 {myBalance === 0 ? 'Settled' : `${myBalance > 0 ? '+' : '-'}${symbol}${Math.abs(myBalance).toLocaleString()}`}
-                            </p>
-                            <p className="text-white/40 text-[10px] uppercase font-bold tracking-wider mt-0.5">
-                                {myBalance > 0 ? 'you are owed' : myBalance < 0 ? 'you owe' : 'all square'}
-                            </p>
+                            </span>
                         </div>
                     ) : (
-                        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                            <p className="wallet-hero__label mb-1">Solo Trip</p>
-                            <p className="text-white/60 text-sm font-bold">{travelers.length > 0 ? travelers[0]?.name || 'You' : 'You'}</p>
+                        <div className="py-2.5 flex items-center justify-between">
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">Solo Trip</span>
+                            <span className="text-[#0F172A] text-sm font-semibold">{travelers.length > 0 ? travelers[0]?.name || 'You' : 'You'}</span>
                         </div>
                     )}
 
-                    {/* Budget — editable */}
-                    <div className="col-span-2 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                        <div className="flex justify-between items-start mb-3">
-                            <div>
-                                <p className="wallet-hero__label mb-0.5">Budget</p>
+                    <div className="pt-2.5">
+                        <div className="flex justify-between items-center gap-2">
+                            <div className="min-w-0">
+                                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">Budget</p>
                                 {isBudgetSet ? (
-                                    <p className="text-white font-black text-xl" style={{ fontFamily: 'var(--font-mono-numeric)' }}>
+                                    <p className="text-[#0F172A] font-bold text-base tabular-nums tracking-tight">
                                         {symbol}{budget.toLocaleString()}
                                         {perPersonBudget > 0 && (
-                                            <span className="text-white/40 text-sm font-medium ml-2">
-                                                ({symbol}{perPersonBudget.toLocaleString()}/person)
+                                            <span className="text-[#475569] text-xs font-medium ml-1.5">
+                                                ({symbol}{perPersonBudget.toLocaleString()}/p)
                                             </span>
                                         )}
                                     </p>
                                 ) : (
-                                    <p className="text-white/40 text-sm font-medium">No budget set</p>
+                                    <p className="text-[#475569] text-sm">No budget set</p>
                                 )}
                             </div>
                             {!isCompleted && (
                                 <button
                                     onClick={() => setIsEditingBudget(!isEditingBudget)}
-                                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/60 hover:text-white transition-all"
+                                    className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] transition-colors"
+                                    aria-label="Edit budget"
                                 >
-                                    <PencilSimple size={14} />
+                                    <Pencil size={15} strokeWidth={1.75} />
                                 </button>
                             )}
                         </div>
 
-                        {/* Budget progress bar */}
                         {isBudgetSet && (
-                            <>
-                                <div className="h-2 bg-white/15 rounded-full overflow-hidden mb-2">
-                                    <motion.div
-                                        initial={{ width: 0 }}
-                                        animate={{ width: `${budgetPct}%` }}
-                                        transition={{ duration: 0.8, ease: 'easeOut' }}
-                                        className={`h-full rounded-full ${isOverBudget ? 'bg-rose-400' : budgetPct > 80 ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                            <div className="mt-2">
+                                <div className="h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden mb-1.5">
+                                    <div
+                                        className={`h-full rounded-full transition-all duration-300 ${isOverBudget ? 'bg-[#DC2626]' : 'bg-[#0B4F6C]'}`}
+                                        style={{ width: `${budgetPct}%` }}
                                     />
                                 </div>
-                                <p className="text-white/50 text-xs font-bold">
+                                <p className="text-[11px] uppercase tracking-wider font-medium text-[#475569] tabular-nums">
                                     {budgetPct}% used ·{' '}
                                     {isOverBudget
-                                        ? <span className="text-rose-300">Over by {symbol}{Math.abs(budgetStats.remaining).toLocaleString()}</span>
-                                        : <span className="text-emerald-300">{symbol}{budgetStats.remaining.toLocaleString()} remaining</span>
+                                        ? <span className="text-[#DC2626]">Over by {symbol}{Math.abs(budgetStats.remaining).toLocaleString()}</span>
+                                        : <span className="text-[#0B4F6C]">{symbol}{budgetStats.remaining.toLocaleString()} left</span>
                                     }
                                 </p>
-                            </>
+                            </div>
                         )}
 
-                        {/* Inline budget edit */}
                         <AnimatePresence>
                             {isEditingBudget && (
                                 <motion.div
@@ -236,20 +366,21 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
                                         type="number"
                                         value={tempBudget}
                                         onChange={(e) => setTempBudget(e.target.value)}
-                                        className="flex-1 px-3 py-2 bg-white/20 text-white placeholder-white/40 border border-white/20 rounded-xl text-sm font-bold outline-none focus:border-[#FF6B35] focus:ring-2 focus:ring-[#FF6B35]/20 min-w-0"
+                                        className="flex-1 px-3 py-2 bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0] rounded-lg text-base font-medium outline-none focus:border-[#0B4F6C] min-w-0 min-h-11 tabular-nums"
                                         placeholder="Enter budget"
                                         autoFocus
                                     />
-                                    <button onClick={handleSaveBudget} className="btn-primary px-4 py-2 rounded-xl text-xs shrink-0">Save</button>
-                                    <button onClick={() => setIsEditingBudget(false)} className="p-2 rounded-xl bg-white/10 text-white/60 hover:text-white transition-all shrink-0"><X size={14} /></button>
+                                    <button onClick={handleSaveBudget} className="btn-primary min-h-11 px-4 py-2 rounded-lg text-xs shrink-0">Save</button>
+                                    <button onClick={() => setIsEditingBudget(false)} className="min-w-11 min-h-11 flex items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] transition-colors shrink-0" aria-label="Cancel">
+                                        <X size={15} strokeWidth={1.75} />
+                                    </button>
                                 </motion.div>
                             )}
                         </AnimatePresence>
 
-                        {/* Set budget prompt if none */}
                         {!isBudgetSet && !isEditingBudget && !isCompleted && (
-                            <button onClick={() => setIsEditingBudget(true)} className="mt-2 text-[#FF6B35] text-xs font-bold flex items-center gap-1 hover:underline">
-                                <Plus size={12} /> Set a budget
+                            <button onClick={() => setIsEditingBudget(true)} className="mt-1 min-h-11 text-[#0B4F6C] text-xs font-semibold flex items-center gap-1 hover:underline">
+                                <Plus size={13} strokeWidth={1.75} /> Set a budget
                             </button>
                         )}
                     </div>
@@ -259,14 +390,55 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
             {/* ── TRANSACTIONS VIEW ── */}
             {viewMode === 'transactions' ? (
                 <>
-                    {/* Category Filters — badge style */}
-                    <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-1 scrollbar-hide">
-                        {/* All */}
+                    {categoryBreakdown.length > 0 && (
+                        <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">Spending Breakdown</span>
+                                {filterCategory !== 'All' && (
+                                    <button
+                                        onClick={() => setFilterCategory('All')}
+                                        className="text-[11px] font-semibold text-[#0B4F6C] hover:underline"
+                                    >
+                                        Clear filter
+                                    </button>
+                                )}
+                            </div>
+                            <div className="h-2 w-full rounded-full overflow-hidden flex bg-[#F1F5F9]">
+                                {categoryBreakdown.map(cat => (
+                                    <div
+                                        key={cat.name}
+                                        style={{ width: `${Math.max(cat.pct, 3)}%`, backgroundColor: cat.color }}
+                                        title={`${cat.name}: ${symbol}${cat.amount.toLocaleString()} (${cat.pct}%)`}
+                                    />
+                                ))}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                                {categoryBreakdown.map(cat => {
+                                    const active = filterCategory === cat.name;
+                                    return (
+                                        <button
+                                            key={cat.name}
+                                            onClick={() => setFilterCategory(active ? 'All' : cat.name)}
+                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors tabular-nums ${active
+                                                ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
+                                                : 'bg-[#F1F5F9] text-[#0F172A] border-[#E2E8F0] hover:border-[#0B4F6C]'
+                                                }`}
+                                        >
+                                            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: active ? '#ffffff' : cat.color }} />
+                                            <span>{cat.name}</span>
+                                            <span className={active ? 'text-white/80' : 'text-[#475569]'}>{cat.pct}%</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex items-center gap-2 overflow-x-auto flex-nowrap pb-1 scrollbar-hide">
                         <CategoryFilterPill
                             active={filterCategory === 'All'}
                             onClick={() => setFilterCategory('All')}
                             label="All"
-                            color={null}
                         />
                         {CATEGORIES.map(cat => (
                             <CategoryFilterPill
@@ -274,160 +446,177 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
                                 active={filterCategory === cat.name}
                                 onClick={() => setFilterCategory(cat.name)}
                                 label={cat.name}
-                                color={cat.color}
                             />
                         ))}
+                        {hasSettlements && (
+                            <CategoryFilterPill
+                                active={filterCategory === 'Settlement'}
+                                onClick={() => setFilterCategory('Settlement')}
+                                label="Settlements"
+                            />
+                        )}
                     </div>
 
-                    {/* Expense List */}
-                    <div className="space-y-3">
+                    <div>
                         {filteredExpenses.length === 0 ? (
-                            <div className="text-center py-20 border-2 border-dashed border-slate-200/60 rounded-[2.5rem] bg-white/50 backdrop-blur-sm">
+                            <div className="border-y border-[#E2E8F0] py-6 text-left">
                                 {filterCategory === 'All' ? (
-                                    <div className="flex flex-col items-center gap-4">
-                                        <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center text-slate-400">
-                                            <CurrencyInr size={32} />
-                                        </div>
-                                        <div>
-                                            <h3 className="text-2xl font-black text-slate-800">No expenses yet</h3>
-                                            <p className="text-slate-500 font-medium mt-1">
-                                                Planned itinerary costs appear here once you log actual expenses.
-                                            </p>
-                                        </div>
+                                    <div className="space-y-2.5">
+                                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">No Activity</p>
+                                        <h3 className="text-base font-bold text-[#0F172A]">No expenses yet</h3>
+                                        <p className="text-sm text-[#475569]">
+                                            Planned itinerary costs appear here once you log actual expenses.
+                                        </p>
                                         {!isCompleted && (
                                             <button
                                                 onClick={() => setIsAddModalOpen(true)}
-                                                className="btn-primary px-8 py-3 rounded-2xl font-bold"
+                                                className="btn-primary min-h-11 px-4 py-2 rounded-lg font-semibold text-sm inline-flex items-center gap-1.5"
                                             >
-                                                <Plus size={16} /> Add First Expense
+                                                <Plus size={15} strokeWidth={1.75} /> Add First Expense
                                             </button>
                                         )}
                                     </div>
                                 ) : (
-                                    <p className="text-slate-400 font-medium">No <strong>{filterCategory}</strong> expenses found.</p>
+                                    <p className="text-sm text-[#475569]">No <strong className="text-[#0F172A]">{filterCategory}</strong> expenses found.</p>
                                 )}
                             </div>
                         ) : (
-                            filteredExpenses.map((expense) => {
-                                const payer = travelers.find(t => t.id === expense.paidBy)?.name || 'Someone';
-                                const isMultiSplit = expense.splitDetails && Object.keys(expense.splitDetails).length > 1;
-                                const catColor = CATEGORIES.find(c => c.name === expense.category)?.color || '#94a3b8';
-                                const CatIcon = CATEGORY_ICONS[expense.category] || Tag;
+                            <>
+                                <div className="border-y border-[#E2E8F0]">
+                                    {paginatedExpenses.map((expense) => {
+                                        const payerId = expense.paidBy || expense.userId;
+                                        const payer = payerId === user.uid
+                                            ? 'You'
+                                            : (travelers.find(t => t.id === payerId)?.name || 'Someone');
+                                        const splitObj = expense.splitDetails || {};
+                                        const splitKeys = Object.keys(splitObj);
+                                        const isMultiSplit = splitKeys.length > 1;
+                                        const myShare = Number(splitObj[user.uid] || 0);
+                                        const totalAmt = Number(expense.amount || 0);
+                                        const CatIcon = expense.isSettlement ? ArrowLeftRight : (CATEGORY_ICONS[expense.category] || Tag);
 
-                                return (
-                                    <motion.div
-                                        layout
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, scale: 0.95 }}
-                                        key={expense.id}
-                                        className="bg-white/80 backdrop-blur-xl p-5 md:p-6 rounded-[2rem] border border-white/60 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 hover:-translate-y-1 transition-all duration-300 group"
-                                    >
-                                        <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-                                            <div className="flex items-start gap-5 w-full md:w-auto">
-                                                {/* Category icon */}
-                                                <div
-                                                    className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg"
-                                                    style={{ backgroundColor: catColor }}
-                                                >
-                                                    <CatIcon size={24} />
-                                                </div>
+                                        let personalBadge = null;
+                                        if (expense.isSettlement) {
+                                            personalBadge = <span className="text-[11px] font-semibold text-[#0B4F6C]">Debt transfer</span>;
+                                        } else if (splitKeys.length > 0 && travelers.length > 1) {
+                                            if (payerId === user.uid) {
+                                                const lent = Math.max(0, Math.round((totalAmt - myShare) * 100) / 100);
+                                                if (lent > 0) {
+                                                    personalBadge = <span className="text-[11px] font-semibold text-[#0B4F6C] tabular-nums">· Lent {symbol}{lent.toLocaleString()}</span>;
+                                                }
+                                            } else if (myShare > 0) {
+                                                personalBadge = <span className="text-[11px] font-semibold text-[#DC2626] tabular-nums">· Your share {symbol}{myShare.toLocaleString()}</span>;
+                                            } else {
+                                                personalBadge = <span className="text-[11px] font-medium text-[#475569]">· Not in split</span>;
+                                            }
+                                        }
 
-                                                <div>
-                                                    <div className="font-extrabold text-slate-900 text-lg leading-tight mb-1">
-                                                        {expense.description || 'Untitled Expense'}
+                                        return (
+                                            <div
+                                                key={expense.id}
+                                                className="py-3.5 flex items-center justify-between gap-3 group hover:bg-[#F1F5F9]/50 transition-colors text-left border-b border-[#E2E8F0] last:border-b-0"
+                                            >
+                                                <div className="flex items-start gap-3 min-w-0 flex-1">
+                                                    <div className={`w-9 h-9 rounded-lg border border-[#E2E8F0] flex items-center justify-center shrink-0 ${expense.isSettlement ? 'bg-[#FFFFFF] text-[#0B4F6C]' : 'bg-[#F1F5F9] text-[#0F172A]'}`}>
+                                                        <CatIcon size={16} strokeWidth={1.75} />
                                                     </div>
-                                                    <div className="text-xs font-bold text-slate-400 uppercase tracking-wide flex items-center gap-2">
-                                                        <span>{expense.dayName}</span>
-                                                        <span className="w-1 h-1 bg-slate-300 rounded-full" />
-                                                        <span>{expense.date}</span>
-                                                    </div>
-                                                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                                                        <span className="text-sm font-medium text-slate-600">
-                                                            Paid by <span className="text-slate-900 font-bold">{expense.paidBy === user.uid ? 'You' : payer}</span>
-                                                        </span>
-                                                        {isMultiSplit && (
-                                                            <span
-                                                                className="badge"
-                                                                style={{ fontSize: '10px', padding: '2px 8px' }}
-                                                            >
-                                                                Split
+
+                                                    <div className="min-w-0 flex-1 text-left">
+                                                        <div className="font-semibold text-[#0F172A] text-sm leading-snug truncate">
+                                                            {expense.description || 'Untitled Expense'}
+                                                        </div>
+                                                        <div className="text-[11px] font-medium text-[#475569] uppercase tracking-wider mt-0.5 flex flex-wrap items-center gap-x-1.5 tabular-nums">
+                                                            <span>{expense.category}</span>
+                                                            {!expense.isSettlement && (
+                                                                <>
+                                                                    <span>·</span>
+                                                                    <span>{expense.dayName}</span>
+                                                                </>
+                                                            )}
+                                                            <span>·</span>
+                                                            <span>{expense.date}</span>
+                                                        </div>
+                                                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#475569]">
+                                                            <span>
+                                                                Paid by <span className="text-[#0F172A] font-semibold">{payer}</span>
                                                             </span>
-                                                        )}
+                                                            {isMultiSplit && (
+                                                                <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                                                                    · Split ({splitKeys.length})
+                                                                </span>
+                                                            )}
+                                                            {personalBadge}
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
 
-                                            <div className="flex items-center justify-between w-full md:w-auto md:justify-end gap-6 pl-[4.5rem] md:pl-0">
-                                                <div className="text-right">
-                                                    <div className="font-black text-2xl text-slate-900" style={{ fontFamily: 'var(--font-mono-numeric)' }}>
-                                                        {symbol}{Number(expense.amount).toLocaleString()}
+                                                <div className="flex items-center gap-0.5 shrink-0">
+                                                    <div className="text-right mr-1">
+                                                        <div className={`font-bold text-sm tabular-nums tracking-tight ${expense.isSettlement ? 'text-[#0B4F6C]' : 'text-[#0F172A]'}`}>
+                                                            {symbol}{totalAmt.toLocaleString()}
+                                                        </div>
                                                     </div>
-                                                    <div
-                                                        className="text-xs font-bold uppercase tracking-widest mt-0.5"
-                                                        style={{ color: catColor }}
-                                                    >
-                                                        {expense.category}
-                                                    </div>
+                                                    {!isCompleted && (
+                                                        <button
+                                                            onClick={() => openDeleteModal(expense)}
+                                                            className="min-w-10 min-h-11 flex items-center justify-center text-[#475569] hover:text-[#DC2626] rounded-lg transition-colors"
+                                                            title="Delete"
+                                                            aria-label="Delete expense"
+                                                        >
+                                                            <Trash2 size={15} strokeWidth={1.75} />
+                                                        </button>
+                                                    )}
                                                 </div>
-                                                {!isCompleted && (
-                                                    <button
-                                                        onClick={() => openDeleteModal(expense.id)}
-                                                        className="p-3 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-2xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
-                                                        title="Delete"
-                                                    >
-                                                        <Trash size={20} />
-                                                    </button>
-                                                )}
                                             </div>
-                                        </div>
-                                    </motion.div>
-                                );
-                            })
+                                        );
+                                    })}
+                                </div>
+                                <Pagination
+                                    currentPage={safeTxPage}
+                                    totalItems={filteredExpenses.length}
+                                    pageSize={EXPENSES_PAGE_SIZE}
+                                    onPageChange={setTxPage}
+                                />
+                            </>
                         )}
                     </div>
                 </>
             ) : (
                 // ── BALANCES VIEW ──
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Per-person balances */}
-                    <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-6">
-                        <h3 className="text-base font-black text-slate-800 mb-5 flex items-center gap-2">
-                            <Users size={20} className="text-[#FF6B35]" /> Trip Balances
+                <div className="space-y-6 text-left">
+                    <div>
+                        <h3 className="text-sm font-bold text-[#0F172A] mb-2 flex items-center gap-2 tracking-tight">
+                            <Users size={16} strokeWidth={1.75} className="text-[#0B4F6C]" /> Trip Balances
                         </h3>
                         {travelers.length === 0 ? (
-                            <p className="text-slate-400 text-sm text-center py-6">Add travelers to see split balances.</p>
+                            <p className="text-[#475569] text-sm py-4 border-y border-[#E2E8F0]">Add travelers to see split balances.</p>
                         ) : (
-                            <div className="space-y-3">
+                            <div className="border-y border-[#E2E8F0]">
                                 {travelers.map(t => {
                                     const bal = balances[t.id] || 0;
                                     const isOwed = bal > 0;
-                                    const isDebt = bal < 0;
                                     const isMe = t.id === user.uid;
 
                                     return (
-                                        <div key={t.id} className="flex items-center justify-between p-4 rounded-2xl bg-slate-50/70 border border-slate-100">
-                                            {/* Avatar + name */}
+                                        <div key={t.id} className="flex items-center justify-between py-3 border-b border-[#E2E8F0] last:border-b-0">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-100 to-amber-50 flex items-center justify-center font-bold text-[#FF6B35] text-sm border border-orange-200/60">
+                                                <div className="w-9 h-9 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center font-bold text-[#0F172A] text-xs">
                                                     {t.name?.[0]?.toUpperCase() || '?'}
                                                 </div>
-                                                <p className="font-bold text-slate-800 text-sm">
+                                                <p className="font-semibold text-[#0F172A] text-sm">
                                                     {isMe ? 'You' : t.name}
                                                 </p>
                                             </div>
 
-                                            {/* Balance */}
                                             <div className="text-right">
                                                 {bal === 0 ? (
-                                                    <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">Settled</span>
+                                                    <span className="text-[#475569] text-[11px] font-medium uppercase tracking-wider">Settled</span>
                                                 ) : (
                                                     <>
-                                                        <p className={`font-black text-lg ${isOwed ? 'text-emerald-600' : 'text-rose-600'}`}
-                                                           style={{ fontFamily: 'var(--font-mono-numeric)' }}>
+                                                        <p className={`font-bold text-sm tabular-nums tracking-tight ${isOwed ? 'text-[#0B4F6C]' : 'text-[#DC2626]'}`}>
                                                             {isOwed ? '+' : '-'}{symbol}{Math.abs(bal).toLocaleString()}
                                                         </p>
-                                                        <p className={`text-[10px] uppercase font-bold tracking-wider ${isOwed ? 'text-emerald-500' : 'text-rose-400'}`}>
+                                                        <p className={`text-[11px] uppercase font-medium tracking-wider ${isOwed ? 'text-[#0B4F6C]' : 'text-[#DC2626]'}`}>
                                                             {isOwed ? 'is owed' : 'owes'}
                                                         </p>
                                                     </>
@@ -440,20 +629,21 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
                         )}
                     </div>
 
-                    {/* Settlement plan teaser */}
-                    <div className="bg-gradient-to-br from-emerald-50 to-white rounded-[2rem] border border-emerald-100 p-6 flex flex-col items-center justify-center text-center gap-4">
-                        <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center">
-                            <ArrowsLeftRight size={28} className="text-emerald-600" />
-                        </div>
-                        <div>
-                            <h3 className="text-lg font-black text-emerald-900 mb-1">Settlement Plan</h3>
-                            <p className="text-emerald-700/70 text-sm">
-                                Clear all debts in just <strong>{settlements.length}</strong> transaction{settlements.length !== 1 ? 's' : ''}.
-                            </p>
+                    <div className="border-y border-[#E2E8F0] py-4 flex flex-col gap-3">
+                        <div className="flex items-start gap-3">
+                            <div className="w-9 h-9 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center shrink-0">
+                                <ArrowLeftRight size={17} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                            </div>
+                            <div className="text-left">
+                                <h3 className="text-sm font-bold text-[#0F172A]">Settlement Plan</h3>
+                                <p className="text-[#475569] text-xs mt-0.5 tabular-nums">
+                                    Clear all debts in <strong className="text-[#0F172A]">{settlements.length}</strong> transaction{settlements.length !== 1 ? 's' : ''}.
+                                </p>
+                            </div>
                         </div>
                         <button
                             onClick={() => setShowSettlementModal(true)}
-                            className="btn-secondary px-6 py-2.5 rounded-xl text-sm border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                            className="btn-secondary min-h-11 px-4 py-2 rounded-lg text-sm w-full"
                         >
                             View Plan
                         </button>
@@ -461,49 +651,52 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
                 </div>
             )}
 
-            {/* Add Expense Modal */}
             <AddExpenseModal
                 isOpen={isAddModalOpen}
                 onClose={() => setIsAddModalOpen(false)}
                 user={user}
                 tripId={tripId}
                 travelers={travelers}
+                days={days}
             />
 
-            {/* Settlement Modal */}
+            {/* Settlement Bottom Sheet */}
             <AnimatePresence>
                 {showSettlementModal && (
-                    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+                    <div className="fixed inset-0 z-[9999] flex items-end justify-center p-0">
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                            className="absolute inset-0 bg-black/40"
                             onClick={() => setShowSettlementModal(false)}
                         />
                         <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            className="bg-white w-full max-w-md rounded-3xl p-8 relative z-10 shadow-2xl"
+                            initial={{ y: '100%' }}
+                            animate={{ y: 0 }}
+                            exit={{ y: '100%' }}
+                            transition={{ duration: 0.2, ease: 'easeOut' }}
+                            className="bg-[#FFFFFF] w-full max-w-md rounded-t-2xl border-t border-x border-[#E2E8F0] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 text-left max-h-[85vh] overflow-y-auto"
                         >
-                            <button onClick={() => setShowSettlementModal(false)} className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors">
-                                <X size={20} />
-                            </button>
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-                                    <ArrowsLeftRight size={20} className="text-emerald-600" />
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-2.5">
+                                    <div className="w-9 h-9 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center">
+                                        <ArrowLeftRight size={17} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                                    </div>
+                                    <h3 className="text-base font-bold text-[#0F172A] tracking-tight">Settlement Plan</h3>
                                 </div>
-                                <h3 className="text-xl font-black text-slate-800">Settlement Plan</h3>
+                                <button onClick={() => setShowSettlementModal(false)} className="min-w-11 min-h-11 flex items-center justify-center text-[#475569] hover:text-[#0F172A] rounded-lg transition-colors" aria-label="Close">
+                                    <X size={18} strokeWidth={1.75} />
+                                </button>
                             </div>
 
                             {settlements.length === 0 ? (
-                                <div className="text-center py-8">
-                                    <CheckCircle size={48} className="mx-auto mb-4 text-emerald-500" />
-                                    <p className="text-slate-600 font-medium">All settled up! No transactions needed.</p>
+                                <div className="py-5 text-left">
+                                    <CheckCircle size={28} strokeWidth={1.75} className="mb-2 text-[#0B4F6C]" />
+                                    <p className="text-[#0F172A] font-medium text-sm">All settled up! No transactions needed.</p>
                                 </div>
                             ) : (
-                                <div className="space-y-3">
+                                <div className="border-y border-[#E2E8F0]">
                                     {settlements.map((s, idx) => {
                                         const fromName = travelers.find(t => t.id === s.from)?.name || 'Someone';
                                         const toName = travelers.find(t => t.id === s.to)?.name || 'Someone';
@@ -511,26 +704,35 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
                                         const isMeTo = s.to === user.uid;
 
                                         return (
-                                            <div key={idx} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                                <div className="text-sm">
-                                                    <span className={`font-bold ${isMeFrom ? 'text-rose-600' : 'text-slate-700'}`}>
+                                            <div key={idx} className="flex items-center justify-between gap-3 py-3 border-b border-[#E2E8F0] last:border-b-0">
+                                                <div className="text-sm min-w-0">
+                                                    <span className={`font-semibold ${isMeFrom ? 'text-[#DC2626]' : 'text-[#0F172A]'}`}>
                                                         {isMeFrom ? 'You' : fromName}
                                                     </span>
-                                                    <span className="text-slate-400 mx-2">pays</span>
-                                                    <span className={`font-bold ${isMeTo ? 'text-emerald-600' : 'text-slate-700'}`}>
+                                                    <span className="text-[#475569] mx-1.5">pays</span>
+                                                    <span className={`font-semibold ${isMeTo ? 'text-[#0B4F6C]' : 'text-[#0F172A]'}`}>
                                                         {isMeTo ? 'You' : toName}
                                                     </span>
+                                                    <div className="font-bold text-[#0F172A] tabular-nums tracking-tight mt-0.5">
+                                                        {symbol}{s.amount.toLocaleString()}
+                                                    </div>
                                                 </div>
-                                                <div className="font-black text-slate-800" style={{ fontFamily: 'var(--font-mono-numeric)' }}>
-                                                    {symbol}{s.amount.toLocaleString()}
-                                                </div>
+                                                {!isCompleted && (
+                                                    <button
+                                                        onClick={() => handleMarkSettled(s, idx)}
+                                                        disabled={settlingIdx === idx}
+                                                        className="min-h-11 px-3 py-1.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-[#0B4F6C] text-xs font-semibold shrink-0 transition-colors disabled:opacity-50"
+                                                    >
+                                                        {settlingIdx === idx ? 'Saving...' : 'Mark Paid'}
+                                                    </button>
+                                                )}
                                             </div>
                                         );
                                     })}
                                 </div>
                             )}
-                            <p className="text-xs text-center text-slate-400 mt-6">
-                                Settle offline via UPI/Cash, then log a &quot;Misc&quot; expense to keep records updated.
+                            <p className="text-xs text-[#475569] mt-4">
+                                Tap &quot;Mark Paid&quot; after settling via UPI/Cash to record the transfer without inflating your trip spending.
                             </p>
                         </motion.div>
                     </div>
@@ -540,46 +742,16 @@ const Expenses = ({ days = [], user, tripId, budget = 0, onUpdateTripInfo, trave
     );
 };
 
-// ── Sub-components ──
-
-/** Category filter pill using .badge styling */
-const CategoryFilterPill = ({ active, onClick, label, color }) => {
-    const badgeVariant = !color ? null
-        : label === 'Transport' ? 'badge-info'
-        : label === 'Stay' ? 'badge-money'
-        : label === 'Food' ? 'badge'
-        : label === 'Activity' ? 'badge-warning'
-        : 'badge-neutral';
-
-    if (active && color) {
-        return (
-            <button
-                onClick={onClick}
-                className="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap text-white shadow-md scale-105 transition-all flex items-center gap-1.5"
-                style={{ backgroundColor: color, boxShadow: `0 4px 12px ${color}40` }}
-            >
-                <span className="w-1.5 h-1.5 bg-white rounded-full" />
-                {label}
-            </button>
-        );
-    }
-    if (active && !color) {
-        return (
-            <button
-                onClick={onClick}
-                className="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-slate-900 text-white shadow-md scale-105 transition-all"
-            >
-                {label}
-            </button>
-        );
-    }
-    // Inactive
+const CategoryFilterPill = ({ active, onClick, label }) => {
     return (
         <button
             onClick={onClick}
-            className="px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border border-slate-200 bg-white/80 text-slate-600 hover:shadow-sm hover:border-slate-300 transition-all flex items-center gap-1.5"
+            className={`min-h-11 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap border transition-colors shrink-0 ${
+                active
+                    ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
+                    : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+            }`}
         >
-            {color && <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />}
             {label}
         </button>
     );
