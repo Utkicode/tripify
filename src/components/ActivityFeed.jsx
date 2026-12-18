@@ -30,12 +30,12 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
 
     const getIcon = (type) => {
         switch (type) {
-            case 'add': return <Plus size={14} strokeWidth={1.75} className="text-[#0B4F6C]" />;
-            case 'delete': return <Trash2 size={14} strokeWidth={1.75} className="text-[#DC2626]" />;
-            case 'edit': return <Pencil size={14} strokeWidth={1.75} className="text-[#0F172A]" />;
-            case 'file': return <FileText size={14} strokeWidth={1.75} className="text-[#0B4F6C]" />;
-            case 'trip_invite': return <UserPlus size={14} strokeWidth={1.75} className="text-[#0B4F6C]" />;
-            default: return <CheckCircle size={14} strokeWidth={1.75} className="text-[#0B4F6C]" />;
+            case 'add': return <Plus size={14} strokeWidth={1.75} className="text-primary-ink" />;
+            case 'delete': return <Trash2 size={14} strokeWidth={1.75} className="text-danger-ink" />;
+            case 'edit': return <Pencil size={14} strokeWidth={1.75} className="text-ink" />;
+            case 'file': return <FileText size={14} strokeWidth={1.75} className="text-primary-ink" />;
+            case 'trip_invite': return <UserPlus size={14} strokeWidth={1.75} className="text-primary-ink" />;
+            default: return <CheckCircle size={14} strokeWidth={1.75} className="text-primary-ink" />;
         }
     };
 
@@ -47,11 +47,11 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
             transition={{ duration: 0.16, ease: 'easeOut' }}
             className="fixed top-14 inset-x-0 z-50 px-4"
         >
-            <div className="max-w-md mx-auto bg-[#FFFFFF] rounded-xl border border-[#E2E8F0] overflow-hidden text-left">
-                <div className="p-4 border-b border-[#E2E8F0]">
+            <div className="max-w-md mx-auto bg-surface rounded-xl border border-line overflow-hidden text-left">
+                <div className="p-4 border-b border-line">
                     <div className="flex justify-between items-center mb-3">
-                        <h3 className="font-bold text-sm text-[#0F172A] tracking-tight">Activity</h3>
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569] tabular-nums">
+                        <h3 className="font-bold text-sm text-ink tracking-tight">Activity</h3>
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted tabular-nums">
                             {filteredActivities.length} items
                         </span>
                     </div>
@@ -63,8 +63,8 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
                                 onClick={() => setFilter(f)}
                                 className={`min-h-11 px-3 py-1.5 text-xs rounded-full font-medium transition-colors border ${
                                     filter === f
-                                        ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                        : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                        ? 'bg-primary text-white border-primary'
+                                        : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
                                 }`}
                             >
                                 {f === 'All' ? 'All' : `Last ${f.replace('d', ' Days')}`}
@@ -73,12 +73,12 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
                     </div>
                 </div>
 
-                <div className="max-h-64 overflow-y-auto divide-y divide-[#E2E8F0]">
+                <div className="max-h-64 overflow-y-auto divide-y divide-line">
                     {filteredActivities.length === 0 ? (
-                        <div className="text-left p-6 text-[#475569]">
+                        <div className="text-left p-6 text-ink-muted">
                             <p className="text-sm">No recent activity</p>
                             {filter !== 'All' && (
-                                <button onClick={() => setFilter('All')} className="min-h-11 inline-flex items-center text-xs font-semibold text-[#0B4F6C] mt-1 hover:underline">
+                                <button onClick={() => setFilter('All')} className="min-h-11 inline-flex items-center text-xs font-semibold text-primary-ink mt-1 hover:underline">
                                     Clear Filter
                                 </button>
                             )}
@@ -88,16 +88,16 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
                             <div
                                 key={activity.id}
                                 onClick={() => handleActivityClick(activity)}
-                                className={`px-4 py-3 hover:bg-[#F8F9FA] transition-colors flex gap-3 ${activity.tripId ? 'cursor-pointer' : ''}`}
+                                className={`px-4 py-3 hover:bg-app transition-colors flex gap-3 ${activity.tripId ? 'cursor-pointer' : ''}`}
                             >
-                                <div className="mt-0.5 w-8 h-8 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center shrink-0">
+                                <div className="mt-0.5 w-8 h-8 rounded-lg bg-surface-soft border border-line flex items-center justify-center shrink-0">
                                     {getIcon(activity.type)}
                                 </div>
                                 <div className="flex-1 min-w-0 text-left">
-                                    <p className="text-sm text-[#0F172A] leading-snug">
+                                    <p className="text-sm text-ink leading-snug">
                                         <span className="font-semibold">{activity.userName || activity.user || 'Someone'}</span> {activity.text || activity.message}
                                     </p>
-                                    <p className="text-[11px] uppercase tracking-wider font-medium text-[#475569] mt-1 tabular-nums">
+                                    <p className="text-[11px] uppercase tracking-wider font-medium text-ink-muted mt-1 tabular-nums">
                                         {activity.timestamp ? formatDistanceToNow(activity.timestamp, { addSuffix: true }) : 'Just now'}
                                     </p>
                                 </div>
@@ -106,8 +106,8 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
                     )}
                 </div>
 
-                <div className="border-t border-[#E2E8F0]">
-                    <button onClick={onClose} className="min-h-11 w-full px-4 text-left text-xs font-semibold text-[#0B4F6C] hover:bg-[#F8F9FA] transition-colors">
+                <div className="border-t border-line">
+                    <button onClick={onClose} className="min-h-11 w-full px-4 text-left text-xs font-semibold text-primary-ink hover:bg-app transition-colors">
                         Close activity
                     </button>
                 </div>

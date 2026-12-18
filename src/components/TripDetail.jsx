@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Users, Calendar, Share2, Plus, MapPin, CheckCircle, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, Users, Calendar, Share2, Plus, MapPin, CheckCircle } from 'lucide-react';
 import { doc, onSnapshot, updateDoc, collection, query, orderBy, writeBatch, deleteField, addDoc } from "firebase/firestore";
 import { db } from '../firebase';
 import { appId, createInitialDays, createInitialTravelers } from '../constants';
@@ -15,7 +15,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import InviteModal from './InviteModal';
 import { useConfirm } from '../context/ConfirmContext';
 import { useProfile } from '../context/ProfileContext';
-import { plannerService, getImageUrl } from '../services/plannerService';
+import { getImageUrl } from '../services/plannerService';
+import { fetchTripDaysWeather } from '../services/weatherService';
 import LazyImage from './ui/LazyImage';
 
 const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTab }) => {
@@ -41,169 +42,8 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
     const [plannerSelectedDayId, setPlannerSelectedDayId] = useState(null);
     const confirm = useConfirm();
     const { profile } = useProfile();
-    const [isRegenerating, setIsRegenerating] = useState(false);
-    const [regeneratingDayId, setRegeneratingDayId] = useState(null);
+    const [tripWeather, setTripWeather] = useState(null);
     const currencySymbol = getCurrencySymbol(currency || profile?.behavior?.defaultCurrency || 'INR');
-
-    const handleRegenerateItinerary = async () => {
-        if (!user || !tripId || isRegenerating) return;
-
-        const isPro = profile?.tier === 'pro' || profile?.isPro === true;
-        const currentRegenCount = tripData?.regenerationCount || 0;
-
-        if (!isPro && currentRegenCount >= 1) {
-            confirm({
-                title: 'Regeneration Limit Reached',
-                message: 'Free-tier users are capped at 1 AI regeneration per trip. Upgrade to Pro for unlimited AI planning!',
-                confirmLabel: 'OK',
-                cancelLabel: 'Close',
-                isDestructive: false,
-                onConfirm: () => { }
-            });
-            return;
-        }
-
-        confirm({
-            title: 'Regenerate Itinerary?',
-            message: 'This replaces your current itinerary — continue?',
-            confirmLabel: 'Regenerate',
-            cancelLabel: 'Cancel',
-            isDestructive: true,
-            onConfirm: async () => {
-                setIsRegenerating(true);
-                try {
-                    const startDateVal = tripData?.startDate || (days.length > 0 ? days[0].date : '');
-                    const endDateVal = tripData?.endDate || (days.length > 0 ? days[days.length - 1].date : '');
-
-                    if (!destination) {
-                        throw new Error('Destination is required to generate an itinerary.');
-                    }
-                    if (!startDateVal || !endDateVal) {
-                        throw new Error('Trip dates are required to generate an itinerary.');
-                    }
-
-                    const data = await plannerService.generateItinerary({
-                        destination,
-                        start_date: startDateVal,
-                        end_date: endDateVal,
-                        budget: budget || 1000,
-                        traveler_count: travelers.length || 1
-                    });
-
-                    await plannerService.persistItinerary(
-                        tripId,
-                        destination,
-                        startDateVal,
-                        endDateVal,
-                        budget,
-                        data.draft
-                    );
-
-                    const tripRef = doc(db, 'artifacts', appId, 'trips', tripId);
-                    await updateDoc(tripRef, {
-                        regenerationCount: currentRegenCount + 1,
-                        updatedAt: Date.now()
-                    });
-
-                    await addDoc(collection(db, 'artifacts', appId, 'trips', tripId, 'activities'), {
-                        text: `regenerated the itinerary using AI`,
-                        type: 'update',
-                        timestamp: Date.now(),
-                        performedBy: user.uid,
-                        userName: user.displayName || 'Traveler',
-                        collaborators: collaborators
-                    });
-                } catch (err) {
-                    console.error("Regeneration failed:", err);
-                    confirm({
-                        title: 'Regeneration Error',
-                        message: err.message || 'Failed to regenerate itinerary. Please try again.',
-                        confirmLabel: 'OK',
-                        cancelLabel: '',
-                        isDestructive: false,
-                        onConfirm: () => { }
-                    });
-                } finally {
-                    setIsRegenerating(false);
-                }
-            }
-        });
-    };
-
-    const handleRegenerateDay = async (dayId, dayIndex) => {
-        if (!user || !tripId || regeneratingDayId) return;
-
-        const isPro = profile?.tier === 'pro' || profile?.isPro === true;
-        const currentRegenCount = tripData?.regenerationCount || 0;
-
-        if (!isPro && currentRegenCount >= 1) {
-            confirm({
-                title: 'Regeneration Limit Reached',
-                message: 'Free-tier users are capped at 1 AI regeneration per trip. Upgrade to Pro for unlimited AI planning!',
-                confirmLabel: 'OK',
-                cancelLabel: 'Close',
-                isDestructive: false,
-                onConfirm: () => { }
-            });
-            return;
-        }
-
-        confirm({
-            title: `Regenerate Day ${dayIndex + 1}?`,
-            message: `This replaces Day ${dayIndex + 1}\'s activities — the rest of your itinerary stays intact.`,
-            confirmLabel: 'Regenerate',
-            cancelLabel: 'Cancel',
-            isDestructive: false,
-            onConfirm: async () => {
-                setRegeneratingDayId(dayId);
-                try {
-                    const startDateVal = tripData?.startDate || (days.length > 0 ? days[0].date : '');
-                    const endDateVal = tripData?.endDate || (days.length > 0 ? days[days.length - 1].date : '');
-
-                    if (!destination) throw new Error('Destination is required.');
-                    if (!startDateVal || !endDateVal) throw new Error('Trip dates are required.');
-
-                    await plannerService.regenerateSingleDay(
-                        tripId,
-                        dayId,
-                        dayIndex,
-                        destination,
-                        startDateVal,
-                        endDateVal,
-                        budget || 1000,
-                        travelers.length || 1
-                    );
-
-                    const tripRef = doc(db, 'artifacts', appId, 'trips', tripId);
-                    await updateDoc(tripRef, {
-                        regenerationCount: currentRegenCount + 1,
-                        updatedAt: Date.now()
-                    });
-
-                    await addDoc(collection(db, 'artifacts', appId, 'trips', tripId, 'activities'), {
-                        text: `regenerated Day ${dayIndex + 1} using AI`,
-                        type: 'update',
-                        timestamp: Date.now(),
-                        performedBy: user.uid,
-                        userName: user.displayName || 'Traveler',
-                        collaborators: collaborators
-                    });
-                } catch (err) {
-                    console.error('Day regeneration failed:', err);
-                    confirm({
-                        title: 'Regeneration Error',
-                        message: err.message || 'Failed to regenerate this day. Please try again.',
-                        confirmLabel: 'OK',
-                        cancelLabel: '',
-                        isDestructive: false,
-                        onConfirm: () => { }
-                    });
-                } finally {
-                    setRegeneratingDayId(null);
-                }
-            }
-        });
-    };
 
     // --- Data Sync: Fetch Detail ---
     // --- Data Sync: Fetch Detail & Days ---
@@ -327,6 +167,44 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
         (sum, d) => sum + (d.items?.filter(i => Number.isFinite(Number(i.location?.lat)) && Number.isFinite(Number(i.location?.lon ?? i.location?.lng))).length || 0),
         0
     );
+
+    const daysWeatherKey = days.map(d => {
+        const pin = (d.items || []).find(i =>
+            Number.isFinite(Number(i?.location?.lat)) &&
+            Number.isFinite(Number(i?.location?.lon ?? i?.location?.lng))
+        );
+        const coordsKey = pin ? `${Number(pin.location.lat).toFixed(3)},${Number(pin.location.lon ?? pin.location.lng).toFixed(3)}` : '';
+        return `${d.id}:${d.date || ''}:${d.dayName || ''}:${coordsKey}`;
+    }).join('|');
+
+    useEffect(() => {
+        if (detailLoading || daysLoading) return;
+        if (!destination?.trim() && pinnedLocationsCount === 0) {
+            setTripWeather(null);
+            return;
+        }
+
+        let active = true;
+        const timer = setTimeout(() => {
+            fetchTripDaysWeather({
+                destination,
+                days,
+                startDate: tripData?.startDate || null,
+                endDate: tripData?.endDate || null
+            })
+                .then(data => {
+                    if (active) setTripWeather(data);
+                })
+                .catch(() => {
+                    if (active) setTripWeather(null);
+                });
+        }, 450);
+
+        return () => {
+            active = false;
+            clearTimeout(timer);
+        };
+    }, [destination, tripData?.startDate, tripData?.endDate, daysWeatherKey, pinnedLocationsCount, detailLoading, daysLoading]);
 
     const formatShortDateRange = () => {
         const datedDays = days.map(d => d.date).filter(Boolean).sort();
@@ -623,10 +501,10 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
 
                 {/* Content Area */}
                 <div className="flex-1 overflow-hidden flex flex-col">
-                    {/* Cover Band */}
+                    {/* Clean Cover Banner (photo only) */}
                     <div
-                        className="h-36 relative shrink-0 transition-all z-10 overflow-hidden border-b border-[#E2E8F0]"
-                        style={{ backgroundColor: '#0F172A' }}
+                        className="h-32 relative shrink-0 transition-all z-10 overflow-hidden border-b border-[#E2E8F0]"
+                        style={{ backgroundColor: '#F1F5F9' }}
                     >
                         {(tripData?.imageUrl || (tripData?.destination || destination)) && (
                             <LazyImage
@@ -635,51 +513,33 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
                                 className="absolute inset-0 w-full h-full object-cover"
                             />
                         )}
-                        <div className="absolute inset-0 bg-black/50" />
-                        <div className="absolute bottom-0 left-0 w-full p-4 flex justify-between items-end">
-                            <div className="text-white w-full flex flex-col gap-2">
-                                <div>
-                                    <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mb-1 text-white/85 text-[11px] font-medium uppercase tracking-wider tabular-nums">
-                                        <span className="inline-flex items-center gap-1"><Calendar size={12} strokeWidth={1.75} /> {formatShortDateRange()}</span>
-                                        <span>·</span>
-                                        <span className="inline-flex items-center gap-1"><Users size={12} strokeWidth={1.75} /> {travelers.length}</span>
-                                        {budget > 0 && (
-                                            <>
-                                                <span>·</span>
-                                                <span className={actualCost > budget ? 'text-red-300 font-semibold' : ''}>
-                                                    {currencySymbol}{actualCost.toLocaleString()} / {currencySymbol}{Number(budget).toLocaleString()}
-                                                </span>
-                                            </>
-                                        )}
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <MapPin size={16} strokeWidth={1.75} className="text-white/80 shrink-0" />
-                                        <input
-                                            type="text"
-                                            value={destination}
-                                            onChange={(e) => handleUpdateTripInfo('destination', e.target.value)}
-                                            disabled={isCompleted}
-                                            placeholder="Add Destination"
-                                            className={`bg-transparent border-none text-lg font-bold text-white placeholder-white/50 p-0 focus:ring-0 w-full tracking-tight ${isCompleted ? 'cursor-default' : 'cursor-text'}`}
-                                        />
-                                    </div>
-                                </div>
+                    </div>
 
-                                {!isCompleted && destination && activeTab === 'itinerary' && (
-                                    <button
-                                        onClick={handleRegenerateItinerary}
-                                        disabled={isRegenerating}
-                                        className="min-h-11 px-3.5 py-2 bg-[#0B4F6C] hover:bg-[#083D54] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 w-fit disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {isRegenerating ? (
-                                            <Loader2 size={14} strokeWidth={1.75} className="animate-spin text-white" />
-                                        ) : (
-                                            <Sparkles size={14} strokeWidth={1.75} className="text-[#F59E0B]" />
-                                        )}
-                                        <span>{isRegenerating ? 'Regenerating...' : 'Regenerate Itinerary'}</span>
-                                    </button>
-                                )}
-                            </div>
+                    {/* Trip Destination & Meta Strip */}
+                    <div className="bg-[#FFFFFF] border-b border-[#E2E8F0] px-4 py-3 shrink-0">
+                        <div className="flex items-center gap-1.5">
+                            <MapPin size={16} strokeWidth={1.75} className="text-[#0B4F6C] shrink-0" />
+                            <input
+                                type="text"
+                                value={destination}
+                                onChange={(e) => handleUpdateTripInfo('destination', e.target.value)}
+                                disabled={isCompleted}
+                                placeholder="Add Destination"
+                                className={`bg-transparent border-none text-lg font-bold text-[#0F172A] placeholder-[#475569] p-0 focus:ring-0 w-full tracking-tight ${isCompleted ? 'cursor-default' : 'cursor-text'}`}
+                            />
+                        </div>
+                        <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-1 text-[#475569] text-[11px] font-medium uppercase tracking-wider tabular-nums">
+                            <span className="inline-flex items-center gap-1"><Calendar size={12} strokeWidth={1.75} /> {formatShortDateRange()}</span>
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-1"><Users size={12} strokeWidth={1.75} /> {travelers.length}</span>
+                            {budget > 0 && (
+                                <>
+                                    <span>·</span>
+                                    <span className={actualCost > budget ? 'text-[#DC2626] font-semibold' : ''}>
+                                        {currencySymbol}{actualCost.toLocaleString()} / {currencySymbol}{Number(budget).toLocaleString()}
+                                    </span>
+                                </>
+                            )}
                         </div>
                     </div>
 
@@ -749,14 +609,12 @@ const TripDetail = ({ user, tripId, setCurrentTripId, initialTab, clearInitialTa
                                             collaborators={collaborators}
                                             isLoading={detailLoading || daysLoading}
                                             isCompleted={isCompleted}
-                                            isRegenerating={isRegenerating}
-                                            regeneratingDayId={regeneratingDayId}
-                                            onRegenerateDay={handleRegenerateDay}
                                             travelers={travelers}
                                             currencyCode={currency}
                                             onOpenLocationOnMap={handleOpenLocationOnMap}
                                             externalSelectedDayId={plannerSelectedDayId}
                                             clearExternalSelectedDayId={() => setPlannerSelectedDayId(null)}
+                                            tripWeather={tripWeather}
                                         />
                                     )}
                                     {activeTab === 'travelers' && (

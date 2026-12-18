@@ -64,28 +64,28 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
                         animate={{ y: 0 }}
                         exit={{ y: '100%' }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="relative bg-[#FFFFFF] rounded-t-2xl border-t border-x border-[#E2E8F0] w-full max-w-md overflow-hidden pb-[env(safe-area-inset-bottom)] text-left"
+                        className="relative bg-surface rounded-t-2xl border-t border-x border-line w-full max-w-md overflow-hidden pb-[env(safe-area-inset-bottom)] text-left"
                     >
                         {isSuccess ? (
                             <div className="p-6 text-left">
-                                <div className="w-12 h-12 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-4 text-[#0B4F6C]">
+                                <div className="w-12 h-12 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-4 text-primary-ink">
                                     <Check size={24} strokeWidth={1.75} />
                                 </div>
-                                <h3 className="text-lg font-bold text-[#0F172A] mb-1 tracking-tight">Thanks for helping us</h3>
-                                <p className="text-sm text-[#475569] leading-relaxed">
+                                <h3 className="text-lg font-bold text-ink mb-1 tracking-tight">Thanks for helping us</h3>
+                                <p className="text-sm text-ink-muted leading-relaxed">
                                     Your feedback has been sent to the team. We are building TravelCFO together.
                                 </p>
                             </div>
                         ) : (
                             <>
-                                <div className="px-5 pt-5 pb-3 border-b border-[#E2E8F0] flex items-start justify-between">
+                                <div className="px-5 pt-5 pb-3 border-b border-line flex items-start justify-between">
                                     <div>
-                                        <h3 className="text-lg font-bold text-[#0F172A] tracking-tight">Feedback & Bugs</h3>
-                                        <p className="text-xs text-[#475569] mt-0.5">Help us improve your experience</p>
+                                        <h3 className="text-lg font-bold text-ink tracking-tight">Feedback & Bugs</h3>
+                                        <p className="text-xs text-ink-muted mt-0.5">Help us improve your experience</p>
                                     </div>
                                     <button
                                         onClick={onClose}
-                                        className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] transition-colors"
+                                        className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-ink-muted hover:text-ink transition-colors"
                                         aria-label="Close modal"
                                     >
                                         <X size={20} strokeWidth={1.75} />
@@ -94,27 +94,27 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
 
                                 <form onSubmit={handleSubmit} className="p-5 space-y-4">
                                     <div className="space-y-1.5">
-                                        <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">Subject</label>
+                                        <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Subject</label>
                                         <input
                                             type="text"
                                             required
                                             value={title}
                                             onChange={(e) => setTitle(e.target.value)}
                                             placeholder="Found a bug in..."
-                                            className="w-full min-h-11 px-3.5 py-2.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none transition-colors text-base font-medium text-[#0F172A] placeholder:text-[#475569]"
+                                            className="w-full min-h-11 px-3.5 py-2.5 rounded-lg bg-surface-soft border border-line focus:bg-surface focus:border-primary outline-none transition-colors text-base font-medium text-ink placeholder:text-ink-muted"
                                             maxLength={200}
                                         />
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">Details</label>
+                                        <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Details</label>
                                         <textarea
                                             required
                                             rows={4}
                                             value={description}
                                             onChange={(e) => setDescription(e.target.value)}
                                             placeholder="Tell us what happened..."
-                                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none transition-colors resize-none text-base font-medium text-[#0F172A] placeholder:text-[#475569] leading-relaxed"
+                                            className="w-full px-3.5 py-2.5 rounded-lg bg-surface-soft border border-line focus:bg-surface focus:border-primary outline-none transition-colors resize-none text-base font-medium text-ink placeholder:text-ink-muted leading-relaxed"
                                             maxLength={2000}
                                         />
                                     </div>

@@ -69,7 +69,14 @@ const AuthenticatedViews = ({
 
       {resolvedView === 'about' && <About setCurrentView={setCurrentView} />}
       {resolvedView === 'profile' && <Profile user={user} onLogout={handleLogout} />}
-      {resolvedView === 'protips' && <ProTips />}
+      {resolvedView === 'protips' && (
+        <ProTips
+          user={user}
+          tripsList={tripsList}
+          setCurrentView={setCurrentView}
+          setCurrentTripId={setCurrentTripId}
+        />
+      )}
       {resolvedView === 'privacy' && <AppPrivacy />}
       {resolvedView === 'terms' && <TermsOfService />}
 

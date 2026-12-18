@@ -45,15 +45,19 @@ export function validateProfileData(data) {
   const errors = [];
   const allowed = [
     'identity', 'preferences', 'behavior', 'completenessScore',
-    'metadata', 'displayName', 'photoURL', 'email', 'updatedAt', 'metadata.completenessScore'
+    'metadata', 'displayName', 'photoURL', 'email', 'updatedAt',
+    'metadata.completenessScore', 'metadata.proTipsUsage'
   ];
   const extraKeys = Object.keys(data).filter(k => !allowed.includes(k));
   if (extraKeys.length) errors.push(`Unknown fields: ${extraKeys.join(', ')}`);
   
   if (data.identity) {
     if (data.identity.displayName && data.identity.displayName.length > 100) errors.push('Display name too long');
-    if (data.identity.bio && data.identity.bio.length > 1000) errors.push('Bio too long');
+    if (data.identity.bio && data.identity.bio.length > 1000) errors.push('Travel notes too long');
     if (data.identity.phoneNumber && !/^[\d\s\-\+\(\)]{5,20}$/.test(data.identity.phoneNumber)) errors.push('Invalid phone number');
+    if (data.identity.homeCity && data.identity.homeCity.length > 100) errors.push('Home city too long');
+    if (data.identity.upiId && data.identity.upiId.length > 100) errors.push('UPI ID too long');
+    if (data.identity.emergencyContact && data.identity.emergencyContact.length > 120) errors.push('Emergency contact too long');
   }
   
   if (data.behavior) {

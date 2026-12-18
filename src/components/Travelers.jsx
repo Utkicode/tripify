@@ -162,8 +162,8 @@ const Travelers = ({
         <div className="space-y-5 text-left">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-lg font-bold text-[#0F172A] tracking-tight">Travelers</h2>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mt-0.5 tabular-nums">
+                    <h2 className="text-lg font-bold text-ink tracking-tight">Travelers</h2>
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted mt-0.5 tabular-nums">
                         {travelers.length} traveler{travelers.length !== 1 ? 's' : ''}
                         {collaboratorCount > 0 && ` · ${collaboratorCount} with trip access`}
                     </p>
@@ -173,9 +173,9 @@ const Travelers = ({
                         {onOpenInvite && isCurrentUserOwner && (
                             <button
                                 onClick={onOpenInvite}
-                                className="min-h-11 flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] text-xs font-semibold hover:border-[#0B4F6C] transition-colors"
+                                className="min-h-11 flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-soft border border-line text-ink text-xs font-semibold hover:border-primary transition-colors"
                             >
-                                <Mail size={15} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                                <Mail size={15} strokeWidth={1.75} className="text-primary-ink" />
                                 <span>Invite</span>
                             </button>
                         )}
@@ -193,12 +193,12 @@ const Travelers = ({
 
             {/* Group Readiness & Preferences Rollup */}
             {showGroupCard && (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 space-y-2 text-xs">
+                <div className="bg-surface border border-line rounded-xl p-3.5 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                             Group Snapshot
                         </span>
-                        <span className="text-[11px] font-medium text-[#475569] tabular-nums">
+                        <span className="text-[11px] font-medium text-ink-muted tabular-nums">
                             {groupSummary.phonesCount}/{travelers.length} phone{travelers.length !== 1 ? 's' : ''} saved
                             {(groupSummary.adults > 0 || groupSummary.kids > 0) && (
                                 <> · {[
@@ -211,8 +211,8 @@ const Travelers = ({
 
                     {groupSummary.dietaryEntries.length > 0 && (
                         <div className="flex items-start gap-2 pt-0.5">
-                            <Utensils size={14} strokeWidth={1.75} className="text-[#0B4F6C] shrink-0 mt-0.5" />
-                            <p className="text-[#0F172A] leading-snug">
+                            <Utensils size={14} strokeWidth={1.75} className="text-primary-ink shrink-0 mt-0.5" />
+                            <p className="text-ink leading-snug">
                                 <span className="font-semibold">Dietary:</span>{' '}
                                 {groupSummary.dietaryEntries.map(([pref, count]) => `${pref} (${count})`).join(' · ')}
                             </p>
@@ -221,8 +221,8 @@ const Travelers = ({
 
                     {groupSummary.careAlerts.length > 0 && (
                         <div className="flex items-start gap-2 pt-0.5">
-                            <ShieldAlert size={14} strokeWidth={1.75} className="text-[#DC2626] shrink-0 mt-0.5" />
-                            <p className="text-[#0F172A] leading-snug">
+                            <ShieldAlert size={14} strokeWidth={1.75} className="text-danger-ink shrink-0 mt-0.5" />
+                            <p className="text-ink leading-snug">
                                 <span className="font-semibold">Care &amp; ICE:</span>{' '}
                                 {groupSummary.careAlerts.map(a => `${a.name}${a.note ? ` (${a.note})` : ''}`).join(' · ')}
                             </p>
@@ -232,7 +232,7 @@ const Travelers = ({
             )}
 
             {/* Full-bleed Traveler Rows */}
-            <div className="border-y border-[#E2E8F0]">
+            <div className="border-y border-line">
                 <AnimatePresence>
                     {travelers.map((t, idx) => {
                         const isEditing = !isCompleted && editingId === t.id;
@@ -259,23 +259,23 @@ const Travelers = ({
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, transition: { duration: 0.14 } }}
                                 layout
-                                className="py-4 border-b border-[#E2E8F0] last:border-b-0 relative"
+                                className="py-4 border-b border-line last:border-b-0 relative"
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="flex items-start gap-3 min-w-0 flex-1">
-                                        <div className="w-10 h-10 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center font-bold text-sm text-[#0B4F6C] shrink-0">
+                                        <div className="w-10 h-10 rounded-full bg-surface-soft border border-line flex items-center justify-center font-bold text-sm text-primary-ink shrink-0">
                                             {t.name ? t.name[0].toUpperCase() : <UserIcon size={18} strokeWidth={1.75} />}
                                         </div>
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h3 className="font-bold text-[#0F172A] text-sm tracking-tight truncate">
+                                                <h3 className="font-bold text-ink text-sm tracking-tight truncate">
                                                     {t.name || `Traveler ${idx + 1}`}
-                                                    {isMe && <span className="text-[#475569] font-medium ml-1">(You)</span>}
+                                                    {isMe && <span className="text-ink-muted font-medium ml-1">(You)</span>}
                                                 </h3>
                                                 <span className={`inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                                                     isCollaborator
-                                                        ? 'bg-[#F1F5F9] border-[#E2E8F0] text-[#0B4F6C]'
-                                                        : 'bg-[#FFFFFF] border-[#E2E8F0] text-[#475569]'
+                                                        ? 'bg-surface-soft border-line text-primary-ink'
+                                                        : 'bg-surface border-line text-ink-muted'
                                                 }`}>
                                                     {isCollaborator && <ShieldCheck size={10} strokeWidth={2} />}
                                                     {roleLabel}
@@ -285,23 +285,23 @@ const Travelers = ({
                                             {!isEditing && (
                                                 <div className="mt-1 space-y-2">
                                                     {(metaParts.length > 0 || t.email) && (
-                                                        <p className="text-xs text-[#475569] truncate">
+                                                        <p className="text-xs text-ink-muted truncate">
                                                             {[...metaParts, t.email].filter(Boolean).join(' · ')}
                                                         </p>
                                                     )}
 
                                                     {hasExpenses && (
-                                                        <p className="text-xs font-medium text-[#475569] tabular-nums">
-                                                            Paid <span className="text-[#0F172A] font-semibold">{symbol}{paid.toLocaleString()}</span>
+                                                        <p className="text-xs font-medium text-ink-muted tabular-nums">
+                                                            Paid <span className="text-ink font-semibold">{symbol}{paid.toLocaleString()}</span>
                                                             {travelers.length > 1 && (
                                                                 <>
                                                                     {' · '}
                                                                     {bal === 0 ? (
                                                                         <span>Settled</span>
                                                                     ) : bal > 0 ? (
-                                                                        <span className="text-[#0B4F6C] font-semibold">Owed +{symbol}{bal.toLocaleString()}</span>
+                                                                        <span className="text-primary-ink font-semibold">Owed +{symbol}{bal.toLocaleString()}</span>
                                                                     ) : (
-                                                                        <span className="text-[#DC2626] font-semibold">Owes -{symbol}{Math.abs(bal).toLocaleString()}</span>
+                                                                        <span className="text-danger-ink font-semibold">Owes -{symbol}{Math.abs(bal).toLocaleString()}</span>
                                                                     )}
                                                                 </>
                                                             )}
@@ -314,9 +314,9 @@ const Travelers = ({
                                                                 <>
                                                                     <a
                                                                         href={`tel:${t.phone.trim()}`}
-                                                                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F172A] bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#0B4F6C] px-2.5 py-1 rounded-lg transition-colors"
+                                                                        className="inline-flex items-center gap-1 text-xs font-semibold text-ink bg-surface border border-line hover:border-primary px-2.5 py-1 rounded-lg transition-colors"
                                                                     >
-                                                                        <Phone size={12} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                                                                        <Phone size={12} strokeWidth={1.75} className="text-primary-ink" />
                                                                         <span>Call</span>
                                                                     </a>
                                                                     {waNumber && (
@@ -324,9 +324,9 @@ const Travelers = ({
                                                                             href={`https://wa.me/${waNumber}`}
                                                                             target="_blank"
                                                                             rel="noopener noreferrer"
-                                                                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F172A] bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#0B4F6C] px-2.5 py-1 rounded-lg transition-colors"
+                                                                            className="inline-flex items-center gap-1 text-xs font-semibold text-ink bg-surface border border-line hover:border-primary px-2.5 py-1 rounded-lg transition-colors"
                                                                         >
-                                                                            <MessageCircle size={12} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                                                                            <MessageCircle size={12} strokeWidth={1.75} className="text-primary-ink" />
                                                                             <span>WhatsApp</span>
                                                                         </a>
                                                                     )}
@@ -336,13 +336,13 @@ const Travelers = ({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleCopyUpi(t.id, t.upiId.trim())}
-                                                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0F172A] bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] px-2.5 py-1 rounded-lg transition-colors"
+                                                                    className="inline-flex items-center gap-1 text-xs font-medium text-ink bg-surface-soft border border-line hover:border-primary px-2.5 py-1 rounded-lg transition-colors"
                                                                     title={`Copy UPI ID: ${t.upiId}`}
                                                                 >
                                                                     {copiedUpiId === t.id ? (
-                                                                        <><Check size={12} strokeWidth={2} className="text-[#0B4F6C]" /> <span className="text-[#0B4F6C]">Copied UPI</span></>
+                                                                        <><Check size={12} strokeWidth={2} className="text-primary-ink" /> <span className="text-primary-ink">Copied UPI</span></>
                                                                     ) : (
-                                                                        <><Copy size={12} strokeWidth={1.75} className="text-[#0B4F6C]" /> <span className="truncate max-w-[140px]">{t.upiId.trim()}</span></>
+                                                                        <><Copy size={12} strokeWidth={1.75} className="text-primary-ink" /> <span className="truncate max-w-[140px]">{t.upiId.trim()}</span></>
                                                                     )}
                                                                 </button>
                                                             )}
@@ -352,20 +352,20 @@ const Travelers = ({
                                                     {(t.dietaryPreferences?.trim() || t.specialNeeds?.trim() || t.emergencyContact?.trim()) && (
                                                         <div className="flex flex-wrap gap-1.5">
                                                             {t.dietaryPreferences?.trim() && (
-                                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A]">
-                                                                    <Utensils size={11} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-surface-soft border border-line text-ink">
+                                                                    <Utensils size={11} strokeWidth={1.75} className="text-primary-ink" />
                                                                     {t.dietaryPreferences}
                                                                 </span>
                                                             )}
                                                             {t.specialNeeds?.trim() && (
-                                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[#F1F5F9] border border-[#E2E8F0] text-[#DC2626]">
+                                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-surface-soft border border-line text-danger-ink">
                                                                     <Heart size={11} strokeWidth={1.75} />
                                                                     {t.specialNeeds}
                                                                 </span>
                                                             )}
                                                             {t.emergencyContact?.trim() && (
-                                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A]">
-                                                                    <ShieldAlert size={11} strokeWidth={1.75} className="text-[#DC2626]" />
+                                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-surface-soft border border-line text-ink">
+                                                                    <ShieldAlert size={11} strokeWidth={1.75} className="text-danger-ink" />
                                                                     ICE: {t.emergencyContact}
                                                                 </span>
                                                             )}
@@ -390,7 +390,7 @@ const Travelers = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => setEditingId(t.id)}
-                                                    className="min-w-10 min-h-11 flex items-center justify-center text-[#475569] hover:text-[#0F172A] rounded-lg transition-colors"
+                                                    className="min-w-10 min-h-11 flex items-center justify-center text-ink-muted hover:text-ink rounded-lg transition-colors"
                                                     title="Edit traveler details"
                                                     aria-label="Edit traveler details"
                                                 >
@@ -401,7 +401,7 @@ const Travelers = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => confirmDelete(idx, t)}
-                                                    className="min-w-10 min-h-11 flex items-center justify-center text-[#475569] hover:text-[#DC2626] rounded-lg transition-colors"
+                                                    className="min-w-10 min-h-11 flex items-center justify-center text-ink-muted hover:text-danger-ink rounded-lg transition-colors"
                                                     title="Remove traveler"
                                                     aria-label="Remove traveler"
                                                 >
@@ -413,12 +413,12 @@ const Travelers = ({
                                 </div>
 
                                 {isEditing && (
-                                    <div className="mt-4 space-y-4 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-3.5">
+                                    <div className="mt-4 space-y-4 bg-surface border border-line rounded-xl p-3.5">
                                         {canSyncOwnPhone && (
                                             <button
                                                 type="button"
                                                 onClick={() => handleTravelerChange(idx, 'phone', profilePhone)}
-                                                className="w-full min-h-10 px-3 py-2 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-xs font-semibold text-[#0B4F6C] flex items-center justify-center gap-1.5"
+                                                className="w-full min-h-10 px-3 py-2 rounded-lg bg-surface-soft border border-line hover:border-primary text-xs font-semibold text-primary-ink flex items-center justify-center gap-1.5"
                                             >
                                                 <Phone size={13} strokeWidth={1.75} />
                                                 <span>Fill phone ({profilePhone}) from my profile</span>
@@ -458,35 +458,35 @@ const Travelers = ({
                                         </div>
 
                                         {/* Contact & Settling */}
-                                        <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
-                                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                                        <div className="pt-3 border-t border-line space-y-2.5">
+                                            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                                                 Contact &amp; Quick Settle
                                             </p>
-                                            <div className="bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
-                                                <Phone size={16} strokeWidth={1.75} className="text-[#0B4F6C] shrink-0" />
+                                            <div className="bg-surface-soft border border-line rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
+                                                <Phone size={16} strokeWidth={1.75} className="text-primary-ink shrink-0" />
                                                 <input
                                                     type="tel"
                                                     value={t.phone || ''}
                                                     onChange={(e) => handleTravelerChange(idx, 'phone', e.target.value)}
                                                     placeholder="Phone number (for on-trip calls & WhatsApp)"
-                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-[#0F172A] placeholder:text-[#475569] outline-none tabular-nums"
+                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-ink placeholder:text-ink-muted outline-none tabular-nums"
                                                 />
                                             </div>
-                                            <div className="bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
-                                                <Wallet size={16} strokeWidth={1.75} className="text-[#0B4F6C] shrink-0" />
+                                            <div className="bg-surface-soft border border-line rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
+                                                <Wallet size={16} strokeWidth={1.75} className="text-primary-ink shrink-0" />
                                                 <input
                                                     type="text"
                                                     value={t.upiId || ''}
                                                     onChange={(e) => handleTravelerChange(idx, 'upiId', e.target.value)}
                                                     placeholder="UPI ID / payment handle (for settling bills)"
-                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-[#0F172A] placeholder:text-[#475569] outline-none"
+                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-ink placeholder:text-ink-muted outline-none"
                                                 />
                                             </div>
                                         </div>
 
                                         {/* Food & Care */}
-                                        <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
-                                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                                        <div className="pt-3 border-t border-line space-y-2.5">
+                                            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                                                 Food &amp; Care
                                             </p>
                                             <div className="flex flex-wrap gap-1.5">
@@ -503,8 +503,8 @@ const Travelers = ({
                                                             onClick={() => handleToggleDietaryPreset(idx, t.dietaryPreferences, preset)}
                                                             className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
                                                                 selected
-                                                                    ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                                                    : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                                                    ? 'bg-primary text-white border-primary'
+                                                                    : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
                                                             }`}
                                                         >
                                                             {preset}
@@ -512,36 +512,36 @@ const Travelers = ({
                                                     );
                                                 })}
                                             </div>
-                                            <div className="bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
-                                                <Utensils size={16} strokeWidth={1.75} className="text-[#0B4F6C] shrink-0" />
+                                            <div className="bg-surface-soft border border-line rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
+                                                <Utensils size={16} strokeWidth={1.75} className="text-primary-ink shrink-0" />
                                                 <input
                                                     type="text"
                                                     value={t.dietaryPreferences || ''}
                                                     onChange={(e) => handleTravelerChange(idx, 'dietaryPreferences', e.target.value)}
                                                     placeholder="Other dietary notes (e.g. No peanuts)"
-                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-[#0F172A] placeholder:text-[#475569] outline-none"
+                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-ink placeholder:text-ink-muted outline-none"
                                                 />
                                             </div>
 
-                                            <div className="bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
-                                                <Heart size={16} strokeWidth={1.75} className="text-[#DC2626] shrink-0" />
+                                            <div className="bg-surface-soft border border-line rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
+                                                <Heart size={16} strokeWidth={1.75} className="text-danger-ink shrink-0" />
                                                 <input
                                                     type="text"
                                                     value={t.specialNeeds || ''}
                                                     onChange={(e) => handleTravelerChange(idx, 'specialNeeds', e.target.value)}
                                                     placeholder="Medical / accessibility notes"
-                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-[#0F172A] placeholder:text-[#475569] outline-none"
+                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-ink placeholder:text-ink-muted outline-none"
                                                 />
                                             </div>
 
-                                            <div className="bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
-                                                <ShieldAlert size={16} strokeWidth={1.75} className="text-[#475569] shrink-0" />
+                                            <div className="bg-surface-soft border border-line rounded-lg px-3 py-2 flex items-center gap-2.5 min-h-11">
+                                                <ShieldAlert size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
                                                 <input
                                                     type="text"
                                                     value={t.emergencyContact || ''}
                                                     onChange={(e) => handleTravelerChange(idx, 'emergencyContact', e.target.value)}
                                                     placeholder="Emergency contact (Name & phone)"
-                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-[#0F172A] placeholder:text-[#475569] outline-none"
+                                                    className="w-full bg-transparent border-none focus:ring-0 text-base sm:text-sm font-medium text-ink placeholder:text-ink-muted outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -555,10 +555,10 @@ const Travelers = ({
                 {!isCompleted && (
                     <button
                         onClick={addTraveler}
-                        className="w-full min-h-11 py-4 flex items-center justify-between text-left text-[#0B4F6C] hover:bg-[#F1F5F9]/50 transition-colors"
+                        className="w-full min-h-11 py-4 flex items-center justify-between text-left text-primary-ink hover:bg-surface-soft/50 transition-colors"
                     >
                         <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
-                            <span className="w-9 h-9 rounded-lg border border-dashed border-[#0B4F6C] flex items-center justify-center">
+                            <span className="w-9 h-9 rounded-lg border border-dashed border-primary flex items-center justify-center">
                                 <UserPlus size={16} strokeWidth={1.75} />
                             </span>
                             Add Companion (for headcount &amp; splits)
@@ -568,7 +568,7 @@ const Travelers = ({
             </div>
 
             {!isCompleted && onOpenInvite && isCurrentUserOwner && (
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-ink-muted">
                     Use <strong>Invite</strong> to give a TravelCFO user editing access, or <strong>Add Companion</strong> to track splits, contacts &amp; dietary notes without an account.
                 </p>
             )}

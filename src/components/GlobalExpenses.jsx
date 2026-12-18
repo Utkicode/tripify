@@ -167,10 +167,10 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
 
     if (!tripsList || tripsList.length === 0) {
         return (
-            <div className="border-y border-[#E2E8F0] py-6 text-left mt-2">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">Overview</p>
-                <h3 className="text-base font-bold text-[#0F172A] mb-1">No Expenses Yet</h3>
-                <p className="text-sm text-[#475569]">
+            <div className="border-y border-line py-6 text-left mt-2">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted mb-1">Overview</p>
+                <h3 className="text-base font-bold text-ink mb-1">No Expenses Yet</h3>
+                <p className="text-sm text-ink-muted">
                     Create a trip and log some expenses to see your global financial overview here.
                 </p>
             </div>
@@ -182,13 +182,13 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
             {/* 1. Left-aligned Header */}
             <header className="flex items-end justify-between gap-3">
                 <div className="text-left min-w-0">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-0.5">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted mb-0.5">
                         Plan vs. Reality
                     </p>
-                    <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight leading-tight">
+                    <h1 className="text-2xl font-bold text-ink tracking-tight leading-tight">
                         Expenses &amp; Budgets
                     </h1>
-                    <p className="text-xs text-[#475569] mt-0.5 tabular-nums">
+                    <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
                         Comparing {tripsList.length} trip{tripsList.length === 1 ? '' : 's'} · budget, itinerary plan &amp; actual spend
                     </p>
                 </div>
@@ -219,8 +219,8 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
             <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                     <div>
-                        <h3 className="text-sm font-bold text-[#0F172A] tracking-tight">Trip-by-Trip Comparison</h3>
-                        <p className="text-xs text-[#475569]">How each trip was planned vs. what it actually cost</p>
+                        <h3 className="text-sm font-bold text-ink tracking-tight">Trip-by-Trip Comparison</h3>
+                        <p className="text-xs text-ink-muted">How each trip was planned vs. what it actually cost</p>
                     </div>
                 </div>
 
@@ -245,27 +245,27 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                         const maxTripCatVal = tripCategoryRows.reduce((m, c) => Math.max(m, c.planned, c.actual), 0);
 
                         const statusLabel = trip.isCompleted
-                            ? { text: 'Completed', cls: 'text-[#0B4F6C] bg-[#F1F5F9]' }
+                            ? { text: 'Completed', cls: 'text-primary-ink bg-surface-soft' }
                             : isOverBudget
-                                ? { text: 'Over Budget', cls: 'text-[#DC2626] bg-[#F1F5F9]' }
+                                ? { text: 'Over Budget', cls: 'text-danger-ink bg-surface-soft' }
                                 : budget > 0
-                                    ? { text: 'On Track', cls: 'text-[#0B4F6C] bg-[#F1F5F9]' }
-                                    : { text: 'No Budget', cls: 'text-[#475569] bg-[#F1F5F9]' };
+                                    ? { text: 'On Track', cls: 'text-primary-ink bg-surface-soft' }
+                                    : { text: 'No Budget', cls: 'text-ink-muted bg-surface-soft' };
 
                         return (
-                            <div key={trip.id} className="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-3.5">
+                            <div key={trip.id} className="bg-surface border border-line rounded-2xl p-4 space-y-3.5">
                                 {/* Header */}
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h4 className="font-bold text-[#0F172A] text-base tracking-tight truncate">
+                                            <h4 className="font-bold text-ink text-base tracking-tight truncate">
                                                 {trip.tripName || trip.destination || 'Untitled Trip'}
                                             </h4>
-                                            <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[#E2E8F0] ${statusLabel.cls}`}>
+                                            <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-line ${statusLabel.cls}`}>
                                                 {statusLabel.text}
                                             </span>
                                         </div>
-                                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mt-0.5 tabular-nums flex flex-wrap items-center gap-x-1.5">
+                                        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted mt-0.5 tabular-nums flex flex-wrap items-center gap-x-1.5">
                                             {trip.destination && <span>{trip.destination}</span>}
                                             {trip.startDate && (
                                                 <>
@@ -282,7 +282,7 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                         <button
                                             type="button"
                                             onClick={() => setCurrentTripId(trip.id)}
-                                            className="min-h-9 px-2.5 py-1 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-xs font-semibold text-[#0B4F6C] inline-flex items-center gap-1 shrink-0"
+                                            className="min-h-9 px-2.5 py-1 rounded-lg bg-surface-soft border border-line hover:border-primary text-xs font-semibold text-primary-ink inline-flex items-center gap-1 shrink-0"
                                         >
                                             <span>Open</span>
                                             <ArrowUpRight size={13} strokeWidth={1.75} />
@@ -291,22 +291,22 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                 </div>
 
                                 {/* 3-Number Trip Snapshot */}
-                                <div className="grid grid-cols-3 gap-2 bg-[#F8F9FA] border border-[#E2E8F0] rounded-xl p-2.5">
+                                <div className="grid grid-cols-3 gap-2 bg-app border border-line rounded-xl p-2.5">
                                     <div>
-                                        <p className="text-[10px] font-medium uppercase tracking-wider text-[#475569]">Budget</p>
-                                        <p className="text-xs sm:text-sm font-bold text-[#0F172A] tabular-nums mt-0.5">
+                                        <p className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">Budget</p>
+                                        <p className="text-xs sm:text-sm font-bold text-ink tabular-nums mt-0.5">
                                             {budget > 0 ? `${currencySymbol}${budget.toLocaleString()}` : 'Not set'}
                                         </p>
                                     </div>
-                                    <div className="border-l border-[#E2E8F0] pl-2">
-                                        <p className="text-[10px] font-medium uppercase tracking-wider text-[#475569]">Planned Est.</p>
-                                        <p className="text-xs sm:text-sm font-bold text-[#0F172A] tabular-nums mt-0.5">
+                                    <div className="border-l border-line pl-2">
+                                        <p className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">Planned Est.</p>
+                                        <p className="text-xs sm:text-sm font-bold text-ink tabular-nums mt-0.5">
                                             {planned > 0 ? `${currencySymbol}${planned.toLocaleString()}` : '—'}
                                         </p>
                                     </div>
-                                    <div className="border-l border-[#E2E8F0] pl-2">
-                                        <p className="text-[10px] font-medium uppercase tracking-wider text-[#475569]">Actual</p>
-                                        <p className={`text-xs sm:text-sm font-bold tabular-nums mt-0.5 ${isOverBudget ? 'text-[#DC2626]' : 'text-[#0B4F6C]'}`}>
+                                    <div className="border-l border-line pl-2">
+                                        <p className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">Actual</p>
+                                        <p className={`text-xs sm:text-sm font-bold tabular-nums mt-0.5 ${isOverBudget ? 'text-danger-ink' : 'text-primary-ink'}`}>
                                             {currencySymbol}{actual.toLocaleString()}
                                         </p>
                                     </div>
@@ -317,11 +317,11 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                     <div className="space-y-2">
                                         {planned > 0 && (
                                             <div className="space-y-1">
-                                                <div className="flex justify-between text-[11px] font-medium text-[#475569] tabular-nums">
+                                                <div className="flex justify-between text-[11px] font-medium text-ink-muted tabular-nums">
                                                     <span>Itinerary Plan</span>
                                                     <span>{currencySymbol}{planned.toLocaleString()}</span>
                                                 </div>
-                                                <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                                <div className="h-2 bg-surface-soft rounded-full overflow-hidden">
                                                     <div
                                                         className="h-full rounded-full bg-[#9CA3AF] transition-all duration-300"
                                                         style={{ width: `${plannedBarPct}%` }}
@@ -330,13 +330,13 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                             </div>
                                         )}
                                         <div className="space-y-1">
-                                            <div className="flex justify-between text-[11px] font-medium text-[#0F172A] tabular-nums">
+                                            <div className="flex justify-between text-[11px] font-medium text-ink tabular-nums">
                                                 <span>Actual Spent ({trip.expenses?.length || 0} logged)</span>
                                                 <span className="font-bold">{currencySymbol}{actual.toLocaleString()}</span>
                                             </div>
-                                            <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                            <div className="h-2 bg-surface-soft rounded-full overflow-hidden">
                                                 <div
-                                                    className={`h-full rounded-full transition-all duration-300 ${isOverBudget ? 'bg-[#DC2626]' : 'bg-[#0B4F6C]'}`}
+                                                    className={`h-full rounded-full transition-all duration-300 ${isOverBudget ? 'bg-danger' : 'bg-primary'}`}
                                                     style={{ width: `${actualBarPct}%` }}
                                                 />
                                             </div>
@@ -345,16 +345,16 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                 )}
 
                                 {/* Plain-English Insight */}
-                                <p className="text-xs text-[#475569]">
+                                <p className="text-xs text-ink-muted">
                                     {getTripComparisonInsight(trip, currencySymbol)}
                                 </p>
 
                                 {/* Footer Actions: Expand Category Breakdown + Log Expense */}
-                                <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
+                                <div className="pt-2 border-t border-line flex items-center justify-between gap-2">
                                     <button
                                         type="button"
                                         onClick={() => toggleTripExpanded(trip.id)}
-                                        className="min-h-10 text-xs font-semibold text-[#0F172A] hover:text-[#0B4F6C] inline-flex items-center gap-1"
+                                        className="min-h-10 text-xs font-semibold text-ink hover:text-primary-ink inline-flex items-center gap-1"
                                     >
                                         <span>{isExpanded ? 'Hide category comparison' : 'Compare by category'}</span>
                                         {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
@@ -364,9 +364,9 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                         <button
                                             type="button"
                                             onClick={() => setExpenseModalConfig({ isOpen: true, tripId: trip.id })}
-                                            className="min-h-10 px-3 py-1.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-xs font-semibold text-[#0F172A] inline-flex items-center gap-1"
+                                            className="min-h-10 px-3 py-1.5 rounded-lg bg-surface-soft border border-line hover:border-primary text-xs font-semibold text-ink inline-flex items-center gap-1"
                                         >
-                                            <Plus size={13} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                                            <Plus size={13} strokeWidth={1.75} className="text-primary-ink" />
                                             <span>Log Expense</span>
                                         </button>
                                     )}
@@ -374,9 +374,9 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
 
                                 {/* Expanded Per-Trip Category Comparison */}
                                 {isExpanded && (
-                                    <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
+                                    <div className="pt-3 border-t border-line space-y-2.5">
                                         {tripCategoryRows.length === 0 ? (
-                                            <p className="text-xs text-[#475569]">
+                                            <p className="text-xs text-ink-muted">
                                                 No planned category estimates or expenses for this trip yet.
                                             </p>
                                         ) : (
@@ -387,26 +387,26 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                                 return (
                                                     <div key={cat.name} className="space-y-1 text-xs">
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
+                                                            <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
                                                                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.color }} />
                                                                 {cat.name}
                                                             </span>
-                                                            <span className="tabular-nums text-[#475569]">
+                                                            <span className="tabular-nums text-ink-muted">
                                                                 Plan {currencySymbol}{cat.planned.toLocaleString()} ·{' '}
-                                                                <strong className="text-[#0F172A]">Actual {currencySymbol}{cat.actual.toLocaleString()}</strong>
+                                                                <strong className="text-ink">Actual {currencySymbol}{cat.actual.toLocaleString()}</strong>
                                                                 {cat.planned > 0 && cat.actual > 0 && (
-                                                                    <span className={diff > 0 ? ' text-[#DC2626]' : ' text-[#0B4F6C]'}>
+                                                                    <span className={diff > 0 ? ' text-danger-ink' : ' text-primary-ink'}>
                                                                         {' '}({diff > 0 ? `+${currencySymbol}${diff.toLocaleString()}` : `-${currencySymbol}${Math.abs(diff).toLocaleString()}`})
                                                                     </span>
                                                                 )}
                                                             </span>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <div className="h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                                            <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden">
                                                                 <div className="h-full rounded-full" style={{ width: `${aWidth}%`, backgroundColor: cat.color }} />
                                                             </div>
                                                             {cat.planned > 0 && (
-                                                                <div className="h-1 bg-[#F8F9FA] rounded-full overflow-hidden">
+                                                                <div className="h-1 bg-app rounded-full overflow-hidden">
                                                                     <div className="h-full rounded-full bg-[#D6D3CD]" style={{ width: `${pWidth}%` }} />
                                                                 </div>
                                                             )}
@@ -426,9 +426,9 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
             {/* 4. Recent Transactions with Trip Filter */}
             <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#0F172A] tracking-tight">Recent Actual Expenses</h3>
+                    <h3 className="text-sm font-bold text-ink tracking-tight">Recent Actual Expenses</h3>
                     {filteredTransactions.length > 0 && (
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569] tabular-nums">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted tabular-nums">
                             {filteredTransactions.length} logged
                         </span>
                     )}
@@ -440,8 +440,8 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                             type="button"
                             onClick={() => setTxTripFilter('all')}
                             className={`min-h-10 px-3.5 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 transition-colors ${txTripFilter === 'all'
-                                ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                ? 'bg-primary text-white border-primary'
+                                : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
                                 }`}
                         >
                             All Trips
@@ -452,8 +452,8 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                 type="button"
                                 onClick={() => setTxTripFilter(t.id)}
                                 className={`min-h-10 px-3.5 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 transition-colors ${String(txTripFilter) === String(t.id)
-                                    ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                    : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
                                     }`}
                             >
                                 {t.tripName || t.destination || 'Trip'}
@@ -462,18 +462,18 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                     </div>
                 )}
 
-                <div className="border-y border-[#E2E8F0]">
+                <div className="border-y border-line">
                     {paginatedTransactions.length > 0 ? (
-                        <div className="divide-y divide-[#E2E8F0]">
+                        <div className="divide-y divide-line">
                             {paginatedTransactions.map((tx, idx) => (
-                                <div key={tx.id || `${tx.date}-${idx}`} className="py-3 flex items-center justify-between hover:bg-[#F1F5F9]/50 transition-colors gap-3">
+                                <div key={tx.id || `${tx.date}-${idx}`} className="py-3 flex items-center justify-between hover:bg-surface-soft/50 transition-colors gap-3">
                                     <div className="flex items-center gap-3 min-w-0">
-                                        <div className="w-9 h-9 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] text-[#0B4F6C] flex items-center justify-center shrink-0">
+                                        <div className="w-9 h-9 rounded-lg border border-line bg-surface-soft text-primary-ink flex items-center justify-center shrink-0">
                                             <Tag size={15} strokeWidth={1.75} />
                                         </div>
                                         <div className="min-w-0 text-left">
-                                            <p className="font-semibold text-[#0F172A] text-sm truncate">{tx.activityName || tx.description || 'Expense'}</p>
-                                            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5 text-[11px] uppercase tracking-wider text-[#475569] font-medium tabular-nums">
+                                            <p className="font-semibold text-ink text-sm truncate">{tx.activityName || tx.description || 'Expense'}</p>
+                                            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5 text-[11px] uppercase tracking-wider text-ink-muted font-medium tabular-nums">
                                                 <span className="inline-flex items-center gap-1"><Calendar size={11} strokeWidth={1.75} /> {tx.date ? new Date(tx.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Unknown Date'}</span>
                                                 <span>·</span>
                                                 <span>{tx.category || 'Other'}</span>
@@ -482,12 +482,12 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                             </div>
                                         </div>
                                     </div>
-                                    <p className="font-bold text-sm text-[#0F172A] tabular-nums tracking-tight shrink-0">{currencySymbol}{(tx.cost || 0).toLocaleString()}</p>
+                                    <p className="font-bold text-sm text-ink tabular-nums tracking-tight shrink-0">{currencySymbol}{(tx.cost || 0).toLocaleString()}</p>
                                 </div>
                             ))}
                         </div>
                     ) : (
-                        <div className="py-6 text-left text-[#475569] text-sm">
+                        <div className="py-6 text-left text-ink-muted text-sm">
                             No actual expenses logged{txTripFilter !== 'all' ? ' for this trip' : ' across your trips'} yet.
                         </div>
                     )}
@@ -515,14 +515,14 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
 
             {showTripSelector && (
                 <div className="fixed inset-0 bg-black/40 flex items-end justify-center z-50 p-0">
-                    <div className="bg-[#FFFFFF] rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-w-md w-full border-t border-x border-[#E2E8F0] text-left">
+                    <div className="bg-surface rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-w-md w-full border-t border-x border-line text-left">
                         <div className="mb-3">
-                            <h3 className="text-base font-bold text-[#0F172A] tracking-tight">Select an Active Trip</h3>
+                            <h3 className="text-base font-bold text-ink tracking-tight">Select an Active Trip</h3>
                             {tripsList.some(t => t.isCompleted) && (
-                                <p className="text-xs text-[#475569] mt-0.5">Completed trips are read-only and hidden here.</p>
+                                <p className="text-xs text-ink-muted mt-0.5">Completed trips are read-only and hidden here.</p>
                             )}
                         </div>
-                        <div className="border-y border-[#E2E8F0] max-h-[60vh] overflow-y-auto divide-y divide-[#E2E8F0]">
+                        <div className="border-y border-line max-h-[60vh] overflow-y-auto divide-y divide-line">
                             {activeTrips.map(trip => (
                                 <button
                                     key={trip.id}
@@ -530,14 +530,14 @@ const GlobalExpenses = ({ tripsList, setCurrentTripId = null }) => {
                                         setShowTripSelector(false);
                                         setExpenseModalConfig({ isOpen: true, tripId: trip.id });
                                     }}
-                                    className="w-full min-h-11 text-left py-3 hover:bg-[#F8F9FA] transition-colors flex items-center gap-3"
+                                    className="w-full min-h-11 text-left py-3 hover:bg-app transition-colors flex items-center gap-3"
                                 >
-                                    <div className="w-9 h-9 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center text-[#0B4F6C] shrink-0">
+                                    <div className="w-9 h-9 rounded-lg bg-surface-soft border border-line flex items-center justify-center text-primary-ink shrink-0">
                                         <Wallet size={17} strokeWidth={1.75} />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="font-semibold text-sm text-[#0F172A] truncate">{trip.tripName || trip.destination || 'Untitled Trip'}</p>
-                                        <p className="text-[11px] uppercase tracking-wider font-medium text-[#475569] tabular-nums">{trip.startDate ? new Date(trip.startDate).toLocaleDateString() : 'No date'}</p>
+                                        <p className="font-semibold text-sm text-ink truncate">{trip.tripName || trip.destination || 'Untitled Trip'}</p>
+                                        <p className="text-[11px] uppercase tracking-wider font-medium text-ink-muted tabular-nums">{trip.startDate ? new Date(trip.startDate).toLocaleDateString() : 'No date'}</p>
                                     </div>
                                 </button>
                             ))}

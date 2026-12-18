@@ -133,12 +133,12 @@ const NotificationBell = ({ user, tripId, setCurrentTripId, setCurrentView }) =>
         <div className="relative" ref={bellRef}>
             <button
                 onClick={handleToggle}
-                className={`min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-colors relative ${isOpen ? 'text-[#0B4F6C]' : 'text-[#475569] hover:text-[#0F172A]'}`}
+                className={`min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-colors relative ${isOpen ? 'text-primary-ink' : 'text-ink-muted hover:text-ink'}`}
                 aria-label="Notifications"
             >
                 <Bell size={19} strokeWidth={1.75} />
                 {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-[#D97706] rounded-full border border-[#FFFFFF] flex items-center justify-center text-[10px] font-bold text-white tabular-nums">
+                    <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-gold rounded-full border border-surface flex items-center justify-center text-[10px] font-bold text-white tabular-nums">
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}

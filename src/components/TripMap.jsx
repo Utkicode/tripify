@@ -23,11 +23,17 @@ const searchPinIcon = L.divIcon({
 
 const DEFAULT_FALLBACK_COORDS = [20.5937, 78.9629];
 
+const CARTO_API_KEY = (import.meta.env.VITE_CARTO_API_KEY || '').trim();
+
 const TILE_PROVIDERS = [
-    {
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
-    },
+    ...(CARTO_API_KEY
+        ? [
+            {
+                url: `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_API_KEY)}`,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+            }
+        ]
+        : []),
     {
         url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
@@ -341,12 +347,12 @@ const TripMap = ({
                     <button
                         onClick={() => { setSelectedDayFilter('all'); setActiveFocus(null); setRecenterKey(k => k + 1); }}
                         className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors shrink-0 inline-flex items-center gap-1.5 ${selectedDayFilter === 'all'
-                            ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                            : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
                             }`}
                     >
                         <span>All Days</span>
-                        <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${selectedDayFilter === 'all' ? 'bg-white/20 text-white' : 'bg-[#FFFFFF] text-[#0F172A] border border-[#E2E8F0]'}`}>
+                        <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${selectedDayFilter === 'all' ? 'bg-white/20 text-white' : 'bg-surface text-ink border border-line'}`}>
                             {allLocations.length}
                         </span>
                     </button>
@@ -358,13 +364,13 @@ const TripMap = ({
                                 key={day.id}
                                 onClick={() => { setSelectedDayFilter(String(day.id)); setActiveFocus(null); setRecenterKey(k => k + 1); }}
                                 className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap border transition-colors shrink-0 inline-flex items-center gap-1.5 ${active
-                                    ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                    : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
                                     }`}
                             >
                                 <span>Day {idx + 1}</span>
                                 {pinCount > 0 && (
-                                    <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#FFFFFF] text-[#0F172A] border border-[#E2E8F0]'}`}>
+                                    <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-surface text-ink border border-line'}`}>
                                         {pinCount}
                                     </span>
                                 )}
@@ -376,19 +382,19 @@ const TripMap = ({
 
             {/* Search Bar placed ABOVE map so it never covers Leaflet zoom controls or map on phone */}
             <div className="space-y-1.5">
-                <form onSubmit={handleSearch} className="bg-[#FFFFFF] p-1.5 rounded-xl border border-[#E2E8F0] flex gap-1.5">
+                <form onSubmit={handleSearch} className="bg-surface p-1.5 rounded-xl border border-line flex gap-1.5">
                     <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => { setSearchQuery(e.target.value); if (searchError) setSearchError(''); }}
                         placeholder="Search a place to pin or add..."
-                        className="flex-1 min-w-0 bg-transparent border-none text-base sm:text-sm font-medium text-[#0F172A] focus:ring-0 px-3 placeholder:text-[#475569] outline-none"
+                        className="flex-1 min-w-0 bg-transparent border-none text-base sm:text-sm font-medium text-ink focus:ring-0 px-3 placeholder:text-ink-muted outline-none"
                     />
                     {searchQuery && (
                         <button
                             type="button"
                             onClick={() => { setSearchQuery(''); setSearchResult(null); setSearchError(''); setActiveFocus(null); }}
-                            className="min-w-10 min-h-11 flex items-center justify-center text-[#475569] hover:text-[#0F172A]"
+                            className="min-w-10 min-h-11 flex items-center justify-center text-ink-muted hover:text-ink"
                             aria-label="Clear search"
                         >
                             <X size={16} />
@@ -397,19 +403,19 @@ const TripMap = ({
                     <button
                         type="submit"
                         disabled={isSearching}
-                        className="min-w-11 min-h-11 flex items-center justify-center shrink-0 bg-[#0B4F6C] hover:bg-[#083D54] text-white rounded-lg transition-colors"
+                        className="min-w-11 min-h-11 flex items-center justify-center shrink-0 bg-primary hover:bg-primary-hover text-white rounded-lg transition-colors"
                         aria-label="Search location"
                     >
                         {isSearching ? <Loader2 size={17} className="animate-spin" /> : <Search size={17} />}
                     </button>
                 </form>
                 {searchError && (
-                    <p className="text-xs font-medium text-[#DC2626] px-1">{searchError}</p>
+                    <p className="text-xs font-medium text-danger-ink px-1">{searchError}</p>
                 )}
             </div>
 
             {/* Map Canvas — unobstructed full viewport with mobile-friendly bottomright controls */}
-            <div className="relative w-full h-[340px] sm:h-[380px] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] z-0">
+            <div className="relative w-full h-[340px] sm:h-[380px] rounded-xl overflow-hidden border border-line bg-surface-soft z-0">
                 <MapContainer
                     center={fallbackCenter}
                     zoom={12}
@@ -447,16 +453,16 @@ const TripMap = ({
                         >
                             <Popup className="oneui-popup">
                                 <div className="p-1 min-w-[160px] text-left">
-                                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#0B4F6C] mb-0.5">
+                                    <div className="text-[10px] font-bold uppercase tracking-wider text-primary-ink mb-0.5">
                                         {loc.dayLabel}{loc.time ? ` · ${loc.time}` : ''}
                                     </div>
-                                    <p className="font-bold text-[#0F172A] text-sm leading-snug mb-1">{loc.itemName}</p>
-                                    {loc.name && <p className="text-xs text-[#475569] mb-2">{loc.name}</p>}
+                                    <p className="font-bold text-ink text-sm leading-snug mb-1">{loc.itemName}</p>
+                                    {loc.name && <p className="text-xs text-ink-muted mb-2">{loc.name}</p>}
                                     <a
                                         href={getDirectionsUrl(loc.lat, loc.lon)}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B4F6C] hover:underline"
+                                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary-ink hover:underline"
                                     >
                                         <Navigation size={12} /> Directions
                                     </a>
@@ -468,7 +474,7 @@ const TripMap = ({
                     {searchResult && (
                         <Marker position={[searchResult.lat, searchResult.lon]} icon={searchPinIcon}>
                             <Popup offset={[0, -10]} className="oneui-popup">
-                                <div className="text-left font-semibold px-1 py-0.5 text-xs text-[#0F172A]">
+                                <div className="text-left font-semibold px-1 py-0.5 text-xs text-ink">
                                     {searchResult.name}
                                 </div>
                             </Popup>
@@ -488,16 +494,16 @@ const TripMap = ({
                     <button
                         type="button"
                         onClick={() => { setActiveFocus(null); setRecenterKey(k => k + 1); }}
-                        className="absolute top-2.5 right-2.5 z-[500] min-w-10 min-h-10 bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#0B4F6C] text-[#0F172A] rounded-lg flex items-center justify-center shadow-sm"
+                        className="absolute top-2.5 right-2.5 z-[500] min-w-10 min-h-10 bg-surface border border-line hover:border-primary text-ink rounded-lg flex items-center justify-center shadow-sm"
                         title="Fit all pins"
                         aria-label="Fit all pins"
                     >
-                        <LocateFixed size={16} strokeWidth={1.75} className="text-[#0B4F6C]" />
+                        <LocateFixed size={16} strokeWidth={1.75} className="text-primary-ink" />
                     </button>
                 )}
 
                 {tilesUnavailable && (
-                    <div className="absolute inset-x-3 top-3 z-[500] bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs text-[#0F172A]">
+                    <div className="absolute inset-x-3 top-3 z-[500] bg-surface border border-line rounded-lg px-3 py-2 text-xs text-ink">
                         Map tiles couldn&apos;t load on this connection. You can still use Directions on stops below.
                     </div>
                 )}
@@ -505,17 +511,17 @@ const TripMap = ({
 
             {/* Search Result Card BELOW Map — clean, tappable on phones without blocking map */}
             {searchResult && (
-                <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-3.5 space-y-2.5">
+                <div className="bg-surface border border-line rounded-xl p-3.5 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#0B4F6C]">Search Result</p>
-                            <p className="text-sm font-bold text-[#0F172A] truncate">{searchResult.name}</p>
-                            <p className="text-xs text-[#475569] line-clamp-1">{searchResult.address}</p>
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-primary-ink">Search Result</p>
+                            <p className="text-sm font-bold text-ink truncate">{searchResult.name}</p>
+                            <p className="text-xs text-ink-muted line-clamp-1">{searchResult.address}</p>
                         </div>
                         <button
                             type="button"
                             onClick={() => { setSearchResult(null); setActiveFocus(null); }}
-                            className="min-w-9 min-h-9 flex items-center justify-center text-[#475569] hover:text-[#0F172A] rounded-lg"
+                            className="min-w-9 min-h-9 flex items-center justify-center text-ink-muted hover:text-ink rounded-lg"
                             aria-label="Dismiss result"
                         >
                             <X size={16} />
@@ -527,7 +533,7 @@ const TripMap = ({
                                 <select
                                     value={targetAddDayId}
                                     onChange={(e) => setTargetAddDayId(e.target.value)}
-                                    className="min-h-10 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] outline-none"
+                                    className="min-h-10 bg-surface-soft border border-line rounded-lg px-2.5 py-1.5 text-xs font-semibold text-ink outline-none"
                                 >
                                     {days.map((d, idx) => (
                                         <option key={d.id} value={String(d.id)}>
@@ -555,9 +561,9 @@ const TripMap = ({
                             href={getDirectionsUrl(searchResult.lat, searchResult.lon)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="min-h-10 px-3 py-1.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-xs font-semibold text-[#0F172A] inline-flex items-center gap-1.5"
+                            className="min-h-10 px-3 py-1.5 rounded-lg bg-surface-soft border border-line hover:border-primary text-xs font-semibold text-ink inline-flex items-center gap-1.5"
                         >
-                            <Navigation size={13} className="text-[#0B4F6C]" />
+                            <Navigation size={13} className="text-primary-ink" />
                             <span>Directions</span>
                         </a>
                     </div>
@@ -567,52 +573,52 @@ const TripMap = ({
             {/* Synced Stop List */}
             <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#0F172A] tracking-tight">
+                    <h3 className="text-sm font-bold text-ink tracking-tight">
                         {selectedDayFilter === 'all'
                             ? 'Pinned Stops'
                             : `Day ${days.findIndex(d => String(d.id) === String(selectedDayFilter)) + 1} Route`}
                     </h3>
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569] tabular-nums">
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted tabular-nums">
                         {filteredLocations.length} pinned{unpinnedCount > 0 ? ` · ${unpinnedCount} unpinned` : ''}
                     </span>
                 </div>
 
                 {filteredLocations.length === 0 ? (
-                    <div className="border-y border-[#E2E8F0] py-5 text-left space-y-2">
-                        <p className="text-sm font-semibold text-[#0F172A]">No pinned stops yet</p>
-                        <p className="text-xs text-[#475569]">
+                    <div className="border-y border-line py-5 text-left space-y-2">
+                        <p className="text-sm font-semibold text-ink">No pinned stops yet</p>
+                        <p className="text-xs text-ink-muted">
                             Search for a place above to add it to a day, or pin locations inside your Itinerary activities.
                         </p>
                         {onGoToDay && days.length > 0 && (
                             <button
                                 type="button"
                                 onClick={() => onGoToDay(selectedDayFilter === 'all' ? days[0].id : selectedDayFilter)}
-                                className="min-h-10 px-3.5 py-2 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-xs font-semibold text-[#0B4F6C] inline-flex items-center gap-1.5"
+                                className="min-h-10 px-3.5 py-2 rounded-lg bg-surface-soft border border-line hover:border-primary text-xs font-semibold text-primary-ink inline-flex items-center gap-1.5"
                             >
                                 <MapPin size={14} /> Open Itinerary to Pin
                             </button>
                         )}
                     </div>
                 ) : (
-                    <div className="border-y border-[#E2E8F0] divide-y divide-[#E2E8F0]">
+                    <div className="border-y border-line divide-y divide-line">
                         {filteredLocations.map((loc, idx) => {
                             const isSelected = activeFocus && activeFocus.lat === loc.lat && activeFocus.lon === loc.lon;
                             return (
                                 <div
                                     key={loc.id}
-                                    className={`py-3 flex items-center justify-between gap-3 transition-colors ${isSelected ? 'bg-[#F1F5F9]/70 -mx-2 px-2 rounded-lg' : ''}`}
+                                    className={`py-3 flex items-center justify-between gap-3 transition-colors ${isSelected ? 'bg-surface-soft/70 -mx-2 px-2 rounded-lg' : ''}`}
                                 >
                                     <button
                                         type="button"
                                         onClick={() => setActiveFocus({ lat: loc.lat, lon: loc.lon, name: loc.name })}
                                         className="flex items-start gap-3 min-w-0 flex-1 text-left"
                                     >
-                                        <span className="w-7 h-7 rounded-full bg-[#0B4F6C] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                                        <span className="w-7 h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                                             {idx + 1}
                                         </span>
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-semibold text-[#0F172A] truncate">{loc.itemName}</p>
-                                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mt-0.5 tabular-nums">
+                                            <p className="text-sm font-semibold text-ink truncate">{loc.itemName}</p>
+                                            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted mt-0.5 tabular-nums">
                                                 {loc.dayLabel}{loc.time ? ` · ${loc.time}` : ''}{loc.name ? ` · ${loc.name}` : ''}
                                             </p>
                                         </div>
@@ -621,7 +627,7 @@ const TripMap = ({
                                         href={getDirectionsUrl(loc.lat, loc.lon)}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="min-w-10 min-h-10 flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#0B4F6C] text-[#0B4F6C] shrink-0"
+                                        className="min-w-10 min-h-10 flex items-center justify-center rounded-lg border border-line bg-surface hover:border-primary text-primary-ink shrink-0"
                                         title="Open directions in Google Maps"
                                         aria-label={`Directions to ${loc.itemName}`}
                                     >
@@ -634,12 +640,12 @@ const TripMap = ({
                 )}
 
                 {unpinnedCount > 0 && filteredLocations.length > 0 && onGoToDay && (
-                    <div className="flex items-center justify-between gap-2 pt-1 text-xs text-[#475569]">
+                    <div className="flex items-center justify-between gap-2 pt-1 text-xs text-ink-muted">
                         <span>{unpinnedCount} {unpinnedCount === 1 ? 'activity has' : 'activities have'} no location pin yet.</span>
                         <button
                             type="button"
                             onClick={() => onGoToDay(selectedDayFilter === 'all' ? days[0].id : selectedDayFilter)}
-                            className="font-semibold text-[#0B4F6C] hover:underline shrink-0"
+                            className="font-semibold text-primary-ink hover:underline shrink-0"
                         >
                             Pin in Itinerary
                         </button>

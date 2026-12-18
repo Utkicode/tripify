@@ -34,7 +34,7 @@ const PublicViews = ({ currentView, setCurrentView }) => {
           >
             {currentView === 'features' && <Features setCurrentView={setCurrentView} />}
             {currentView === 'about' && <About setCurrentView={setCurrentView} />}
-            {currentView === 'protips' && <ProTips />}
+            {currentView === 'protips' && <ProTips setCurrentView={setCurrentView} />}
             {currentView === 'privacy' && <AppPrivacy />}
             {currentView === 'terms' && <TermsOfService />}
             {/* Fallback to Landing if unknown view or is a SEO landing view */}

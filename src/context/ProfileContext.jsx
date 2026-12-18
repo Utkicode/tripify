@@ -13,28 +13,28 @@ export const ProfileProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // Calculate completeness score (0.0 - 1.0)
+    // Calculate completeness score (0.0 - 1.0) from travel-relevant fields (no photoURL requirement)
     const calculateCompleteness = (p) => {
         if (!p) return 0;
         let score = 0;
-        let checks = 0;
 
-        // Identity (30%)
-        if (p.identity?.displayName) score += 0.15;
-        if (p.identity?.email) score += 0.15;
+        // Traveler Info (40%)
+        if (p.identity?.displayName?.trim()) score += 0.15;
+        if (p.identity?.email?.trim()) score += 0.1;
+        if (p.identity?.phoneNumber?.trim()) score += 0.05;
+        if (p.identity?.homeCity?.trim()) score += 0.05;
+        if (p.identity?.upiId?.trim()) score += 0.05;
 
-        // preferences (30%)
+        // Travel Style (35%)
         if (p.preferences?.travelPace) score += 0.1;
         if (p.preferences?.dayStartTime) score += 0.1;
         if (p.preferences?.transportPreference) score += 0.1;
+        if (Array.isArray(p.preferences?.dietaryRestrictions) && p.preferences.dietaryRestrictions.length > 0) score += 0.05;
 
-        // Behavior (20%)
+        // Budget & Settlements (25%)
         if (p.behavior?.defaultCurrency) score += 0.1;
-        if (p.behavior?.dailyBudgetSoftLimit > 0) score += 0.1;
-
-        // Personalization (20%)
-        if (p.identity?.bio && p.identity.bio.length > 10) score += 0.1;
-        if (p.identity?.photoURL) score += 0.1;
+        if (p.behavior?.defaultPaymentMode) score += 0.05;
+        if (Number(p.behavior?.dailyBudgetSoftLimit) > 0) score += 0.1;
 
         return Math.min(1.0, parseFloat(score.toFixed(2)));
     };

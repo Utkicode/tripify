@@ -26,12 +26,12 @@ const QUICK_TAGS = ['Cab / Auto', 'Meals', 'Coffee / Snacks', 'Tickets', 'Shoppi
 
 const CurrencyIcon = ({ currency }) => {
     switch (currency) {
-        case 'EUR': return <Euro size={22} strokeWidth={1.75} className="text-[#475569]" />;
-        case 'GBP': return <PoundSterling size={22} strokeWidth={1.75} className="text-[#475569]" />;
-        case 'JPY': return <JapaneseYen size={22} strokeWidth={1.75} className="text-[#475569]" />;
-        case 'USD': return <DollarSign size={22} strokeWidth={1.75} className="text-[#475569]" />;
+        case 'EUR': return <Euro size={22} strokeWidth={1.75} className="text-ink-muted" />;
+        case 'GBP': return <PoundSterling size={22} strokeWidth={1.75} className="text-ink-muted" />;
+        case 'JPY': return <JapaneseYen size={22} strokeWidth={1.75} className="text-ink-muted" />;
+        case 'USD': return <DollarSign size={22} strokeWidth={1.75} className="text-ink-muted" />;
         case 'INR':
-        default: return <IndianRupee size={22} strokeWidth={1.75} className="text-[#475569]" />;
+        default: return <IndianRupee size={22} strokeWidth={1.75} className="text-ink-muted" />;
     }
 };
 
@@ -266,17 +266,17 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                         animate={{ y: 0 }}
                         exit={{ y: '100%' }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="bg-[#FFFFFF] w-full max-w-md rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 border-t border-x border-[#E2E8F0] max-h-[92vh] overflow-y-auto text-left"
+                        className="bg-surface w-full max-w-md rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 border-t border-x border-line max-h-[92vh] overflow-y-auto text-left"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8F0]">
+                        <div className="flex items-center justify-between mb-4 pb-3 border-b border-line">
                             <div>
-                                <h2 className="text-lg font-bold text-[#0F172A] tracking-tight">Log Expense</h2>
-                                <p className="text-xs text-[#475569]">Quickly record what you spent</p>
+                                <h2 className="text-lg font-bold text-ink tracking-tight">Log Expense</h2>
+                                <p className="text-xs text-ink-muted">Quickly record what you spent</p>
                             </div>
                             <button
                                 onClick={onClose}
-                                className="min-w-11 min-h-11 -mr-2 flex items-center justify-center text-[#475569] hover:text-[#0F172A] rounded-lg transition-colors"
+                                className="min-w-11 min-h-11 -mr-2 flex items-center justify-center text-ink-muted hover:text-ink rounded-lg transition-colors"
                                 aria-label="Close modal"
                             >
                                 <X size={20} strokeWidth={1.75} />
@@ -286,7 +286,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                         <form onSubmit={handleSubmit} className="space-y-4">
                             {/* 1. Hero Amount */}
                             <div>
-                                <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider mb-1.5">
+                                <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider mb-1.5">
                                     How much? ({defaultCurrency})
                                 </label>
                                 <div className="relative">
@@ -302,7 +302,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                         onChange={(e) => { setAmount(e.target.value); if (errorMsg) setErrorMsg(''); }}
                                         placeholder="0"
                                         autoFocus
-                                        className="w-full min-h-14 pl-11 pr-4 py-3 text-3xl font-bold text-[#0F172A] bg-[#F1F5F9] rounded-xl border border-[#E2E8F0] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] transition-colors outline-none placeholder:text-[#475569] tabular-nums tracking-tight"
+                                        className="w-full min-h-14 pl-11 pr-4 py-3 text-3xl font-bold text-ink bg-surface-soft rounded-xl border border-line focus:bg-surface focus:border-primary transition-colors outline-none placeholder:text-ink-muted tabular-nums tracking-tight"
                                         required
                                     />
                                 </div>
@@ -310,7 +310,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
 
                             {/* 2. What was it for + Quick Suggestions */}
                             <div className="space-y-2">
-                                <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">
+                                <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">
                                     What was it for?
                                 </label>
                                 <input
@@ -318,7 +318,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                     value={description}
                                     onChange={(e) => handleDescriptionChange(e.target.value)}
                                     placeholder="e.g. Lunch, Uber, Museum tickets..."
-                                    className="w-full min-h-11 px-3.5 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-base sm:text-sm font-medium text-[#0F172A] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none placeholder:text-[#475569]"
+                                    className="w-full min-h-11 px-3.5 py-2.5 bg-surface-soft border border-line rounded-lg text-base sm:text-sm font-medium text-ink focus:bg-surface focus:border-primary outline-none placeholder:text-ink-muted"
                                 />
                                 {!description.trim() && quickSuggestions.length > 0 && (
                                     <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap pb-0.5 scrollbar-hide">
@@ -327,7 +327,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                                 key={item.label}
                                                 type="button"
                                                 onClick={() => handleQuickPick(item.label, item.category)}
-                                                className="px-2.5 py-1 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] text-[11px] font-medium text-[#0F172A] whitespace-nowrap shrink-0 transition-colors"
+                                                className="px-2.5 py-1 rounded-full bg-surface-soft border border-line hover:border-primary text-[11px] font-medium text-ink whitespace-nowrap shrink-0 transition-colors"
                                             >
                                                 {item.label}
                                             </button>
@@ -338,7 +338,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
 
                             {/* 3. Single-Row Category Pills */}
                             <div className="space-y-1.5">
-                                <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">Category</label>
+                                <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Category</label>
                                 <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap pb-0.5 scrollbar-hide">
                                     {CATEGORIES.map(cat => {
                                         const Icon = CATEGORY_ICONS[cat.name] || Store;
@@ -349,8 +349,8 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                                 type="button"
                                                 onClick={() => { setCategory(cat.name); setManualCategory(true); }}
                                                 className={`min-h-10 px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${active
-                                                    ? 'border-[#0B4F6C] bg-[#0B4F6C] text-white'
-                                                    : 'border-[#E2E8F0] bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'
+                                                    ? 'border-primary bg-primary text-white'
+                                                    : 'border-line bg-surface-soft text-ink-muted hover:text-ink'
                                                     }`}
                                             >
                                                 <Icon size={13} strokeWidth={1.75} />
@@ -363,7 +363,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
 
                             {/* 4. 1-Tap Trip Day Pills */}
                             <div className="space-y-1.5">
-                                <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">
+                                <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">
                                     {hasTripDays ? 'When?' : 'Date'}
                                 </label>
                                 {hasTripDays ? (
@@ -377,8 +377,8 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                                         type="button"
                                                         onClick={() => handleDaySelectChange(String(d.id))}
                                                         className={`min-h-10 px-3 py-1.5 rounded-full border text-xs font-medium whitespace-nowrap shrink-0 transition-colors tabular-nums ${active
-                                                            ? 'border-[#0B4F6C] bg-[#0B4F6C] text-white'
-                                                            : 'border-[#E2E8F0] bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'
+                                                            ? 'border-primary bg-primary text-white'
+                                                            : 'border-line bg-surface-soft text-ink-muted hover:text-ink'
                                                             }`}
                                                     >
                                                         Day {idx + 1}{d.date ? ` · ${formatShortDate(d.date)}` : ''}
@@ -389,8 +389,8 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                                 type="button"
                                                 onClick={() => handleDaySelectChange('pre-trip')}
                                                 className={`min-h-10 px-3 py-1.5 rounded-full border text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${selectedDayId === 'pre-trip'
-                                                    ? 'border-[#0B4F6C] bg-[#0B4F6C] text-white'
-                                                    : 'border-[#E2E8F0] bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A]'
+                                                    ? 'border-primary bg-primary text-white'
+                                                    : 'border-line bg-surface-soft text-ink-muted hover:text-ink'
                                                     }`}
                                             >
                                                 Pre-Trip
@@ -398,7 +398,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                         </div>
                                         {selectedDayId === 'pre-trip' && (
                                             <div className="relative">
-                                                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569] pointer-events-none">
+                                                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none">
                                                     <Calendar size={15} strokeWidth={1.75} />
                                                 </div>
                                                 <input
@@ -406,14 +406,14 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                                     value={date}
                                                     max={firstDate || undefined}
                                                     onChange={(e) => setDate(e.target.value)}
-                                                    className="w-full min-h-10 pl-9 pr-3 py-2 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-sm font-medium text-[#0F172A] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none cursor-pointer tabular-nums"
+                                                    className="w-full min-h-10 pl-9 pr-3 py-2 bg-surface-soft border border-line rounded-lg text-sm font-medium text-ink focus:bg-surface focus:border-primary outline-none cursor-pointer tabular-nums"
                                                 />
                                             </div>
                                         )}
                                     </div>
                                 ) : (
                                     <div className="relative">
-                                        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#475569] pointer-events-none">
+                                        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none">
                                             <Calendar size={16} strokeWidth={1.75} />
                                         </div>
                                         <input
@@ -422,7 +422,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                             min={firstDate || undefined}
                                             max={lastDate || undefined}
                                             onChange={(e) => setDate(e.target.value)}
-                                            className="w-full min-h-11 pl-9 pr-3 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-base font-medium text-[#0F172A] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none cursor-pointer tabular-nums"
+                                            className="w-full min-h-11 pl-9 pr-3 py-2.5 bg-surface-soft border border-line rounded-lg text-base font-medium text-ink focus:bg-surface focus:border-primary outline-none cursor-pointer tabular-nums"
                                         />
                                     </div>
                                 )}
@@ -430,9 +430,9 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
 
                             {/* 5. Paid By & Split (Only shown for group trips) */}
                             {isGroupTrip && (
-                                <div className="border-t border-[#E2E8F0] pt-4 space-y-3.5">
+                                <div className="border-t border-line pt-4 space-y-3.5">
                                     <div className="flex flex-col gap-1.5">
-                                        <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">Paid By</label>
+                                        <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Paid By</label>
                                         <div className="flex flex-wrap gap-1.5">
                                             {allStartParticipants.map(p => (
                                                 <button
@@ -440,8 +440,8 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                                     type="button"
                                                     onClick={() => setPaidBy(p.id)}
                                                     className={`min-h-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${paidBy === p.id
-                                                        ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                                        : 'bg-[#F1F5F9] text-[#0F172A] border-[#E2E8F0]'
+                                                        ? 'bg-primary text-white border-primary'
+                                                        : 'bg-surface-soft text-ink border-line'
                                                         }`}
                                                 >
                                                     {p.name}
@@ -452,12 +452,12 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
 
                                     <div className="flex flex-col gap-1.5">
                                         <div className="flex items-center justify-between gap-2">
-                                            <label className="block text-[11px] font-medium text-[#475569] uppercase tracking-wider">Split Between</label>
+                                            <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Split Between</label>
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     type="button"
                                                     onClick={() => setSplitParticipants(allStartParticipants.map(p => p.id))}
-                                                    className={`text-[11px] font-semibold ${splitParticipants.length === allStartParticipants.length ? 'text-[#0B4F6C] underline' : 'text-[#475569] hover:text-[#0F172A]'}`}
+                                                    className={`text-[11px] font-semibold ${splitParticipants.length === allStartParticipants.length ? 'text-primary-ink underline' : 'text-ink-muted hover:text-ink'}`}
                                                 >
                                                     All ({allStartParticipants.length})
                                                 </button>
@@ -465,7 +465,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                                 <button
                                                     type="button"
                                                     onClick={() => setSplitParticipants([paidBy])}
-                                                    className={`text-[11px] font-semibold ${isPersonal ? 'text-[#0B4F6C] underline' : 'text-[#475569] hover:text-[#0F172A]'}`}
+                                                    className={`text-[11px] font-semibold ${isPersonal ? 'text-primary-ink underline' : 'text-ink-muted hover:text-ink'}`}
                                                 >
                                                     Just {paidBy === user.uid ? 'Me' : payerLabel}
                                                 </button>
@@ -480,8 +480,8 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                                                         type="button"
                                                         onClick={() => toggleParticipant(participant.id)}
                                                         className={`min-h-10 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border flex items-center gap-1.5 ${isSelected
-                                                            ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                                            : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]'
+                                                            ? 'bg-primary text-white border-primary'
+                                                            : 'bg-surface-soft text-ink-muted border-line'
                                                             }`}
                                                     >
                                                         {isSelected && <Check size={13} strokeWidth={1.75} />}
@@ -495,7 +495,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                             )}
 
                             {errorMsg && (
-                                <div className="flex items-center gap-2 text-xs font-medium text-[#DC2626] bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-3 py-2">
+                                <div className="flex items-center gap-2 text-xs font-medium text-danger-ink bg-surface-soft border border-line rounded-lg px-3 py-2">
                                     <AlertCircle size={15} className="shrink-0" />
                                     <span>{errorMsg}</span>
                                 </div>
@@ -504,7 +504,7 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
                             {/* Clear Pre-Save Confirmation Summary + Submit */}
                             <div className="pt-1 space-y-2">
                                 {numericAmount > 0 && isGroupTrip && (
-                                    <p className="text-xs text-[#475569] text-center tabular-nums">
+                                    <p className="text-xs text-ink-muted text-center tabular-nums">
                                         {isPersonal
                                             ? `${payerLabel} paid · Personal expense (not split)`
                                             : `${payerLabel} paid · Split ${splitParticipants.length} ways (${currencySymbol}${perPersonAmount.toLocaleString()} each)`

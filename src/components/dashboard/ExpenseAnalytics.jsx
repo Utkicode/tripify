@@ -36,18 +36,18 @@ const ExpenseAnalytics = ({
     const maxCategoryVal = categoryRows.reduce((max, r) => Math.max(max, r.actual, r.planned), 0);
 
     return (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 text-left space-y-5">
+        <div className="bg-surface border border-line rounded-2xl p-4 text-left space-y-5">
             {/* 1. Headline Spend & 3-Way Summary */}
-            <div className="pb-4 border-b border-[#E2E8F0] space-y-4">
+            <div className="pb-4 border-b border-line space-y-4">
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <div className="flex items-center gap-1.5 mb-1">
-                            <Wallet size={15} strokeWidth={1.75} className="text-[#0B4F6C]" />
-                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                            <Wallet size={15} strokeWidth={1.75} className="text-primary-ink" />
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                                 Actual Spent ({tripsCount} {tripsCount === 1 ? 'trip' : 'trips'})
                             </span>
                         </div>
-                        <h3 className="text-3xl font-bold text-[#0F172A] tabular-nums tracking-tight leading-none">
+                        <h3 className="text-3xl font-bold text-ink tabular-nums tracking-tight leading-none">
                             {currencySymbol}{totalSpent.toLocaleString()}
                         </h3>
                     </div>
@@ -64,22 +64,22 @@ const ExpenseAnalytics = ({
                 </div>
 
                 {/* 3-Column Plain-English Strip: Budget vs Itinerary Plan vs Actual */}
-                <div className="grid grid-cols-3 gap-2 bg-[#F8F9FA] border border-[#E2E8F0] rounded-xl p-3">
+                <div className="grid grid-cols-3 gap-2 bg-app border border-line rounded-xl p-3">
                     <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-[#475569]">Trip Budget</p>
-                        <p className="text-sm font-bold text-[#0F172A] tabular-nums mt-0.5">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">Trip Budget</p>
+                        <p className="text-sm font-bold text-ink tabular-nums mt-0.5">
                             {totalBudget > 0 ? `${currencySymbol}${totalBudget.toLocaleString()}` : 'Not set'}
                         </p>
                     </div>
-                    <div className="border-l border-[#E2E8F0] pl-2.5">
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-[#475569]">Itinerary Plan</p>
-                        <p className="text-sm font-bold text-[#0F172A] tabular-nums mt-0.5">
+                    <div className="border-l border-line pl-2.5">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">Itinerary Plan</p>
+                        <p className="text-sm font-bold text-ink tabular-nums mt-0.5">
                             {totalPlanned > 0 ? `${currencySymbol}${totalPlanned.toLocaleString()}` : '—'}
                         </p>
                     </div>
-                    <div className="border-l border-[#E2E8F0] pl-2.5">
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-[#475569]">Actual Spent</p>
-                        <p className={`text-sm font-bold tabular-nums mt-0.5 ${isOverBudget ? 'text-[#DC2626]' : 'text-[#0B4F6C]'}`}>
+                    <div className="border-l border-line pl-2.5">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">Actual Spent</p>
+                        <p className={`text-sm font-bold tabular-nums mt-0.5 ${isOverBudget ? 'text-danger-ink' : 'text-primary-ink'}`}>
                             {currencySymbol}{totalSpent.toLocaleString()}
                         </p>
                     </div>
@@ -89,24 +89,24 @@ const ExpenseAnalytics = ({
                 {totalBudget > 0 && (
                     <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#475569] font-medium tabular-nums">
+                            <span className="text-ink-muted font-medium tabular-nums">
                                 {budgetPct}% of budget used
                             </span>
                             {isOverBudget ? (
-                                <span className="inline-flex items-center gap-1 font-semibold text-[#DC2626] tabular-nums">
+                                <span className="inline-flex items-center gap-1 font-semibold text-danger-ink tabular-nums">
                                     <AlertCircle size={13} strokeWidth={1.75} />
                                     Over by {currencySymbol}{Math.abs(budgetRemaining).toLocaleString()}
                                 </span>
                             ) : (
-                                <span className="inline-flex items-center gap-1 font-semibold text-[#0B4F6C] tabular-nums">
+                                <span className="inline-flex items-center gap-1 font-semibold text-primary-ink tabular-nums">
                                     <CheckCircle size={13} strokeWidth={1.75} />
                                     {currencySymbol}{budgetRemaining.toLocaleString()} left
                                 </span>
                             )}
                         </div>
-                        <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+                        <div className="h-2 bg-surface-soft rounded-full overflow-hidden">
                             <div
-                                className={`h-full rounded-full transition-all duration-300 ${isOverBudget ? 'bg-[#DC2626]' : 'bg-[#0B4F6C]'}`}
+                                className={`h-full rounded-full transition-all duration-300 ${isOverBudget ? 'bg-danger' : 'bg-primary'}`}
                                 style={{ width: `${budgetPct}%` }}
                             />
                         </div>
@@ -114,13 +114,13 @@ const ExpenseAnalytics = ({
                 )}
 
                 {totalPlanned > 0 && (
-                    <p className="text-xs text-[#475569]">
+                    <p className="text-xs text-ink-muted">
                         {totalSpent === 0 ? (
-                            <>Your planned itinerary estimates <strong className="text-[#0F172A]">{currencySymbol}{totalPlanned.toLocaleString()}</strong> across trips—no actual expenses logged yet.</>
+                            <>Your planned itinerary estimates <strong className="text-ink">{currencySymbol}{totalPlanned.toLocaleString()}</strong> across trips—no actual expenses logged yet.</>
                         ) : isOverPlan ? (
-                            <>Actual spending is <strong className="text-[#DC2626]">{currencySymbol}{Math.abs(planDiff).toLocaleString()} higher</strong> than your planned itinerary estimate.</>
+                            <>Actual spending is <strong className="text-danger-ink">{currencySymbol}{Math.abs(planDiff).toLocaleString()} higher</strong> than your planned itinerary estimate.</>
                         ) : (
-                            <>Actual spending is <strong className="text-[#0B4F6C]">{currencySymbol}{planDiff.toLocaleString()} lower</strong> than your planned itinerary estimate.</>
+                            <>Actual spending is <strong className="text-primary-ink">{currencySymbol}{planDiff.toLocaleString()} lower</strong> than your planned itinerary estimate.</>
                         )}
                     </p>
                 )}
@@ -129,13 +129,13 @@ const ExpenseAnalytics = ({
             {/* 2. Simple Horizontal Category Bars (Plan vs Actual) */}
             <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                         By Category (Actual vs. Plan)
                     </p>
                     {categoryRows.length > 0 && totalPlanned > 0 && (
-                        <div className="flex items-center gap-3 text-[10px] font-medium uppercase tracking-wider text-[#475569]">
+                        <div className="flex items-center gap-3 text-[10px] font-medium uppercase tracking-wider text-ink-muted">
                             <span className="inline-flex items-center gap-1">
-                                <span className="w-2 h-2 rounded-sm bg-[#0B4F6C]" /> Actual
+                                <span className="w-2 h-2 rounded-sm bg-primary" /> Actual
                             </span>
                             <span className="inline-flex items-center gap-1">
                                 <span className="w-2 h-2 rounded-sm bg-[#D6D3CD]" /> Planned
@@ -146,8 +146,8 @@ const ExpenseAnalytics = ({
 
                 {categoryRows.length === 0 ? (
                     <div className="py-3 text-left">
-                        <p className="text-sm font-semibold text-[#0F172A]">No spending or estimates yet</p>
-                        <p className="text-xs text-[#475569] mt-0.5">
+                        <p className="text-sm font-semibold text-ink">No spending or estimates yet</p>
+                        <p className="text-xs text-ink-muted mt-0.5">
                             Add planned costs in your Itinerary or log actual expenses to compare categories here.
                         </p>
                     </div>
@@ -160,19 +160,19 @@ const ExpenseAnalytics = ({
                             return (
                                 <div key={row.name} className="space-y-1">
                                     <div className="flex items-center justify-between gap-2 text-xs">
-                                        <span className="inline-flex items-center gap-2 font-semibold text-[#0F172A]">
+                                        <span className="inline-flex items-center gap-2 font-semibold text-ink">
                                             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
                                             {row.name}
                                         </span>
-                                        <span className="tabular-nums text-[#475569]">
-                                            <strong className="text-[#0F172A]">{currencySymbol}{row.actual.toLocaleString()}</strong>
+                                        <span className="tabular-nums text-ink-muted">
+                                            <strong className="text-ink">{currencySymbol}{row.actual.toLocaleString()}</strong>
                                             {row.planned > 0 && (
                                                 <span> / Est. {currencySymbol}{row.planned.toLocaleString()}</span>
                                             )}
                                         </span>
                                     </div>
                                     <div className="space-y-1">
-                                        <div className="h-2 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                        <div className="h-2 bg-surface-soft rounded-full overflow-hidden">
                                             <div
                                                 className="h-full rounded-full transition-all duration-300"
                                                 style={{
@@ -182,7 +182,7 @@ const ExpenseAnalytics = ({
                                             />
                                         </div>
                                         {row.planned > 0 && (
-                                            <div className="h-1 bg-[#F8F9FA] rounded-full overflow-hidden">
+                                            <div className="h-1 bg-app rounded-full overflow-hidden">
                                                 <div
                                                     className="h-full rounded-full bg-[#D6D3CD] transition-all duration-300"
                                                     style={{ width: `${Math.max(plannedWidth, 3)}%` }}

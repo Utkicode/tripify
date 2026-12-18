@@ -54,24 +54,24 @@ const VerifyEmail = ({ user }) => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="min-h-screen bg-app flex items-center justify-center p-4 relative overflow-hidden">
             <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="w-full max-w-md bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-6 relative z-10 text-left"
+                className="w-full max-w-md bg-surface border border-line rounded-xl p-6 relative z-10 text-left"
             >
-                <div className="w-12 h-12 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-4 text-[#0B4F6C]">
+                <div className="w-12 h-12 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-4 text-primary-ink">
                     <EnvelopeSimple size={24} />
                 </div>
 
-                <h1 className="text-xl font-bold text-[#0F172A] mb-1.5 tracking-tight">Verify your Email</h1>
-                <p className="text-sm text-[#475569] mb-5 leading-relaxed">
-                    We&apos;ve sent a verification email to <span className="font-semibold text-[#0F172A]">{user.email}</span>.
+                <h1 className="text-xl font-bold text-ink mb-1.5 tracking-tight">Verify your Email</h1>
+                <p className="text-sm text-ink-muted mb-5 leading-relaxed">
+                    We&apos;ve sent a verification email to <span className="font-semibold text-ink">{user.email}</span>.
                     Please verify your email to continue.
                 </p>
 
                 {message && (
-                    <div className={`p-3 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] mb-5 text-xs font-medium ${message.includes('Error') ? 'text-[#DC2626]' : 'text-[#0B4F6C]'}`}>
+                    <div className={`p-3 rounded-lg border border-line bg-surface-soft mb-5 text-xs font-medium ${message.includes('Error') ? 'text-danger-ink' : 'text-primary-ink'}`}>
                         {message}
                     </div>
                 )}
@@ -95,7 +95,7 @@ const VerifyEmail = ({ user }) => {
 
                     <button
                         onClick={() => signOut(auth)}
-                        className="min-h-11 px-2 text-[#475569] hover:text-[#0F172A] font-medium text-xs flex items-center gap-1.5 mt-2 transition-colors"
+                        className="min-h-11 px-2 text-ink-muted hover:text-ink font-medium text-xs flex items-center gap-1.5 mt-2 transition-colors"
                     >
                         <SignOut size={14} /> Sign Out
                     </button>

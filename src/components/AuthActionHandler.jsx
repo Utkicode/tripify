@@ -115,37 +115,37 @@ export default function AuthActionHandler({ onComplete }) {
     if (status ==='loading') {
         return (
             <div className="min-h-screen  flex flex-col items-center justify-center p-4">
-                <SpinnerGap className="animate-spin text-[#1A1A1A] mb-4" size={48} />
-                <h2 className="text-xl font-semibold text-slate-700">{message}</h2>
+                <SpinnerGap className="animate-spin text-ink mb-4" size={48} />
+                <h2 className="text-xl font-semibold text-ink-muted">{message}</h2>
             </div>
         );
     }
 
     if (status === 'input-password') {
         return (
-            <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
-                <div className="bg-[#FFFFFF] max-w-md w-full p-6 rounded-xl border border-[#E2E8F0] text-left">
+            <div className="min-h-screen bg-app flex items-center justify-center p-4">
+                <div className="bg-surface max-w-md w-full p-6 rounded-xl border border-line text-left">
                     <div className="mb-5">
-                        <div className="w-11 h-11 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-3 text-[#0B4F6C]">
+                        <div className="w-11 h-11 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-3 text-primary-ink">
                             <LockKey size={22} />
                         </div>
-                        <h2 className="text-xl font-bold text-[#0F172A] tracking-tight">Reset Password</h2>
-                        <p className="text-sm text-[#475569] mt-1">Enter a new password for {email}</p>
+                        <h2 className="text-xl font-bold text-ink tracking-tight">Reset Password</h2>
+                        <p className="text-sm text-ink-muted mt-1">Enter a new password for {email}</p>
                     </div>
 
                     <form onSubmit={handlePasswordResetSubmit} className="space-y-4">
                         {error && (
-                            <div className="p-3 rounded-lg border border-[#E2E8F0] text-[#DC2626] bg-[#F1F5F9] text-xs font-semibold text-left">
+                            <div className="p-3 rounded-lg border border-line text-danger-ink bg-surface-soft text-xs font-semibold text-left">
                                 {error}
                             </div>
                         )}
                         <div>
-                            <label className="block text-[11px] uppercase tracking-wider font-medium text-[#475569] mb-1.5">New Password</label>
+                            <label className="block text-[11px] uppercase tracking-wider font-medium text-ink-muted mb-1.5">New Password</label>
                             <input
                                 type="password"
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
-                                className="w-full min-h-11 px-3.5 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg focus:border-[#0B4F6C] focus:bg-[#FFFFFF] outline-none text-base font-medium text-[#0F172A]"
+                                className="w-full min-h-11 px-3.5 py-2.5 bg-surface-soft border border-line rounded-lg focus:border-primary focus:bg-surface outline-none text-base font-medium text-ink"
                                 placeholder="Enter new password"
                                 required
                                 minLength={6}
@@ -164,23 +164,23 @@ export default function AuthActionHandler({ onComplete }) {
     }
 
     return (
-        <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
-            <div className="bg-[#FFFFFF] max-w-md w-full p-6 rounded-xl border border-[#E2E8F0] text-left">
+        <div className="min-h-screen bg-app flex items-center justify-center p-4">
+            <div className="bg-surface max-w-md w-full p-6 rounded-xl border border-line text-left">
                 {status === 'success' ? (
-                    <div className="w-11 h-11 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-4 text-[#0B4F6C]">
+                    <div className="w-11 h-11 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-4 text-primary-ink">
                         <CheckCircle size={22} />
                     </div>
                 ) : (
-                    <div className="w-11 h-11 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg flex items-center justify-center mb-4 text-[#DC2626]">
+                    <div className="w-11 h-11 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-4 text-danger-ink">
                         <XCircle size={22} />
                     </div>
                 )}
 
-                <h2 className="text-xl font-bold text-[#0F172A] mb-1.5 tracking-tight">
+                <h2 className="text-xl font-bold text-ink mb-1.5 tracking-tight">
                     {status === 'success' ? 'Success!' : 'Something went wrong'}
                 </h2>
 
-                <p className="text-sm text-[#475569] mb-6 leading-relaxed">
+                <p className="text-sm text-ink-muted mb-6 leading-relaxed">
                     {message}
                 </p>
 

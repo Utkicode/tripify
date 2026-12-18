@@ -39,14 +39,14 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0, scale: 1.04, filter: 'blur(4px)' }}
                     transition={{ duration: 0.55, ease: 'easeInOut' }}
-                    className="fixed inset-0 z-[99999] bg-[#F8F9FA] flex flex-col items-center justify-center overflow-hidden"
+                    className="fixed inset-0 z-[99999] bg-app flex flex-col items-center justify-center overflow-hidden"
                     style={{ isolation: 'isolate' }}
                 >
                     {/* Pulsing Logo Mark */}
                     <motion.div
                         animate={{ scale: [1, 1.06, 1] }}
                         transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-                        className="w-16 h-16 bg-[#0B4F6C] rounded-2xl flex items-center justify-center text-white mb-10 border border-[#E2E8F0] select-none"
+                        className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center text-white mb-10 border border-line select-none"
                     >
                         <span className="text-2xl font-bold tracking-tight">T</span>
                     </motion.div>
@@ -121,7 +121,7 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -8 }}
                                 transition={{ duration: 0.28 }}
-                                className="text-slate-700 font-bold text-xs uppercase tracking-[0.12em]"
+                                className="text-ink-muted font-bold text-xs uppercase tracking-[0.12em]"
                             >
                                 {phrases[statusIndex]}
                             </motion.p>
@@ -133,7 +133,7 @@ const AuthLoadingTransition = ({ isDataReady, destination, onTransitionComplete 
                         {[0, 1, 2].map(i => (
                             <motion.div
                                 key={i}
-                                className="w-1.5 h-1.5 rounded-full bg-[#D97706]"
+                                className="w-1.5 h-1.5 rounded-full bg-gold"
                                 animate={{ opacity: [0.3, 1, 0.3] }}
                                 transition={{
                                     repeat: Infinity,

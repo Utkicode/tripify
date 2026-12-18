@@ -11,6 +11,32 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
+        app: 'rgb(var(--rgb-bg) / <alpha-value>)',
+        surface: {
+          DEFAULT: 'rgb(var(--rgb-surface) / <alpha-value>)',
+          soft: 'rgb(var(--rgb-surface-soft) / <alpha-value>)',
+          muted: 'rgb(var(--rgb-surface-muted) / <alpha-value>)',
+        },
+        line: {
+          DEFAULT: 'rgb(var(--rgb-border) / <alpha-value>)',
+          strong: 'rgb(var(--rgb-border-strong) / <alpha-value>)',
+        },
+        primary: {
+          DEFAULT: 'rgb(var(--rgb-primary) / <alpha-value>)',
+          hover: 'rgb(var(--rgb-primary-hover) / <alpha-value>)',
+          pressed: 'rgb(var(--rgb-primary-pressed) / <alpha-value>)',
+          ink: 'rgb(var(--rgb-primary-ink) / <alpha-value>)',
+        },
+        gold: {
+          DEFAULT: 'rgb(var(--rgb-gold) / <alpha-value>)',
+          bright: 'rgb(var(--rgb-gold-bright) / <alpha-value>)',
+          ink: 'rgb(var(--rgb-gold-ink) / <alpha-value>)',
+        },
+        danger: {
+          DEFAULT: 'rgb(var(--rgb-danger) / <alpha-value>)',
+          hover: 'rgb(var(--rgb-danger-hover) / <alpha-value>)',
+          ink: 'rgb(var(--rgb-danger-ink) / <alpha-value>)',
+        },
         warm: {
           bg: '#F8F9FA',
           paper: '#F8F9FA',
@@ -18,9 +44,9 @@ export default {
           card: '#FFFFFF',
         },
         ink: {
-          DEFAULT: '#0F172A',
+          DEFAULT: 'rgb(var(--rgb-ink) / <alpha-value>)',
           strong: '#0F172A',
-          muted: '#475569',
+          muted: 'rgb(var(--rgb-ink-muted) / <alpha-value>)',
           faint: '#475569',
         },
         accent: {

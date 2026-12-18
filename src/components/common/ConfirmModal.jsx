@@ -38,18 +38,18 @@ const ConfirmModal = ({
                         animate={{ y: 0 }}
                         exit={{ y: '100%' }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="bg-[#FFFFFF] w-full max-w-md rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 border-t border-x border-[#E2E8F0] text-left"
+                        className="bg-surface w-full max-w-md rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 border-t border-x border-line text-left"
                     >
-                        <div className={`w-10 h-10 rounded-lg border border-[#E2E8F0] flex items-center justify-center mb-3 ${isDestructive ? 'bg-[#F1F5F9] text-[#DC2626]' : 'bg-[#F1F5F9] text-[#0B4F6C]'}`}>
+                        <div className={`w-10 h-10 rounded-lg border border-line flex items-center justify-center mb-3 ${isDestructive ? 'bg-surface-soft text-danger-ink' : 'bg-surface-soft text-primary-ink'}`}>
                             {isDestructive ? <AlertTriangle size={20} strokeWidth={1.75} /> : <Info size={20} strokeWidth={1.75} />}
                         </div>
 
-                        <h3 className="text-lg font-bold text-[#0F172A] mb-1.5 tracking-tight">{title}</h3>
-                        <p className="text-sm text-[#475569] mb-5 leading-relaxed">
+                        <h3 className="text-lg font-bold text-ink mb-1.5 tracking-tight">{title}</h3>
+                        <p className="text-sm text-ink-muted mb-5 leading-relaxed">
                             {message}
                         </p>
                         {errorMessage && (
-                            <div className="mb-4 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] px-3 py-2 text-sm font-medium text-[#DC2626]">
+                            <div className="mb-4 rounded-lg border border-line bg-surface-soft px-3 py-2 text-sm font-medium text-danger-ink">
                                 {errorMessage}
                             </div>
                         )}
@@ -58,7 +58,7 @@ const ConfirmModal = ({
                             <button
                                 onClick={onClose}
                                 disabled={isLoading}
-                                className="flex-1 min-h-11 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] font-semibold rounded-lg transition-colors disabled:opacity-60 text-sm"
+                                className="flex-1 min-h-11 py-2.5 bg-surface-soft border border-line text-ink font-semibold rounded-lg transition-colors disabled:opacity-60 text-sm"
                             >
                                 {cancelLabel}
                             </button>
@@ -66,8 +66,8 @@ const ConfirmModal = ({
                                 onClick={onConfirm}
                                 disabled={isLoading}
                                 className={`flex-1 min-h-11 py-2.5 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 text-sm ${isDestructive
-                                    ? 'bg-[#DC2626] hover:bg-[#991B1B]'
-                                    : 'bg-[#0B4F6C] hover:bg-[#083D54]'
+                                    ? 'bg-danger hover:bg-danger-hover'
+                                    : 'bg-primary hover:bg-primary-hover'
                                     } disabled:opacity-70 disabled:cursor-not-allowed`}
                             >
                                 {isLoading ? (

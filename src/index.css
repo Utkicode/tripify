@@ -8,6 +8,25 @@
   color-scheme: light;
 
   /* TravelCFO Design System: Deep Ocean Teal + Navy Blue + Warm Amber/Gold */
+  --rgb-bg: 248 249 250;
+  --rgb-surface: 255 255 255;
+  --rgb-surface-soft: 241 245 249;
+  --rgb-surface-muted: 226 232 240;
+  --rgb-ink: 15 23 42;
+  --rgb-ink-muted: 71 85 105;
+  --rgb-border: 226 232 240;
+  --rgb-border-strong: 203 213 225;
+  --rgb-primary: 11 79 108;
+  --rgb-primary-hover: 8 61 84;
+  --rgb-primary-pressed: 6 46 64;
+  --rgb-primary-ink: 11 79 108;
+  --rgb-gold: 217 119 6;
+  --rgb-gold-bright: 245 158 11;
+  --rgb-gold-ink: 180 83 9;
+  --rgb-danger: 220 38 38;
+  --rgb-danger-hover: 153 27 27;
+  --rgb-danger-ink: 220 38 38;
+
   --color-bg: #F8F9FA;
   --color-bg-warm: #F8F9FA;
   --color-surface: #FFFFFF;
@@ -329,16 +348,20 @@
     width: 6px;
     height: 6px;
   }
+
   ::-webkit-scrollbar-track {
     background: transparent;
   }
+
   ::-webkit-scrollbar-thumb {
     background: #CBD5E1;
     border-radius: 9999px;
   }
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -442,5 +465,78 @@
   100% {
     transform: scale(2);
     opacity: 0;
+  }
+}
+
+/* Fallback semantic utilities so Vite CSS HMR applies theme colors immediately even before a dev-server restart */
+@layer utilities {
+  .bg-app {
+    background-color: rgb(var(--rgb-bg));
+  }
+  .bg-surface {
+    background-color: rgb(var(--rgb-surface));
+  }
+  .bg-surface-soft {
+    background-color: rgb(var(--rgb-surface-soft));
+  }
+  .bg-surface-muted {
+    background-color: rgb(var(--rgb-surface-muted));
+  }
+  .bg-primary {
+    background-color: rgb(var(--rgb-primary));
+  }
+  .hover\:bg-primary-hover:hover {
+    background-color: rgb(var(--rgb-primary-hover));
+  }
+  .bg-gold {
+    background-color: rgb(var(--rgb-gold));
+  }
+  .bg-gold-bright {
+    background-color: rgb(var(--rgb-gold-bright));
+  }
+  .bg-danger {
+    background-color: rgb(var(--rgb-danger));
+  }
+  .hover\:bg-danger-hover:hover {
+    background-color: rgb(var(--rgb-danger-hover));
+  }
+  .bg-line-strong {
+    background-color: rgb(var(--rgb-border-strong));
+  }
+  .border-line {
+    border-color: rgb(var(--rgb-border));
+  }
+  .border-line-strong {
+    border-color: rgb(var(--rgb-border-strong));
+  }
+  .border-surface {
+    border-color: rgb(var(--rgb-surface));
+  }
+  .border-primary {
+    border-color: rgb(var(--rgb-primary));
+  }
+  .border-gold {
+    border-color: rgb(var(--rgb-gold));
+  }
+  .border-danger {
+    border-color: rgb(var(--rgb-danger));
+  }
+  .divide-line > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgb(var(--rgb-border));
+  }
+  .text-ink {
+    color: rgb(var(--rgb-ink));
+  }
+  .text-ink-muted {
+    color: rgb(var(--rgb-ink-muted));
+  }
+  .text-primary-ink {
+    color: rgb(var(--rgb-primary-ink));
+  }
+  .text-gold-ink {
+    color: rgb(var(--rgb-gold-ink));
+  }
+  .text-danger-ink {
+    color: rgb(var(--rgb-danger-ink));
   }
 }

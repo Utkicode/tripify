@@ -10,41 +10,41 @@ const Footer = ({ setCurrentView, onOpenFeedback }) => {
     };
 
     return (
-        <footer className="border-t border-[#E2E8F0] bg-[#F8F9FA] pt-8 pb-6 text-left">
+        <footer className="border-t border-line bg-app pt-8 pb-6 text-left">
             <div className="space-y-6">
                 <div className="space-y-2">
-                    <div className="flex items-center gap-2 font-bold text-base tracking-tight text-[#0F172A]">
-                        <div className="w-6 h-6 bg-[#0B4F6C] rounded-md flex items-center justify-center text-white text-xs font-bold">
+                    <div className="flex items-center gap-2 font-bold text-base tracking-tight text-ink">
+                        <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center text-white text-xs font-bold">
                             T
                         </div>
                         TravelCFO
                     </div>
-                    <p className="text-[#475569] leading-relaxed text-xs">
+                    <p className="text-ink-muted leading-relaxed text-xs">
                         A no-nonsense tool for tracking travel expenses and splitting costs with friends.
                     </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-6">
                     <div>
-                        <h4 className="font-medium text-[#475569] mb-2 text-[11px] uppercase tracking-wider">Product</h4>
-                        <ul className="text-[#0F172A] font-medium text-xs">
+                        <h4 className="font-medium text-ink-muted mb-2 text-[11px] uppercase tracking-wider">Product</h4>
+                        <ul className="text-ink font-medium text-xs">
                             <li>
-                                <button onClick={() => handleNavigation('dashboard')} className="hover:text-[#0B4F6C] transition-colors min-h-11 inline-flex items-center">
+                                <button onClick={() => handleNavigation('dashboard')} className="hover:text-primary-ink transition-colors min-h-11 inline-flex items-center">
                                     Overview
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => handleNavigation('features')} className="hover:text-[#0B4F6C] transition-colors min-h-11 inline-flex items-center">
+                                <button onClick={() => handleNavigation('features')} className="hover:text-primary-ink transition-colors min-h-11 inline-flex items-center">
                                     Features
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => handleNavigation('protips')} className="hover:text-[#0B4F6C] transition-colors min-h-11 inline-flex items-center">
+                                <button onClick={() => handleNavigation('protips')} className="hover:text-primary-ink transition-colors min-h-11 inline-flex items-center">
                                     Pro Tips
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => handleNavigation('about')} className="hover:text-[#0B4F6C] transition-colors min-h-11 inline-flex items-center">
+                                <button onClick={() => handleNavigation('about')} className="hover:text-primary-ink transition-colors min-h-11 inline-flex items-center">
                                     About
                                 </button>
                             </li>
@@ -52,29 +52,29 @@ const Footer = ({ setCurrentView, onOpenFeedback }) => {
                     </div>
 
                     <div>
-                        <h4 className="font-medium text-[#475569] mb-2 text-[11px] uppercase tracking-wider">Support & Legal</h4>
-                        <ul className="text-[#0F172A] font-medium text-xs">
+                        <h4 className="font-medium text-ink-muted mb-2 text-[11px] uppercase tracking-wider">Support & Legal</h4>
+                        <ul className="text-ink font-medium text-xs">
                             <li>
-                                <a href="mailto:support@travelcfo.app" className="hover:text-[#0B4F6C] transition-colors inline-flex items-center gap-1.5 min-h-11">
-                                    <Mail size={13} strokeWidth={1.75} className="text-[#475569]" />
+                                <a href="mailto:support@travelcfo.app" className="hover:text-primary-ink transition-colors inline-flex items-center gap-1.5 min-h-11">
+                                    <Mail size={13} strokeWidth={1.75} className="text-ink-muted" />
                                     Contact
                                 </a>
                             </li>
                             <li>
-                                <button onClick={onOpenFeedback} className="hover:text-[#0B4F6C] transition-colors inline-flex items-center gap-1.5 min-h-11">
-                                    <Bug size={13} strokeWidth={1.75} className="text-[#475569]" />
+                                <button onClick={onOpenFeedback} className="hover:text-primary-ink transition-colors inline-flex items-center gap-1.5 min-h-11">
+                                    <Bug size={13} strokeWidth={1.75} className="text-ink-muted" />
                                     Report a bug
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => handleNavigation('privacy')} className="hover:text-[#0B4F6C] transition-colors inline-flex items-center gap-1.5 min-h-11">
-                                    <Shield size={13} strokeWidth={1.75} className="text-[#475569]" />
+                                <button onClick={() => handleNavigation('privacy')} className="hover:text-primary-ink transition-colors inline-flex items-center gap-1.5 min-h-11">
+                                    <Shield size={13} strokeWidth={1.75} className="text-ink-muted" />
                                     Privacy Policy
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => handleNavigation('terms')} className="hover:text-[#0B4F6C] transition-colors inline-flex items-center gap-1.5 min-h-11">
-                                    <FileText size={13} strokeWidth={1.75} className="text-[#475569]" />
+                                <button onClick={() => handleNavigation('terms')} className="hover:text-primary-ink transition-colors inline-flex items-center gap-1.5 min-h-11">
+                                    <FileText size={13} strokeWidth={1.75} className="text-ink-muted" />
                                     Terms of Service
                                 </button>
                             </li>
@@ -82,7 +82,7 @@ const Footer = ({ setCurrentView, onOpenFeedback }) => {
                     </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2E8F0] text-xs text-[#475569] tabular-nums">
+                <div className="pt-4 border-t border-line text-xs text-ink-muted tabular-nums">
                     <p>© {currentYear} TravelCFO. All rights reserved.</p>
                 </div>
             </div>

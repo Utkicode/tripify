@@ -1,168 +1,158 @@
 import React from 'react';
 import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 import SEO from './common/SEO';
 import { SITE_URL } from '../constants';
 
 const About = ({ setCurrentView }) => {
-    const usps = [
+    const principles = [
         {
             num: '01',
-            title: "It's clean. No clutter.",
-            desc: "You see your expenses, your balances, your trip. That's it. Nothing else fighting for your attention."
+            title: 'Plan and reality in one workspace',
+            desc: 'Build your day-by-day itinerary with rough estimates, then track real expenses separately so you always see how the actual trip compares to the plan.'
         },
         {
             num: '02',
-            title: "Charts that actually tell you something",
-            desc: "Not just a pie chart. Breakdowns by category, by day, by person. You'll know exactly who overspent on food. (It's always food.)"
+            title: 'Built for groups from day one',
+            desc: 'Invite collaborators by email or add companions for headcount, dietary notes, and split math—so nobody has to chase screenshots after the trip.'
         },
         {
             num: '03',
-            title: "Built for groups from the start",
-            desc: "Invite your friends. They log their own stuff. Balances calculate automatically. You don't email anyone a spreadsheet."
+            title: 'Clear settlements, zero awkward math',
+            desc: 'Balances update automatically as expenses are logged, and the settlement plan turns a messy group tab into the fewest possible transfers.'
         },
         {
             num: '04',
-            title: "Phone, laptop — it doesn't matter",
-            desc: "Log from your phone at the restaurant. Check the totals on your laptop later. Always in sync."
-        },
-        {
-            num: '05',
-            title: "Categories that fit actual travel",
-            desc: "Food, transport, stays, activities. Not \"accounts receivable.\" Real categories for real trips."
-        },
-        {
-            num: '06',
-            title: "AI recommendations (coming soon)",
-            desc: "We're building smart nudges — like when you're 80% through your food budget on day 3 of a 7-day trip."
-        },
-        {
-            num: '07',
-            title: "First expense in under 30 seconds",
-            desc: "Sign up. Create a trip. Add an expense. There's no onboarding wizard. No tutorial. Just go."
+            title: 'Useful on the ground, not just before you leave',
+            desc: 'Jump from any itinerary stop to your route map and directions, check group dietary notes before picking a restaurant, or copy a friend’s UPI ID to settle up.'
         }
     ];
 
     const scenarios = [
         {
-            group: "The friend group",
-            story: "Six people. Four dinners, two Ubers, one Airbnb, and one very expensive boat thing. Nobody can remember who paid for what. TravelCFO does."
+            group: 'Friend groups',
+            story: 'Six people, shared stays, cabs, and dinners. Everyone sees what was spent, who paid, and the exact settlement plan—no post-trip spreadsheet.'
         },
         {
-            group: "The couple",
-            story: "'Wait, didn't we already go over budget?' Yes. Now you'll know before it happens, not on the flight home."
+            group: 'Couples & duo trips',
+            story: 'Set one shared budget, track your daily spend rate, and spot when dining or activities are drifting over plan while there’s still time to adjust.'
         },
         {
-            group: "The solo traveler",
-            story: "Your Notes app has 31 entries that say '€12.' That's not tracking. That's wishful thinking."
+            group: 'Solo travelers',
+            story: 'Pair your daily route and pinned stops with a clean expense ledger and PDF summary instead of scattered notes and bank screenshots.'
         },
         {
-            group: "The family",
-            story: "One villa. Four adults. Two sets of in-laws. Someone's keeping a mental tally. It might as well be TravelCFO."
+            group: 'Family trips',
+            story: 'Keep ages, dietary preferences, medical notes, and emergency contacts alongside your itinerary so whoever is booking has everything in one place.'
         }
     ];
 
     return (
-        <div className="bg-[#F8F9FA] text-left overflow-x-hidden pb-6">
+        <div className="bg-app text-left overflow-x-hidden pb-6 space-y-6">
             <SEO
-                title="About TravelCFO — why we built it and who it's actually for"
-                description="TravelCFO started as a shared Google Sheet after a Goa trip. Now it's an app. Here's the real story."
+                title="About TravelCFO — Plan Together, Spend in Control"
+                description="Why TravelCFO exists: bringing itineraries, maps, group details, and real expense splitting into one calm workspace."
                 canonical={`${SITE_URL}/?view=about`}
             />
 
             {/* Header */}
             <motion.div
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
-                className="pt-2 pb-5 border-b border-[#E2E8F0]"
+                transition={{ duration: 0.2 }}
+                className="pt-2 pb-5 border-b border-line"
             >
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">The story</p>
-                <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight leading-tight mb-2">
-                    We got tired of post-trip spreadsheet debt.
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-ink mb-1">About TravelCFO</p>
+                <h1 className="text-2xl font-bold text-ink tracking-tight leading-tight mb-2">
+                    Trips shouldn&apos;t end with three days of spreadsheet math.
                 </h1>
-                <p className="text-sm text-[#475569] leading-relaxed">
-                    TravelCFO started as a shared Google Sheet after a Goa trip. The settling-up took three days. Now it's a real app. Built by someone who kept losing friends to post-trip money arguments.
+                <p className="text-sm text-ink-muted leading-relaxed">
+                    TravelCFO brings your itinerary, route map, traveler notes, and shared expense ledger into one focused space—so planning feels organized and settling up takes seconds.
                 </p>
             </motion.div>
 
-            {/* Mission + Origin — flat divider rows */}
-            <div className="divide-y divide-[#E2E8F0] border-b border-[#E2E8F0]">
-                <div className="py-5">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#0B4F6C] mb-1">Mission</p>
-                    <h2 className="text-base font-bold text-[#0F172A] tracking-tight mb-1.5">
-                        Make the money part disappear.
+            {/* Mission + Problem Solved */}
+            <div className="bg-surface border border-line rounded-2xl divide-y divide-line shadow-xs">
+                <div className="p-5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-primary-ink mb-1">Why we built it</p>
+                    <h2 className="text-base font-bold text-ink tracking-tight mb-1.5">
+                        One place for the plan and the real spend.
                     </h2>
-                    <p className="text-sm text-[#475569] leading-relaxed">
-                        Whether it's a two-week Europe trip or splitting one dinner bill — TravelCFO should handle the math so thoroughly that you forget there is any math.
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                        Most trips live across four disconnected apps: notes for the schedule, maps for pins, chat for group preferences, and a spreadsheet for bills. TravelCFO connects them without the clutter.
                     </p>
                 </div>
-                <div className="py-5">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">Origin</p>
-                    <h2 className="text-base font-bold text-[#0F172A] tracking-tight mb-1.5">
-                        A Goa trip that took 3 days to settle.
+                <div className="p-5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-ink mb-1">Design philosophy</p>
+                    <h2 className="text-base font-bold text-ink tracking-tight mb-1.5">
+                        Simple while traveling, informative when reviewing.
                     </h2>
-                    <p className="text-sm text-[#475569] leading-relaxed">
-                        After a trip where the post-trip money stuff lasted longer than the trip itself, Utkarsh built the first version in a weekend. It was rough. It worked. Now it doesn't look rough.
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                        Built mobile-first for quick logging at a cafe or cab stand, with clean plan-vs-actual comparisons and PDF exports ready whenever you want the full picture.
                     </p>
                 </div>
             </div>
 
-            {/* Why TravelCFO — numbered rows */}
-            <div className="pt-5 pb-2 border-b border-[#E2E8F0]">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">Why it works</p>
-                <h2 className="text-lg font-bold text-[#0F172A] tracking-tight mb-3">
-                    Why it's worth trying.
+            {/* Principles */}
+            <div className="pt-1 pb-2 border-b border-line">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">How it helps</p>
+                <h2 className="text-lg font-bold text-ink tracking-tight mb-3">
+                    Built around how real trips unfold.
                 </h2>
-                <div className="divide-y divide-[#E2E8F0]">
-                    {usps.map((usp, idx) => (
-                        <div key={idx} className="py-3.5">
+                <div className="divide-y divide-line border-t border-line">
+                    {principles.map((item) => (
+                        <div key={item.num} className="py-4">
                             <div className="flex items-baseline gap-2.5 mb-1">
-                                <span className="text-[11px] font-bold text-[#475569] tabular-nums shrink-0">{usp.num}</span>
-                                <h3 className="font-semibold text-[#0F172A] text-sm tracking-tight">{usp.title}</h3>
+                                <span className="font-mono text-[11px] font-bold text-gold-ink tabular-nums shrink-0">{item.num}</span>
+                                <h3 className="font-semibold text-ink text-sm tracking-tight">{item.title}</h3>
                             </div>
-                            <p className="text-sm text-[#475569] leading-relaxed">{usp.desc}</p>
+                            <p className="text-sm text-ink-muted leading-relaxed">{item.desc}</p>
                         </div>
                     ))}
                 </div>
             </div>
 
-            {/* Real Scenarios — flat rows */}
-            <div className="pt-5 pb-2 border-b border-[#E2E8F0]">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">Use cases</p>
-                <h2 className="text-lg font-bold text-[#0F172A] tracking-tight mb-1">
-                    Who we actually built it for.
+            {/* Who It Is For */}
+            <div className="pt-1 pb-2 border-b border-line">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">Who it&apos;s for</p>
+                <h2 className="text-lg font-bold text-ink tracking-tight mb-3">
+                    Made for every kind of trip crew.
                 </h2>
-                <p className="text-xs text-[#475569] mb-3">
-                    Not "every type of traveler." These four specific types of people.
-                </p>
-                <div className="divide-y divide-[#E2E8F0]">
-                    {scenarios.map((s, i) => (
-                        <div key={i} className="py-3.5">
-                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#0B4F6C] mb-1">{s.group}</p>
-                            <p className="text-sm text-[#0F172A] leading-relaxed">{s.story}</p>
+                <div className="divide-y divide-line border-t border-line">
+                    {scenarios.map((s) => (
+                        <div key={s.group} className="py-3.5">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary-ink mb-1">{s.group}</p>
+                            <p className="text-sm text-ink leading-relaxed">{s.story}</p>
                         </div>
                     ))}
                 </div>
             </div>
 
-            {/* Founder Note */}
-            <div className="pt-5">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-2">From the founder</p>
-                <blockquote className="text-base font-semibold text-[#0F172A] leading-snug tracking-tight mb-4 border-l-2 border-[#0B4F6C] pl-3">
-                    "I built TravelCFO after a trip to Japan where 5 friends spent 2 weeks arguing about who paid for what. I wanted something fast, human, and free of post-trip spreadsheets."
-                </blockquote>
-                <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-[#0B4F6C] flex items-center justify-center text-white font-bold text-xs rounded-full shrink-0">
+            {/* Founder Note + CTA */}
+            <div className="bg-surface border border-line rounded-2xl p-5 shadow-xs space-y-4">
+                <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-2">From the builder</p>
+                    <blockquote className="text-sm font-medium text-ink leading-relaxed border-l-2 border-gold pl-3">
+                        &ldquo;After a group trip where settling bills took longer than planning the trip itself, I wanted one fast, calm workspace that handles itineraries and money cleanly from start to finish.&rdquo;
+                    </blockquote>
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-1">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 bg-primary flex items-center justify-center text-white font-bold text-xs rounded-full shrink-0">
                             TC
                         </div>
-                        <p className="text-xs font-medium text-[#475569]">Founder note</p>
+                        <div>
+                            <p className="text-xs font-semibold text-ink">TravelCFO</p>
+                            <p className="text-[11px] text-ink-muted">Independent product</p>
+                        </div>
                     </div>
                     <button
+                        type="button"
                         onClick={() => setCurrentView('dashboard')}
-                        className="min-h-11 px-5 py-2.5 bg-[#0B4F6C] text-white rounded-xl font-semibold text-sm hover:bg-[#083D54] transition-colors shrink-0"
+                        className="min-h-[44px] px-4 py-2.5 bg-primary text-white rounded-xl font-semibold text-sm hover:bg-primary-hover transition-colors inline-flex items-center gap-1.5 shrink-0"
                     >
-                        Go to trips
+                        <span>Open Trips</span>
+                        <ArrowRight size={15} strokeWidth={1.75} />
                     </button>
                 </div>
             </div>

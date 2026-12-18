@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Plus, Trash2, MapPin, Search, Loader2, X, Sparkles, Pencil, Check } from 'lucide-react';
+import { Plus, Trash2, MapPin, Search, Loader2, X, Pencil, Check, Lightbulb } from 'lucide-react';
 import { getCurrencySymbol } from '../utils/currency';
+import { getDayWeatherTip, getUvRisk } from '../services/weatherService';
+import WeatherIcon from './ui/WeatherIcon';
 
 // Auto-resize textarea that grows with content and never truncates
 const AutoTextarea = ({ value, onChange, disabled, placeholder, className }) => {
@@ -64,14 +66,12 @@ const Planner = ({
     collaborators = [],
     isLoading = false,
     isCompleted = false,
-    isRegenerating = false,
-    regeneratingDayId = null,
-    onRegenerateDay = null,
     travelers = [],
     currencyCode = 'INR',
     onOpenLocationOnMap = null,
     externalSelectedDayId = null,
     clearExternalSelectedDayId = null,
+    tripWeather = null,
 }) => {
     const { profile } = useProfile();
     const confirm = useConfirm();
@@ -338,19 +338,19 @@ const Planner = ({
             <div className="max-w-md mx-auto space-y-4 text-left">
                 <div className="flex gap-2 overflow-x-hidden">
                     {[1, 2, 3].map(i => (
-                        <div key={i} className="h-11 w-20 bg-[#F1F5F9] border border-[#E2E8F0] rounded-full animate-pulse shrink-0" />
+                        <div key={i} className="h-11 w-20 bg-surface-soft border border-line rounded-full animate-pulse shrink-0" />
                     ))}
                 </div>
-                <div className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
+                <div className="divide-y divide-line border-y border-line">
                     {[1, 2, 3].map(i => (
                         <div key={i} className="py-4 space-y-2">
-                            <div className="h-3 w-24 bg-[#F1F5F9] rounded animate-pulse" />
-                            <div className="h-5 w-3/4 bg-[#F1F5F9] rounded animate-pulse" />
-                            <div className="h-3.5 w-1/2 bg-[#F1F5F9] rounded animate-pulse" />
+                            <div className="h-3 w-24 bg-surface-soft rounded animate-pulse" />
+                            <div className="h-5 w-3/4 bg-surface-soft rounded animate-pulse" />
+                            <div className="h-3.5 w-1/2 bg-surface-soft rounded animate-pulse" />
                         </div>
                     ))}
                 </div>
-                <p className="text-xs text-[#475569] font-medium">Loading itinerary...</p>
+                <p className="text-xs text-ink-muted font-medium">Loading itinerary...</p>
             </div>
         );
     }
@@ -359,10 +359,10 @@ const Planner = ({
         <div className="max-w-md mx-auto relative overflow-x-hidden text-left">
 
             {days.length === 0 ? (
-                <div className="text-left py-8 border-y border-[#E2E8F0]">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569] mb-1">Itinerary</p>
-                    <h3 className="text-lg font-bold text-[#0F172A] tracking-tight mb-1">Your itinerary is empty</h3>
-                    <p className="text-sm text-[#475569] mb-4">Start planning your adventure by adding days.</p>
+                <div className="text-left py-8 border-y border-line">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted mb-1">Itinerary</p>
+                    <h3 className="text-lg font-bold text-ink tracking-tight mb-1">Your itinerary is empty</h3>
+                    <p className="text-sm text-ink-muted mb-4">Start planning your adventure by adding days.</p>
                     {!isCompleted && (
                         <button onClick={addDay} className="btn-primary min-h-11 px-5 py-2.5 rounded-lg text-sm inline-flex items-center gap-2">
                             <Plus size={16} strokeWidth={1.75} /> <span>Add First Day</span>
@@ -382,20 +382,20 @@ const Planner = ({
                                     key={day.id}
                                     onClick={() => { setExpandedDay(day.id); setEditingItemId(null); }}
                                     className={`min-h-11 px-3.5 py-2 rounded-full whitespace-nowrap text-xs font-medium border flex-shrink-0 transition-colors inline-flex items-center gap-1.5 ${isActive
-                                        ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                        : 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                        ? 'bg-primary text-white border-primary'
+                                        : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
                                         }`}
                                 >
                                     <span className="text-[11px] uppercase tracking-wider font-semibold tabular-nums">
                                         Day {index + 1}
                                     </span>
                                     {dateLabel && (
-                                        <span className={`text-[11px] tabular-nums ${isActive ? 'text-white/80' : 'text-[#475569]'}`}>
+                                        <span className={`text-[11px] tabular-nums ${isActive ? 'text-white/80' : 'text-ink-muted'}`}>
                                             · {dateLabel}
                                         </span>
                                     )}
                                     {count > 0 && (
-                                        <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-[#FFFFFF] text-[#0F172A] border border-[#E2E8F0]'}`}>
+                                        <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-surface text-ink border border-line'}`}>
                                             {count}
                                         </span>
                                     )}
@@ -403,7 +403,7 @@ const Planner = ({
                             );
                         })}
                         {!isCompleted && (
-                            <button onClick={addDay} className="min-h-11 px-3.5 py-2 rounded-full border border-dashed border-[#0B4F6C] text-[#0B4F6C] font-medium whitespace-nowrap flex-shrink-0 text-xs inline-flex items-center gap-1">
+                            <button onClick={addDay} className="min-h-11 px-3.5 py-2 rounded-full border border-dashed border-primary text-primary-ink font-medium whitespace-nowrap flex-shrink-0 text-xs inline-flex items-center gap-1">
                                 <Plus size={14} strokeWidth={1.75} /> Add Day
                             </button>
                         )}
@@ -422,21 +422,11 @@ const Planner = ({
                                         transition={{ duration: 0.16, ease: 'easeOut' }}
                                         className="relative"
                                     >
-                                        {regeneratingDayId === day.id && (
-                                            <div className="py-5 border-y border-[#E2E8F0] flex items-center gap-3 mb-4">
-                                                <Sparkles size={18} strokeWidth={1.75} className="text-[#D97706] animate-pulse shrink-0" />
-                                                <div>
-                                                    <p className="font-semibold text-[#0F172A] text-sm">Regenerating Day {index + 1}</p>
-                                                    <p className="text-xs text-[#475569]">Crafting a fresh plan…</p>
-                                                </div>
-                                            </div>
-                                        )}
-
                                         {/* Day Header */}
-                                        <div className="pb-4 border-b border-[#E2E8F0]">
+                                        <div className="pb-4 border-b border-line">
                                             <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <span className="bg-[#0B4F6C] text-white px-2.5 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider shrink-0 tabular-nums">
+                                                    <span className="bg-primary text-white px-2.5 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider shrink-0 tabular-nums">
                                                         Day {index + 1}
                                                     </span>
                                                     <input
@@ -444,14 +434,14 @@ const Planner = ({
                                                         value={day.date}
                                                         onChange={(e) => updateDay(day.id, 'date', e.target.value)}
                                                         disabled={isCompleted}
-                                                        className={`bg-transparent border-none text-base sm:text-sm font-medium text-[#475569] p-0 focus:ring-0 tabular-nums ${isCompleted ? 'cursor-default' : 'cursor-pointer'}`}
+                                                        className={`bg-transparent border-none text-base sm:text-sm font-medium text-ink-muted p-0 focus:ring-0 tabular-nums ${isCompleted ? 'cursor-default' : 'cursor-pointer'}`}
                                                     />
                                                     {(() => {
                                                         const total = getDayTotal(day.items);
                                                         if (!total) return null;
                                                         return (
-                                                            <span className="inline-flex items-center gap-1 bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] px-2.5 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider shrink-0 tabular-nums">
-                                                                <span className="text-[#475569]">Planned Est.</span>
+                                                            <span className="inline-flex items-center gap-1 bg-surface-soft border border-line text-ink px-2.5 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider shrink-0 tabular-nums">
+                                                                <span className="text-ink-muted">Planned Est.</span>
                                                                 {symbol}{formatAmount(total)}
                                                             </span>
                                                         );
@@ -459,22 +449,9 @@ const Planner = ({
                                                 </div>
                                                 {!isCompleted && (
                                                     <div className="flex items-center gap-1 shrink-0">
-                                                        {onRegenerateDay && (
-                                                            <button
-                                                                onClick={() => onRegenerateDay(day.id, index)}
-                                                                disabled={regeneratingDayId === day.id}
-                                                                title={`Regenerate Day ${index + 1}`}
-                                                                className="min-w-11 min-h-11 flex items-center justify-center text-[#D97706] hover:bg-[#F1F5F9] rounded-lg transition-colors disabled:opacity-40"
-                                                            >
-                                                                {regeneratingDayId === day.id
-                                                                    ? <Loader2 size={16} strokeWidth={1.75} className="animate-spin" />
-                                                                    : <Sparkles size={16} strokeWidth={1.75} />
-                                                                }
-                                                            </button>
-                                                        )}
                                                         <button
                                                             onClick={() => openDeleteDayModal(day.id)}
-                                                            className="min-w-11 min-h-11 flex items-center justify-center text-[#475569] hover:text-[#DC2626] rounded-lg transition-colors"
+                                                            className="min-w-11 min-h-11 flex items-center justify-center text-ink-muted hover:text-danger-ink rounded-lg transition-colors"
                                                             title="Delete Day"
                                                         >
                                                             <Trash2 size={16} strokeWidth={1.75} />
@@ -482,31 +459,67 @@ const Planner = ({
                                                     </div>
                                                 )}
                                             </div>
-                                            <AutoTextarea
-                                                value={day.dayName}
-                                                onChange={(e) => updateDay(day.id, 'dayName', e.target.value)}
-                                                disabled={isCompleted}
-                                                placeholder="Day Title"
-                                                className="text-xl font-bold text-[#0F172A] bg-transparent border-none p-0 focus:ring-0 placeholder:text-[#475569] w-full tracking-tight leading-snug"
-                                            />
                                             {(() => {
                                                 const itemCount = day.items?.length || 0;
                                                 const pinnedCount = day.items?.filter(i => hasValidLocation(i.location)).length || 0;
                                                 return (
-                                                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium uppercase tracking-wider text-[#475569] tabular-nums">
+                                                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium uppercase tracking-wider text-ink-muted tabular-nums">
                                                         <span>{itemCount} {itemCount === 1 ? 'activity' : 'activities'}</span>
                                                         {pinnedCount > 0 && <span>· {pinnedCount} pinned</span>}
+                                                    </div>
+                                                );
+                                            })()}
+                                            {(() => {
+                                                const dayWeather = tripWeather?.byDayId?.[day.id];
+                                                if (!dayWeather) return null;
+                                                const tip = getDayWeatherTip(dayWeather);
+                                                const uvRisk = dayWeather.uvMax !== null && dayWeather.uvMax !== undefined
+                                                    ? getUvRisk(dayWeather.uvMax)
+                                                    : null;
+                                                const tempLabel = dayWeather.tempMin !== null && dayWeather.tempMax !== null
+                                                    ? `${dayWeather.tempMin}°–${dayWeather.tempMax}°C`
+                                                    : `${dayWeather.currentTemp}°C`;
+                                                return (
+                                                    <div className="mt-3 p-3 rounded-xl bg-surface border border-line space-y-1.5 text-left">
+                                                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                                                            <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-medium uppercase tracking-wider text-ink tabular-nums">
+                                                                <WeatherIcon kind={dayWeather.kind} size={14} strokeWidth={1.75} className="text-primary-ink shrink-0" />
+                                                                <span className="font-bold text-ink">{dayWeather.locationLabel}</span>
+                                                                <span className="text-ink-muted">· {tempLabel} · {dayWeather.label}</span>
+                                                                {dayWeather.precipProb !== null && dayWeather.precipProb !== undefined && (
+                                                                    <span className="text-ink-muted">· {dayWeather.precipProb}% rain</span>
+                                                                )}
+                                                                {dayWeather.uvMax !== null && dayWeather.uvMax !== undefined && (
+                                                                    <span className={uvRisk?.isHigh ? 'text-gold-ink font-semibold' : 'text-ink-muted'}>
+                                                                        · UV {dayWeather.uvMax}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <span className="text-[10px] font-medium uppercase tracking-wider text-ink-muted bg-surface-soft border border-line px-2 py-0.5 rounded-full shrink-0">
+                                                                {dayWeather.source === 'typical'
+                                                                    ? 'Typical'
+                                                                    : dayWeather.source === 'current'
+                                                                        ? 'Current'
+                                                                        : 'Forecast'}
+                                                            </span>
+                                                        </div>
+                                                        {!isCompleted && tip && (
+                                                            <div className="flex items-start gap-2 text-xs text-ink-muted leading-relaxed">
+                                                                <Lightbulb size={13} strokeWidth={1.75} className="text-gold-ink shrink-0 mt-0.5" />
+                                                                <span>{tip}</span>
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 );
                                             })()}
                                         </div>
 
                                         {/* Full-Bleed Itinerary Rows (1px bottom borders) */}
-                                        <div className="divide-y divide-[#E2E8F0] border-b border-[#E2E8F0]">
+                                        <div className="divide-y divide-line border-b border-line">
                                             {day.items.length === 0 && (
                                                 <div className="py-6 text-left">
-                                                    <p className="text-sm font-medium text-[#0F172A]">Nothing planned for Day {index + 1} yet</p>
-                                                    <p className="text-xs text-[#475569] mt-0.5">Add an activity below or tap the sparkle button to generate ideas.</p>
+                                                    <p className="text-sm font-medium text-ink">Nothing planned for Day {index + 1} yet</p>
+                                                    <p className="text-xs text-ink-muted mt-0.5">Add an activity below to start planning this day.</p>
                                                 </div>
                                             )}
                                             <AnimatePresence initial={false}>
@@ -533,19 +546,19 @@ const Planner = ({
                                                             className="py-4 text-left"
                                                         >
                                                             {isEditing ? (
-                                                                <div className="space-y-3 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-3.5">
+                                                                <div className="space-y-3 bg-surface border border-line rounded-xl p-3.5">
                                                                     <div className="flex items-center justify-between gap-2">
                                                                         <div className="flex items-center gap-2 min-w-0 flex-wrap">
                                                                             <input
                                                                                 type="time"
                                                                                 value={item.time}
                                                                                 onChange={(e) => updateItem(day.id, item.id, 'time', e.target.value)}
-                                                                                className="text-base sm:text-xs font-medium text-[#0F172A] bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 min-h-11 tabular-nums outline-none focus:border-[#0B4F6C]"
+                                                                                className="text-base sm:text-xs font-medium text-ink bg-surface-soft border border-line rounded-lg px-2.5 py-1.5 min-h-11 tabular-nums outline-none focus:border-primary"
                                                                             />
                                                                             <select
                                                                                 value={item.category}
                                                                                 onChange={(e) => updateItem(day.id, item.id, 'category', e.target.value)}
-                                                                                className="text-base sm:text-xs font-medium uppercase tracking-wider text-[#0F172A] bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 min-h-11 outline-none focus:border-[#0B4F6C]"
+                                                                                className="text-base sm:text-xs font-medium uppercase tracking-wider text-ink bg-surface-soft border border-line rounded-lg px-2.5 py-1.5 min-h-11 outline-none focus:border-primary"
                                                                             >
                                                                                 {CATEGORIES.map(cat => (
                                                                                     <option key={cat.name} value={cat.name}>{cat.name}</option>
@@ -565,7 +578,7 @@ const Planner = ({
                                                                         value={item.name}
                                                                         onChange={(e) => updateItem(day.id, item.id, 'name', e.target.value)}
                                                                         placeholder="Activity name..."
-                                                                        className="w-full font-bold text-[#0F172A] bg-[#F1F5F9]/60 border border-[#E2E8F0] rounded-lg px-3 py-2 focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none text-base placeholder:text-[#475569] tracking-tight leading-snug"
+                                                                        className="w-full font-bold text-ink bg-surface-soft/60 border border-line rounded-lg px-3 py-2 focus:bg-surface focus:border-primary outline-none text-base placeholder:text-ink-muted tracking-tight leading-snug"
                                                                     />
 
                                                                     <input
@@ -573,21 +586,21 @@ const Planner = ({
                                                                         value={item.notes}
                                                                         onChange={(e) => updateItem(day.id, item.id, 'notes', e.target.value)}
                                                                         placeholder="Notes, booking ref, ticket info..."
-                                                                        className="w-full text-base sm:text-sm text-[#0F172A] bg-[#F1F5F9]/60 border border-[#E2E8F0] rounded-lg px-3 py-2 min-h-11 focus:bg-[#FFFFFF] focus:border-[#0B4F6C] outline-none placeholder:text-[#475569]"
+                                                                        className="w-full text-base sm:text-sm text-ink bg-surface-soft/60 border border-line rounded-lg px-3 py-2 min-h-11 focus:bg-surface focus:border-primary outline-none placeholder:text-ink-muted"
                                                                     />
 
                                                                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                                                                        <div className="rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 border border-[#E2E8F0] bg-[#F1F5F9] min-h-11">
-                                                                            <span className="text-[11px] font-medium text-[#475569] uppercase tracking-wider select-none">
+                                                                        <div className="rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 border border-line bg-surface-soft min-h-11">
+                                                                            <span className="text-[11px] font-medium text-ink-muted uppercase tracking-wider select-none">
                                                                                 Planned Est.
                                                                             </span>
-                                                                            <span className="text-sm font-semibold text-[#475569]">{symbol}</span>
+                                                                            <span className="text-sm font-semibold text-ink-muted">{symbol}</span>
                                                                             <input
                                                                                 type="number"
                                                                                 value={item.amount}
                                                                                 onChange={(e) => updateItem(day.id, item.id, 'amount', e.target.value)}
                                                                                 placeholder="0"
-                                                                                className="bg-transparent border-none w-20 text-base sm:text-sm font-bold p-0 focus:ring-0 text-right text-[#0F172A] tabular-nums outline-none"
+                                                                                className="bg-transparent border-none w-20 text-base sm:text-sm font-bold p-0 focus:ring-0 text-right text-ink tabular-nums outline-none"
                                                                             />
                                                                         </div>
 
@@ -595,7 +608,7 @@ const Planner = ({
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => setLocationSearch({ isOpen: true, dayId: day.id, itemId: item.id })}
-                                                                                className={`min-h-11 px-3 py-2 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${item.location ? 'bg-[#F1F5F9] border-[#0B4F6C] text-[#0B4F6C]' : 'bg-[#F1F5F9] border-[#E2E8F0] text-[#0F172A]'}`}
+                                                                                className={`min-h-11 px-3 py-2 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${item.location ? 'bg-surface-soft border-primary text-primary-ink' : 'bg-surface-soft border-line text-ink'}`}
                                                                             >
                                                                                 <MapPin size={14} strokeWidth={1.75} />
                                                                                 <span>{item.location ? 'Change Pin' : 'Set Location'}</span>
@@ -604,7 +617,7 @@ const Planner = ({
                                                                                 <button
                                                                                     type="button"
                                                                                     onClick={() => updateItem(day.id, item.id, 'location', null)}
-                                                                                    className="min-w-11 min-h-11 flex items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] hover:text-[#DC2626]"
+                                                                                    className="min-w-11 min-h-11 flex items-center justify-center rounded-lg border border-line text-ink-muted hover:text-danger-ink"
                                                                                     aria-label="Remove location"
                                                                                     title="Clear location"
                                                                                 >
@@ -614,7 +627,7 @@ const Planner = ({
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => openDeleteItemModal(day.id, item.id)}
-                                                                                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] hover:text-[#DC2626]"
+                                                                                className="min-w-11 min-h-11 flex items-center justify-center rounded-lg border border-line text-ink-muted hover:text-danger-ink"
                                                                                 aria-label="Delete activity"
                                                                                 title="Delete activity"
                                                                             >
@@ -627,17 +640,17 @@ const Planner = ({
                                                                 <div className="space-y-2">
                                                                     <div className="flex items-center justify-between gap-2">
                                                                         <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                                                                            <span className="text-xs font-semibold text-[#0F172A] bg-[#F1F5F9] border border-[#E2E8F0] px-2 py-0.5 rounded-md tabular-nums">
+                                                                            <span className="text-xs font-semibold text-ink bg-surface-soft border border-line px-2 py-0.5 rounded-md tabular-nums">
                                                                                 {item.time || '--:--'}
                                                                             </span>
-                                                                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                                                                            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                                                                                 {item.category}
                                                                             </span>
                                                                         </div>
                                                                         <div className="flex items-center gap-1 shrink-0">
                                                                             {numericAmt > 0 && (
-                                                                                <span className="text-xs font-bold text-[#0F172A] tabular-nums">
-                                                                                    <span className="text-[10px] font-medium text-[#475569] uppercase mr-1">Est.</span>
+                                                                                <span className="text-xs font-bold text-ink tabular-nums">
+                                                                                    <span className="text-[10px] font-medium text-ink-muted uppercase mr-1">Est.</span>
                                                                                     {symbol}{formatAmount(numericAmt)}
                                                                                 </span>
                                                                             )}
@@ -645,7 +658,7 @@ const Planner = ({
                                                                                 <button
                                                                                     type="button"
                                                                                     onClick={() => setEditingItemId(item.id)}
-                                                                                    className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] transition-colors"
+                                                                                    className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-ink-muted hover:text-ink transition-colors"
                                                                                     aria-label="Edit activity"
                                                                                     title="Edit activity"
                                                                                 >
@@ -659,13 +672,13 @@ const Planner = ({
                                                                         onClick={() => { if (!isCompleted) setEditingItemId(item.id); }}
                                                                         className={!isCompleted ? 'cursor-pointer' : ''}
                                                                     >
-                                                                        <p className="font-bold text-[#0F172A] text-base tracking-tight leading-snug">
-                                                                            {item.name || <span className="text-[#475569] font-normal italic">Untitled activity — tap to edit</span>}
+                                                                        <p className="font-bold text-ink text-base tracking-tight leading-snug">
+                                                                            {item.name || <span className="text-ink-muted font-normal italic">Untitled activity — tap to edit</span>}
                                                                         </p>
                                                                     </div>
 
                                                                     {item.notes && (
-                                                                        <p className="text-sm text-[#475569] leading-relaxed">
+                                                                        <p className="text-sm text-ink-muted leading-relaxed">
                                                                             {item.notes}
                                                                         </p>
                                                                     )}
@@ -678,7 +691,7 @@ const Planner = ({
                                                                                     <span
                                                                                         key={t.id}
                                                                                         title={`${t.name}: ${t.dietaryPreferences}`}
-                                                                                        className="text-[11px] uppercase tracking-wider font-medium px-2 py-0.5 rounded bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569]"
+                                                                                        className="text-[11px] uppercase tracking-wider font-medium px-2 py-0.5 rounded bg-surface-soft border border-line text-ink-muted"
                                                                                     >
                                                                                         {t.name?.split(' ')[0]}: {t.dietaryPreferences}
                                                                                     </span>
@@ -693,7 +706,7 @@ const Planner = ({
                                                                                 <button
                                                                                     type="button"
                                                                                     onClick={() => onOpenLocationOnMap && onOpenLocationOnMap(item.location, day.id)}
-                                                                                    className="min-h-9 inline-flex items-center gap-1.5 text-xs font-medium text-[#0B4F6C] bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#0B4F6C] px-2.5 py-1 rounded-lg max-w-full transition-colors"
+                                                                                    className="min-h-9 inline-flex items-center gap-1.5 text-xs font-medium text-primary-ink bg-surface-soft border border-line hover:border-primary px-2.5 py-1 rounded-lg max-w-full transition-colors"
                                                                                 >
                                                                                     <MapPin size={12} strokeWidth={1.75} className="shrink-0" />
                                                                                     <span className="truncate max-w-[200px]">
@@ -704,7 +717,7 @@ const Planner = ({
                                                                                 <button
                                                                                     type="button"
                                                                                     onClick={() => setLocationSearch({ isOpen: true, dayId: day.id, itemId: item.id })}
-                                                                                    className="min-h-9 inline-flex items-center gap-1 text-xs font-medium text-[#475569] hover:text-[#0F172A] px-2 py-1 rounded-lg border border-dashed border-[#E2E8F0]"
+                                                                                    className="min-h-9 inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink px-2 py-1 rounded-lg border border-dashed border-line"
                                                                                 >
                                                                                     <MapPin size={12} strokeWidth={1.75} />
                                                                                     <span>Pin place</span>
@@ -722,7 +735,7 @@ const Planner = ({
                                             {!isCompleted && (
                                                 <button
                                                     onClick={() => addItem(day.id)}
-                                                    className="w-full min-h-11 py-3.5 text-[#0B4F6C] hover:bg-[#F1F5F9]/50 transition-colors font-semibold flex items-center gap-2 text-sm text-left"
+                                                    className="w-full min-h-11 py-3.5 text-primary-ink hover:bg-surface-soft/50 transition-colors font-semibold flex items-center gap-2 text-sm text-left"
                                                 >
                                                     <Plus size={16} strokeWidth={1.75} />
                                                     <span>Add New Activity</span>
@@ -746,14 +759,14 @@ const Planner = ({
                             animate={{ y: 0 }}
                             exit={{ y: '100%' }}
                             transition={{ duration: 0.2, ease: 'easeOut' }}
-                            className="bg-[#FFFFFF] rounded-t-2xl border-t border-x border-[#E2E8F0] w-full max-w-md overflow-hidden pb-[env(safe-area-inset-bottom)] text-left"
+                            className="bg-surface rounded-t-2xl border-t border-x border-line w-full max-w-md overflow-hidden pb-[env(safe-area-inset-bottom)] text-left"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between">
-                                <h3 className="font-bold text-base text-[#0F172A] tracking-tight">Search Location</h3>
+                            <div className="px-4 py-3 border-b border-line flex items-center justify-between">
+                                <h3 className="font-bold text-base text-ink tracking-tight">Search Location</h3>
                                 <button
                                     onClick={() => setLocationSearch({ isOpen: false, dayId: null, itemId: null })}
-                                    className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] transition-colors"
+                                    className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-ink-muted hover:text-ink transition-colors"
                                     aria-label="Close search"
                                 >
                                     <X size={20} strokeWidth={1.75} />
@@ -761,54 +774,54 @@ const Planner = ({
                             </div>
                             <div className="p-4">
                                 <div className="relative mb-3">
-                                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#475569]" size={18} strokeWidth={1.75} />
+                                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" size={18} strokeWidth={1.75} />
                                     <input
                                         type="text"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                         placeholder="Search for a place..."
-                                        className="w-full min-h-11 pl-10 pr-12 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] focus:bg-[#FFFFFF] focus:border-[#0B4F6C] rounded-lg transition-colors outline-none text-base font-medium text-[#0F172A] placeholder:text-[#475569]"
+                                        className="w-full min-h-11 pl-10 pr-12 py-2.5 bg-surface-soft border border-line focus:bg-surface focus:border-primary rounded-lg transition-colors outline-none text-base font-medium text-ink placeholder:text-ink-muted"
                                         autoFocus
                                     />
-                                    <div className="absolute right-1 top-1/2 -translate-y-1/2 text-[#475569]">
+                                    <div className="absolute right-1 top-1/2 -translate-y-1/2 text-ink-muted">
                                         {isSearching ? (
-                                            <Loader2 className="animate-spin text-[#0B4F6C] mr-2" size={18} strokeWidth={1.75} />
+                                            <Loader2 className="animate-spin text-primary-ink mr-2" size={18} strokeWidth={1.75} />
                                         ) : searchQuery ? (
-                                            <button onClick={() => { setSearchQuery(''); setSearchResults([]); }} className="min-w-11 min-h-11 flex items-center justify-center hover:text-[#0F172A]" aria-label="Clear search">
+                                            <button onClick={() => { setSearchQuery(''); setSearchResults([]); }} className="min-w-11 min-h-11 flex items-center justify-center hover:text-ink" aria-label="Clear search">
                                                 <X size={16} strokeWidth={1.75} />
                                             </button>
                                         ) : null}
                                     </div>
                                 </div>
 
-                                <div className="max-h-[300px] overflow-y-auto divide-y divide-[#E2E8F0]">
+                                <div className="max-h-[300px] overflow-y-auto divide-y divide-line">
                                     {searchResults.length > 0 ? (
                                         searchResults.map((result, idx) => (
                                             <button
                                                 key={idx}
                                                 onClick={() => selectLocation(result)}
-                                                className="w-full min-h-11 text-left py-3 hover:bg-[#F8F9FA] transition-colors flex items-start gap-3"
+                                                className="w-full min-h-11 text-left py-3 hover:bg-app transition-colors flex items-start gap-3"
                                             >
-                                                <div className="p-2 bg-[#F1F5F9] text-[#0B4F6C] rounded-lg mt-0.5 shrink-0">
+                                                <div className="p-2 bg-surface-soft text-primary-ink rounded-lg mt-0.5 shrink-0">
                                                     <MapPin size={16} strokeWidth={1.75} />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="font-semibold text-[#0F172A] text-sm truncate">{result.display_name.split(',')[0]}</p>
-                                                    <p className="text-xs text-[#475569] line-clamp-2 leading-relaxed">{result.display_name}</p>
+                                                    <p className="font-semibold text-ink text-sm truncate">{result.display_name.split(',')[0]}</p>
+                                                    <p className="text-xs text-ink-muted line-clamp-2 leading-relaxed">{result.display_name}</p>
                                                 </div>
                                             </button>
                                         ))
                                     ) : (
                                         !isSearching && searchQuery && (
                                             <div className="py-6 text-left">
-                                                <p className="text-[#0F172A] text-sm font-medium">No locations found</p>
-                                                <p className="text-xs text-[#475569]">Try a different search term</p>
+                                                <p className="text-ink text-sm font-medium">No locations found</p>
+                                                <p className="text-xs text-ink-muted">Try a different search term</p>
                                             </div>
                                         )
                                     )}
                                 </div>
                             </div>
-                            <div className="px-4 py-2.5 border-t border-[#E2E8F0] text-left text-[11px] font-medium text-[#475569] uppercase tracking-wider">
+                            <div className="px-4 py-2.5 border-t border-line text-left text-[11px] font-medium text-ink-muted uppercase tracking-wider">
                                 Powered by OpenStreetMap
                             </div>
                         </motion.div>

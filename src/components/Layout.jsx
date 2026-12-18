@@ -45,8 +45,8 @@ const Layout = ({ children, user, handleLogout, currentView, setCurrentView, set
 
     return (
         <MotionConfig reducedMotion="user">
-            <div className="min-h-screen w-full overflow-x-hidden bg-[#F8F9FA] text-[#0F172A]">
-                <div className="max-w-md mx-auto min-h-screen flex flex-col bg-[#F8F9FA] md:border-x md:border-[#E2E8F0]">
+            <div className="min-h-screen w-full overflow-x-hidden bg-app text-ink">
+                <div className="max-w-md mx-auto min-h-screen flex flex-col bg-app md:border-x md:border-line">
                     {/* Sticky Top Header (h-14) */}
                     <Header
                         currentView={currentView}

@@ -7,13 +7,13 @@ const Select = ({ label, icon: Icon, options = [], className = '', error, ...pro
     return (
         <div className={`relative ${className}`}>
             {label && (
-                <label className={`block text-[11px] font-medium uppercase tracking-wider mb-1.5 transition-colors ${isFocused ? 'text-[#0B4F6C]' : 'text-[#475569]'}`}>
+                <label className={`block text-[11px] font-medium uppercase tracking-wider mb-1.5 transition-colors ${isFocused ? 'text-primary-ink' : 'text-ink-muted'}`}>
                     {label}
                 </label>
             )}
             <div className="relative">
                 {Icon && (
-                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${isFocused ? 'text-[#0B4F6C]' : 'text-[#475569]'}`}>
+                    <div className={`absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${isFocused ? 'text-primary-ink' : 'text-ink-muted'}`}>
                         <Icon size={17} strokeWidth={1.75} />
                     </div>
                 )}
@@ -29,16 +29,16 @@ const Select = ({ label, icon: Icon, options = [], className = '', error, ...pro
                         props.onBlur && props.onBlur(e);
                     }}
                     className={`
-            w-full min-h-11 bg-[#F1F5F9] text-[#0F172A] appearance-none
+            w-full min-h-11 bg-surface-soft text-ink appearance-none
             border rounded-lg py-2.5
             ${Icon ? 'pl-10' : 'pl-3.5'} pr-10
             text-base font-medium
             transition-colors outline-none cursor-pointer
             ${error
-                            ? 'border-[#DC2626]'
+                            ? 'border-danger'
                             : isFocused
-                                ? 'border-[#0B4F6C] bg-[#FFFFFF]'
-                                : 'border-[#E2E8F0]'
+                                ? 'border-primary bg-surface'
+                                : 'border-line'
                         }
           `}
                 >
@@ -49,11 +49,11 @@ const Select = ({ label, icon: Icon, options = [], className = '', error, ...pro
                     ))}
                 </select>
 
-                <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${isFocused ? 'text-[#0B4F6C]' : 'text-[#475569]'}`}>
+                <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${isFocused ? 'text-primary-ink' : 'text-ink-muted'}`}>
                     <ChevronDown size={16} strokeWidth={1.75} />
                 </div>
             </div>
-            {error && <p className="mt-1 text-xs text-[#DC2626]">{error}</p>}
+            {error && <p className="mt-1 text-xs text-danger-ink">{error}</p>}
         </div>
     );
 };

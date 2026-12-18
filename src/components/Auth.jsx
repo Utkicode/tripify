@@ -82,12 +82,12 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
 
     // If NOT modal, we use full screen. If modal, we fit content.
     const containerClasses = isModal
-        ?"w-full bg-[#FFFFFF] rounded-t-2xl sm:rounded-xl p-6 relative z-10 border border-[#E2E8F0] text-left"
-        :"w-full max-w-[420px] bg-[#FFFFFF] rounded-xl p-6 relative z-10 border border-[#E2E8F0] text-left";
+        ?"w-full bg-surface rounded-t-2xl sm:rounded-xl p-6 relative z-10 border border-line text-left"
+        :"w-full max-w-[420px] bg-surface rounded-xl p-6 relative z-10 border border-line text-left";
 
     const wrapperClasses = isModal
         ?"relative w-full"
-        :"min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4 overflow-x-hidden";
+        :"min-h-screen bg-app flex items-center justify-center p-4 overflow-x-hidden";
 
     return (
         <div className={wrapperClasses}>
@@ -106,7 +106,7 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
                 {isModal && onClose && (
                     <button
                         onClick={onClose}
-                        className="absolute top-4 right-4 sm:top-6 sm:right-6 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#475569] transition-colors"
+                        className="absolute top-4 right-4 sm:top-6 sm:right-6 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-ink-muted transition-colors"
                         aria-label="Close modal"
                     >
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -115,16 +115,16 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
 
                 {/* Brand Logo Area */}
                 <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 bg-[#0B4F6C] rounded-lg flex items-center justify-center text-white shrink-0">
+                    <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white shrink-0">
                         <span className="text-lg font-bold tracking-tight">T</span>
                     </div>
                     <div className="text-left">
                         <div className="flex items-center gap-2">
-                            <span className="font-bold text-xl tracking-tight text-[#0F172A]">
+                            <span className="font-bold text-xl tracking-tight text-ink">
                                 TravelCFO
                             </span>
                         </div>
-                        <p className="text-[#475569] font-medium text-[11px] uppercase tracking-wider">
+                        <p className="text-ink-muted font-medium text-[11px] uppercase tracking-wider">
                             Plan smarter. Spend in control.
                         </p>
                     </div>
@@ -132,10 +132,10 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
 
                 {/* Form Header */}
                 <div className="text-left mb-6">
-                    <h1 className="text-xl font-bold text-[#0F172A] tracking-tight mb-1">
+                    <h1 className="text-xl font-bold text-ink tracking-tight mb-1">
                         {isSignUp ?'Create Account' :'Welcome Back'}
                     </h1>
-                    <p className="text-[#475569] text-sm">
+                    <p className="text-ink-muted text-sm">
                         {isSignUp ?'Start your journey with us today' :'Enter your details to access your account'}
                     </p>
                 </div>
@@ -152,16 +152,16 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
                         >
                             {isSignUp && (
                                 <div>
-                                    <label className="block text-[11px] font-bold text-[#9CA3AF] uppercase tracking-widest mb-2 pl-1">FULL NAME</label>
+                                    <label className="block text-[11px] font-bold text-ink-muted uppercase tracking-widest mb-2 pl-1">FULL NAME</label>
                                     <div className="relative group">
-                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] group-focus-within:text-[#374151] transition-colors">
+                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted group-focus-within:text-ink-muted transition-colors">
                                             <User size={18} strokeWidth={2} />
                                         </div>
                                         <input
                                             type="text"
                                             value={name}
                                             onChange={(e) => setName(e.target.value)}
-                                            className="w-full pl-11 pr-4 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-[#E8A317]/20 focus:border-[#E8A317] text-[#1A1A1A] font-semibold transition-all outline-none placeholder:text-slate-300 placeholder:font-normal"
+                                            className="w-full pl-11 pr-4 py-3.5 bg-app border border-line focus:bg-surface focus:border-line-strong focus:ring-2 focus:ring-[#E8A317]/20 focus:border-[#E8A317] text-ink font-semibold transition-all outline-none placeholder:text-ink-muted placeholder:font-normal"
                                             placeholder="Your full name"
                                             required={isSignUp}
                                         />
@@ -170,16 +170,16 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
                             )}
 
                             <div>
-                                <label className="block text-[11px] font-bold text-[#9CA3AF] uppercase tracking-widest mb-2 pl-1">EMAIL</label>
+                                <label className="block text-[11px] font-bold text-ink-muted uppercase tracking-widest mb-2 pl-1">EMAIL</label>
                                 <div className="relative group">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] group-focus-within:text-[#374151] transition-colors">
+                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted group-focus-within:text-ink-muted transition-colors">
                                         <EnvelopeSimple size={18} strokeWidth={2} />
                                     </div>
                                     <input
                                         type="email"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
-                                        className="w-full pl-11 pr-4 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-[#E8A317]/20 focus:border-[#E8A317] text-[#1A1A1A] font-semibold transition-all outline-none placeholder:text-slate-300 placeholder:font-normal"
+                                        className="w-full pl-11 pr-4 py-3.5 bg-app border border-line focus:bg-surface focus:border-line-strong focus:ring-2 focus:ring-[#E8A317]/20 focus:border-[#E8A317] text-ink font-semibold transition-all outline-none placeholder:text-ink-muted placeholder:font-normal"
                                         placeholder="name@example.com"
                                         required
                                     />
@@ -187,23 +187,23 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-bold text-[#9CA3AF] uppercase tracking-widest mb-2 pl-1">PASSWORD</label>
+                                <label className="block text-[11px] font-bold text-ink-muted uppercase tracking-widest mb-2 pl-1">PASSWORD</label>
                                 <div className="relative group">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] group-focus-within:text-[#374151] transition-colors">
+                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted group-focus-within:text-ink-muted transition-colors">
                                         <LockKey size={18} strokeWidth={2} />
                                     </div>
                                     <input
                                         type={showPassword ?"text" :"password"}
                                         value={password}
                                         onChange={handlePasswordChange}
-                                        className="w-full pl-11 pr-11 py-3.5 bg-[#F9FAFB] border border-[#E5E7EB] focus:bg-white focus:border-slate-400 focus:ring-2 focus:ring-[#E8A317]/20 focus:border-[#E8A317] text-[#1A1A1A] font-semibold transition-all outline-none placeholder:text-slate-300 placeholder:font-normal"
+                                        className="w-full pl-11 pr-11 py-3.5 bg-app border border-line focus:bg-surface focus:border-line-strong focus:ring-2 focus:ring-[#E8A317]/20 focus:border-[#E8A317] text-ink font-semibold transition-all outline-none placeholder:text-ink-muted placeholder:font-normal"
                                         placeholder="••••••••"
                                         required
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-1 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#374151] min-w-[44px] min-h-[44px] flex items-center justify-center transition-all"
+                                        className="absolute right-1 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-muted min-w-[44px] min-h-[44px] flex items-center justify-center transition-all"
                                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     >
                                         {showPassword ? <EyeSlash size={16} strokeWidth={2} /> : <Eye size={16} strokeWidth={2} />}
@@ -215,7 +215,7 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
                                             <div
                                                 key={i}
                                                 className={`h-1 flex-1 rounded-full transition-all duration-300 ${passStrength >= i
-                                                    ? (passStrength < 3 ?'bg-[#E8A317]' :'bg-[#0B4F6C]')
+                                                    ? (passStrength < 3 ?'bg-[#E8A317]' :'bg-primary')
                                                     :''
                                                     }`}
                                             />
@@ -230,7 +230,7 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
                         <motion.div
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="p-4 rounded-2xl  text-[#1A1A1A] text-sm font-bold flex items-center gap-3"
+                            className="p-4 rounded-2xl  text-ink text-sm font-bold flex items-center gap-3"
                         >
                             <span className="w-2 h-2 rounded-full bg-red-600 shrink-0" /> {error}
                         </motion.div>
@@ -254,11 +254,11 @@ const Auth = ({ isModal = false, onClose, initialIsSignUp = false }) => {
 
                 {/* Footer Toggle */}
                 <div className="mt-6 text-left">
-                    <p className="text-[#475569] font-medium text-sm">
+                    <p className="text-ink-muted font-medium text-sm">
                         {isSignUp ?'Already have an account?' :"Don't have an account?"}
                         <button
                             onClick={() => { setIsSignUp(!isSignUp); setError(''); }}
-                            className="ml-1 min-h-11 px-2 inline-flex items-center font-semibold text-[#0B4F6C] hover:underline transition-colors"
+                            className="ml-1 min-h-11 px-2 inline-flex items-center font-semibold text-primary-ink hover:underline transition-colors"
                         >
                             {isSignUp ?'Log in' :'Sign up'}
                         </button>

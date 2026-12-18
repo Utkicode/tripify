@@ -20,7 +20,7 @@ const Insights = ({ days }) => {
 
     return (
         <div className="grid grid-cols-1 gap-4">
-            <div className="bg-[#FFFFFF] p-4 rounded-xl border border-[#E2E8F0] h-80">
+            <div className="bg-surface p-4 rounded-xl border border-line h-80">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={getDailyData()} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -36,7 +36,7 @@ const Insights = ({ days }) => {
                     </BarChart>
                 </ResponsiveContainer>
             </div>
-            <div className="bg-[#FFFFFF] p-4 rounded-xl border border-[#E2E8F0] h-72">
+            <div className="bg-surface p-4 rounded-xl border border-line h-72">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <Pie data={getCategoryData()} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
