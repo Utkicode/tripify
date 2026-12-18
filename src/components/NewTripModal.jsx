@@ -1,10 +1,44 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Calendar, CurrencyInr, Users, X, SpinnerGap, Sparkle } from '@phosphor-icons/react';
-import { collection, addDoc, doc, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, doc, updateDoc, getDocs, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase';
 import { appId } from '../constants';
-import { plannerService } from '../services/plannerService';
+
+const getLocalTodayString = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+const buildDaysForDateRange = (startDate, endDate) => {
+    const [sy, sm, sd] = startDate.split('-').map(Number);
+    const [ey, em, ed] = endDate.split('-').map(Number);
+    const startMs = Date.UTC(sy, sm - 1, sd);
+    const endMs = Date.UTC(ey, em - 1, ed);
+    const oneDayMs = 24 * 60 * 60 * 1000;
+    const totalDays = Math.floor((endMs - startMs) / oneDayMs) + 1;
+
+    if (totalDays < 1 || totalDays > 365) {
+        throw new Error('Trip duration must be between 1 and 365 days.');
+    }
+
+    const baseTime = Date.now();
+    return Array.from({ length: totalDays }, (_, index) => {
+        const d = new Date(startMs + index * oneDayMs);
+        const yyyy = d.getUTCFullYear();
+        const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(d.getUTCDate()).padStart(2, '0');
+        return {
+            id: baseTime + index,
+            date: `${yyyy}-${mm}-${dd}`,
+            dayName: `Day ${index + 1}`,
+            items: []
+        };
+    });
+};
 
 const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, setTargetTab }) => {
     const [destination, setDestination] = useState('');
@@ -14,12 +48,31 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
     const [travelerCount, setTravelerCount] = useState('1');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const todayStr = getLocalTodayString();
+
+    const handleStartDateChange = (value) => {
+        setStartDate(value);
+        if (endDate && value && endDate < value) {
+            setEndDate('');
+        }
+        if (error) setError('');
+    };
+
+    const handleEndDateChange = (value) => {
+        if (startDate && value && value < startDate) {
+            setError('End date cannot be before start date.');
+            return;
+        }
+        setEndDate(value);
+        if (error) setError('');
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
 
-        if (!destination.trim()) {
+        const trimmedDestination = destination.trim();
+        if (!trimmedDestination) {
             setError('Please enter a destination.');
             return;
         }
@@ -27,34 +80,32 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
             setError('Please select both start and end dates.');
             return;
         }
-        if (new Date(startDate) > new Date(endDate)) {
-            setError('Start date cannot be after end date.');
+        if (endDate < startDate) {
+            setError('End date cannot be before start date.');
             return;
         }
 
         setIsLoading(true);
 
         try {
-            // 1. Generate Itinerary
-            const data = await plannerService.generateItinerary({
-                destination,
-                start_date: startDate,
-                end_date: endDate,
-                budget,
-                traveler_count: travelerCount
-            });
-
+            const dayEntries = buildDaysForDateRange(startDate, endDate);
+            const numericBudget = Number(budget) || 0;
+            const numericTravelers = Number(travelerCount) || 1;
+            const now = Date.now();
             let targetTripId = tripId;
 
-            // 2. If creating a new trip, insert it first
             if (!targetTripId) {
                 const newTrip = {
-                    tripName: destination ? `${destination} Trip` : 'New Trip',
-                    createdAt: Date.now(),
-                    updatedAt: Date.now(),
-                    days: [], // Start empty, will be populated next
-                    travelers: [{ id: user.uid, name: user.displayName || 'You', email: user.email }],
-                    travelerCount: Number(travelerCount) || 1,
+                    tripName: `${trimmedDestination} Trip`,
+                    destination: trimmedDestination,
+                    startDate,
+                    endDate,
+                    budget: numericBudget,
+                    dayCount: dayEntries.length,
+                    createdAt: now,
+                    updatedAt: now,
+                    travelers: [{ id: user.uid, name: user.displayName || 'You', email: user.email || '' }],
+                    travelerCount: numericTravelers,
                     totalCost: 0,
                     ownerId: user.uid,
                     collaborators: [user.uid]
@@ -63,37 +114,47 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                 const docRef = await addDoc(collection(db, 'artifacts', appId, 'trips'), newTrip);
                 targetTripId = docRef.id;
 
-                // Log local creation notification
+                const daysBatch = writeBatch(db);
+                dayEntries.forEach((dayObj) => {
+                    const dayRef = doc(db, 'artifacts', appId, 'trips', targetTripId, 'days', String(dayObj.id));
+                    daysBatch.set(dayRef, dayObj);
+                });
+                await daysBatch.commit();
+
                 await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'notifications'), {
                     type: 'create',
-                    message: `Created a new trip to ${destination}`,
+                    message: `Created a new trip to ${trimmedDestination}`,
                     user: user.displayName || 'User',
-                    timestamp: Date.now(),
+                    timestamp: now,
                     read: false
                 });
             } else {
-                // If updating existing trip, update traveler count
+                const daysColRef = collection(db, 'artifacts', appId, 'trips', targetTripId, 'days');
+                const existingDaysSnap = await getDocs(daysColRef);
+                const batch = writeBatch(db);
+                existingDaysSnap.docs.forEach((dayDoc) => batch.delete(dayDoc.ref));
+                dayEntries.forEach((dayObj) => {
+                    const dayRef = doc(daysColRef, String(dayObj.id));
+                    batch.set(dayRef, dayObj);
+                });
+                await batch.commit();
+
                 const tripRef = doc(db, 'artifacts', appId, 'trips', targetTripId);
                 await updateDoc(tripRef, {
-                    travelerCount: Number(travelerCount) || 1
+                    tripName: `${trimmedDestination} Trip`,
+                    destination: trimmedDestination,
+                    startDate,
+                    endDate,
+                    budget: numericBudget,
+                    dayCount: dayEntries.length,
+                    travelerCount: numericTravelers,
+                    updatedAt: now
                 });
             }
 
-            // 3. Persist the generated itinerary
-            await plannerService.persistItinerary(
-                targetTripId,
-                destination,
-                startDate,
-                endDate,
-                budget,
-                data.draft
-            );
-
-            // 4. Redirect user to populated itinerary view
             setTargetTab('itinerary');
             setCurrentTripId(targetTripId);
-            
-            // Clean up state
+
             setDestination('');
             setStartDate('');
             setEndDate('');
@@ -101,8 +162,8 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
             setTravelerCount('1');
             onClose();
         } catch (err) {
-            console.error("Failed to plan trip:", err);
-            setError(err.message || 'An unexpected error occurred while generating the itinerary.');
+            console.error("Failed to create trip:", err);
+            setError(err.message || 'An unexpected error occurred while creating the trip.');
         } finally {
             setIsLoading(false);
         }
@@ -146,7 +207,7 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                 <h3 className="text-2xl font-black text-slate-900 tracking-tight">
                                     {tripId ? 'Plan Your Itinerary' : 'Plan a New Adventure'}
                                 </h3>
-                                <p className="text-sm text-slate-500 font-semibold">One-shot AI itinerary draft generator</p>
+                                <p className="text-sm text-slate-500 font-semibold">Set your destination, dates, and budget</p>
                             </div>
                         </div>
 
@@ -185,7 +246,7 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                             required
                                             disabled={isLoading}
                                             value={startDate}
-                                            onChange={(e) => setStartDate(e.target.value)}
+                                            onChange={(e) => handleStartDateChange(e.target.value)}
                                             className="w-full pl-12 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 focus:border-[#FF6B35] focus:bg-white rounded-2xl outline-none font-bold text-slate-800 placeholder:text-slate-400 transition-all focus:ring-0 text-sm"
                                         />
                                     </div>
@@ -198,8 +259,9 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                             type="date"
                                             required
                                             disabled={isLoading}
+                                            min={startDate || todayStr}
                                             value={endDate}
-                                            onChange={(e) => setEndDate(e.target.value)}
+                                            onChange={(e) => handleEndDateChange(e.target.value)}
                                             className="w-full pl-12 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 focus:border-[#FF6B35] focus:bg-white rounded-2xl outline-none font-bold text-slate-800 placeholder:text-slate-400 transition-all focus:ring-0 text-sm"
                                         />
                                     </div>
@@ -261,12 +323,12 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                     {isLoading ? (
                                         <>
                                             <SpinnerGap size={18} className="animate-spin text-white" />
-                                            <span>Drafting Itinerary...</span>
+                                            <span>Creating Trip...</span>
                                         </>
                                     ) : (
                                         <>
                                             <Sparkle size={18} weight="fill" className="text-amber-400" />
-                                            <span>Generate Itinerary</span>
+                                            <span>{tripId ? 'Save Trip Details' : 'Create Trip'}</span>
                                         </>
                                     )}
                                 </button>
@@ -283,9 +345,9 @@ const NewTripModal = ({ isOpen, onClose, tripId = null, user, setCurrentTripId, 
                                 >
                                     <Sparkle size={48} weight="fill" />
                                 </motion.div>
-                                <h4 className="text-lg font-black text-slate-950">Generating your custom AI itinerary...</h4>
+                                <h4 className="text-lg font-black text-slate-950">Setting up your trip...</h4>
                                 <p className="text-xs text-slate-500 max-w-xs mt-2 leading-relaxed">
-                                    We are structuring your day-by-day plans, mapping activity categories, and estimating costs.
+                                    Creating your day-by-day workspace so you can plan activities and track expenses.
                                 </p>
                             </div>
                         )}

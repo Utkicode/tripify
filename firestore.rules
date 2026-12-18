@@ -63,16 +63,18 @@ service cloud.firestore {
                     && request.resource.data.ownerId == request.auth.uid
                     && request.resource.data.collaborators.hasAll([request.auth.uid])
                     && request.resource.data.keys().hasOnly([
-                        'ownerId', 'collaborators', 'name', 'description',
+                        'ownerId', 'collaborators', 'tripName', 'name', 'description',
                         'startDate', 'endDate', 'destination', 'budget',
                         'currency', 'totalCost', 'createdAt', 'updatedAt',
-                        'isCompleted'
+                        'isCompleted', 'days', 'travelers', 'travelerCount',
+                        'dayCount', 'imageUrl', 'destinationBlurb'
                       ])
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() > 0
-                    && request.resource.data.name.size() <= 200
-                    && (request.resource.data.budget == null || (request.resource.data.budget is number && request.resource.data.budget >= 0))
-                    && (request.resource.data.destination == null || (request.resource.data.destination is string && request.resource.data.destination.size() <= 200));
+                    && (
+                      ('tripName' in request.resource.data && request.resource.data.tripName is string && request.resource.data.tripName.size() > 0 && request.resource.data.tripName.size() <= 200)
+                      || ('name' in request.resource.data && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 200)
+                    )
+                    && (!('budget' in request.resource.data) || request.resource.data.budget == null || (request.resource.data.budget is number && request.resource.data.budget >= 0))
+                    && (!('destination' in request.resource.data) || request.resource.data.destination == null || (request.resource.data.destination is string && request.resource.data.destination.size() <= 200));
 
       // Read: Collaborator
       allow read: if isCollaborator(resource.data);
