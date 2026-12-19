@@ -5,30 +5,50 @@ import { collection, addDoc } from "firebase/firestore";
 import { db } from '../firebase';
 import { appId } from '../constants';
 import { logError } from '../utils/logger.js';
+import { suggestBugSeverity } from '../utils/bugSeverity.js';
+
+const CATEGORIES = [
+    { id: 'bug', label: 'Bug' },
+    { id: 'feature', label: 'Feature' },
+    { id: 'ux', label: 'UX' },
+    { id: 'other', label: 'Other' },
+];
 
 const FeedbackModal = ({ isOpen, onClose, user }) => {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
+    const [category, setCategory] = useState('bug');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [errorMsg, setErrorMsg] = useState('');
 
     if (!isOpen) return null;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
+        setErrorMsg('');
 
         try {
-            await addDoc(collection(db, 'feedback'), {
+            const trimmedTitle = title.trim();
+            const trimmedDescription = description.trim();
+            const { severity } = suggestBugSeverity(trimmedTitle, trimmedDescription, category);
+
+            const payload = {
                 appId: appId,
-                title,
-                description,
+                title: trimmedTitle,
+                description: trimmedDescription,
+                category,
+                severity,
+                severitySource: 'auto',
                 userEmail: user?.email || 'anonymous',
                 userId: user?.uid || 'anonymous',
                 timestamp: Date.now(),
                 status: 'new',
-                userAgent: navigator.userAgent
-            });
+                userAgent: navigator.userAgent.slice(0, 500)
+            };
+
+            await addDoc(collection(db, 'feedback'), payload);
 
             setIsSuccess(true);
 
@@ -37,11 +57,12 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
                 setIsSuccess(false);
                 setTitle('');
                 setDescription('');
-            }, 3000);
+                setCategory('bug');
+            }, 2500);
 
         } catch (error) {
             logError("Error submitting feedback:", error);
-            alert("Failed to send feedback. Please try again.");
+            setErrorMsg("Failed to send feedback. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
@@ -94,13 +115,33 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
 
                                 <form onSubmit={handleSubmit} className="p-5 space-y-4">
                                     <div className="space-y-1.5">
+                                        <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Type</label>
+                                        <div className="grid grid-cols-4 gap-1.5">
+                                            {CATEGORIES.map((item) => (
+                                                <button
+                                                    key={item.id}
+                                                    type="button"
+                                                    onClick={() => setCategory(item.id)}
+                                                    className={`min-h-10 rounded-lg border text-xs font-semibold transition-colors ${
+                                                        category === item.id
+                                                            ? 'bg-primary text-white border-primary'
+                                                            : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
+                                                    }`}
+                                                >
+                                                    {item.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-1.5">
                                         <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Subject</label>
                                         <input
                                             type="text"
                                             required
                                             value={title}
                                             onChange={(e) => setTitle(e.target.value)}
-                                            placeholder="Found a bug in..."
+                                            placeholder={category === 'bug' ? 'Found a bug in...' : 'Share your idea...'}
                                             className="w-full min-h-11 px-3.5 py-2.5 rounded-lg bg-surface-soft border border-line focus:bg-surface focus:border-primary outline-none transition-colors text-base font-medium text-ink placeholder:text-ink-muted"
                                             maxLength={200}
                                         />
@@ -113,11 +154,17 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
                                             rows={4}
                                             value={description}
                                             onChange={(e) => setDescription(e.target.value)}
-                                            placeholder="Tell us what happened..."
+                                            placeholder={category === 'bug' ? 'Steps to reproduce and what happened...' : 'Tell us more...'}
                                             className="w-full px-3.5 py-2.5 rounded-lg bg-surface-soft border border-line focus:bg-surface focus:border-primary outline-none transition-colors resize-none text-base font-medium text-ink placeholder:text-ink-muted leading-relaxed"
                                             maxLength={2000}
                                         />
                                     </div>
+
+                                    {errorMsg && (
+                                        <div className="rounded-lg border border-line bg-surface-soft px-3 py-2 text-xs font-medium text-danger-ink">
+                                            {errorMsg}
+                                        </div>
+                                    )}
 
                                     <button
                                         type="submit"

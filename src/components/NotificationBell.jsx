@@ -1,11 +1,24 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Bell } from 'lucide-react';
-import { collection, query, where, onSnapshot, orderBy, limit, collectionGroup } from "firebase/firestore";
+import { collection, query, onSnapshot, orderBy, limit } from "firebase/firestore";
 import { db } from '../firebase';
 import { appId } from '../constants';
-import { subscribeToNotifications, markAllAsRead } from '../services/notificationService';
+import {
+    subscribeToNotifications,
+    markAllAsRead,
+    markAsRead,
+    getNotificationTimestampMs
+} from '../services/notificationService';
 import ActivityFeed from './ActivityFeed';
 import { AnimatePresence } from 'motion/react';
+
+const getLastReadStorageKey = (uid) => (uid ? `tripify_last_read_time_${uid}` : 'tripify_last_read_time');
+
+const readStoredLastRead = (uid) => {
+    const perUserRaw = localStorage.getItem(getLastReadStorageKey(uid));
+    if (perUserRaw !== null) return Number(perUserRaw) || 0;
+    return Number(localStorage.getItem('tripify_last_read_time') || 0) || 0;
+};
 
 const NotificationBell = ({ user, tripId, setCurrentTripId, setCurrentView }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -13,7 +26,12 @@ const NotificationBell = ({ user, tripId, setCurrentTripId, setCurrentView }) =>
     const [activities, setActivities] = useState([]); // Trip activities
     const [notifications, setNotifications] = useState([]); // User notifications (Invites)
     const [mergedFeed, setMergedFeed] = useState([]);
+    const [lastReadTime, setLastReadTime] = useState(() => readStoredLastRead(user?.uid));
     const bellRef = useRef(null);
+
+    useEffect(() => {
+        setLastReadTime(readStoredLastRead(user?.uid));
+    }, [user?.uid]);
 
     // Close on click outside
     useEffect(() => {
@@ -94,38 +112,52 @@ const NotificationBell = ({ user, tripId, setCurrentTripId, setCurrentView }) =>
         }));
 
         const allItems = [...activities, ...normalizedNotifications].sort((a, b) => {
-            const tA = a.timestamp?.toMillis ? a.timestamp.toMillis() : (a.timestamp || 0);
-            const tB = b.timestamp?.toMillis ? b.timestamp.toMillis() : (b.timestamp || 0);
-            return tB - tA; // Descending
+            return getNotificationTimestampMs(b.timestamp) - getNotificationTimestampMs(a.timestamp); // Descending
         });
 
         setMergedFeed(allItems);
 
-        if (!isOpen) {
-            const lastReadStr = localStorage.getItem('tripify_last_read_time');
-            const lastRead = lastReadStr ? Number(lastReadStr) : 0;
+        // Unread Activities (exclude user's own actions to avoid self-notification noise)
+        const unreadActivitiesCount = activities.filter(
+            a => a.performedBy !== user?.uid && getNotificationTimestampMs(a.timestamp) > lastReadTime
+        ).length;
 
-            // Unread Activities (Timestamp based)
-            const unreadActivitiesCount = activities.filter(a => (a.timestamp || 0) > lastRead).length;
+        // Unread Notifications (Boolean based)
+        const unreadNotificationsCount = notifications.filter(n => !n.read).length;
 
-            // Unread Notifications (Boolean based)
-            const unreadNotificationsCount = notifications.filter(n => !n.read).length;
+        setUnreadCount(unreadActivitiesCount + unreadNotificationsCount);
+    }, [activities, notifications, lastReadTime, user?.uid]);
 
-            setUnreadCount(unreadActivitiesCount + unreadNotificationsCount);
+    const handleMarkAllAsRead = useCallback(() => {
+        const maxActivityTs = activities.reduce(
+            (max, a) => Math.max(max, getNotificationTimestampMs(a.timestamp)),
+            0
+        );
+        const nextLastRead = Math.max(Date.now(), maxActivityTs);
+        setLastReadTime(nextLastRead);
+        localStorage.setItem(getLastReadStorageKey(user?.uid), nextLastRead.toString());
+
+        const unreadIds = notifications.filter(n => !n.read).map(n => n.id);
+        setNotifications(prev => prev.map(n => (n.read ? n : { ...n, read: true })));
+        setUnreadCount(0);
+
+        if (user?.uid) {
+            markAllAsRead(user.uid, unreadIds);
         }
-    }, [activities, notifications, isOpen]);
+    }, [activities, notifications, user?.uid]);
+
+    const handleItemClick = useCallback((item) => {
+        if (item?.isNotification && !item.read && user?.uid) {
+            setNotifications(prev => prev.map(n => (n.id === item.id ? { ...n, read: true } : n)));
+            markAsRead(user.uid, item.id);
+        }
+    }, [user?.uid]);
 
     const handleToggle = () => {
-        setIsOpen(!isOpen);
-        if (!isOpen) {
-            // Opening: Mark all as read
-            setUnreadCount(0);
-            localStorage.setItem('tripify_last_read_time', Date.now().toString());
-
-            // Mark server-side notifications as read
-            if (user) {
-                markAllAsRead(user.uid);
-            }
+        const opening = !isOpen;
+        setIsOpen(opening);
+        if (opening) {
+            handleMarkAllAsRead();
         }
     };
 
@@ -148,6 +180,9 @@ const NotificationBell = ({ user, tripId, setCurrentTripId, setCurrentView }) =>
                 {isOpen && (
                     <ActivityFeed
                         activities={mergedFeed}
+                        unreadCount={unreadCount}
+                        onMarkAllAsRead={handleMarkAllAsRead}
+                        onItemClick={handleItemClick}
                         setCurrentTripId={setCurrentTripId}
                         setCurrentView={setCurrentView}
                         onClose={() => setIsOpen(false)}

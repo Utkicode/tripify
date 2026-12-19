@@ -1,12 +1,22 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { CheckCircle, Plus, Trash2, Pencil, FileText, UserPlus } from 'lucide-react';
+import { CheckCircle, Plus, Trash2, Pencil, FileText, UserPlus, Check } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { getNotificationTimestampMs } from '../services/notificationService';
 
-const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose }) => {
+const ActivityFeed = ({
+    activities,
+    unreadCount = 0,
+    onMarkAllAsRead,
+    onItemClick,
+    setCurrentTripId,
+    setCurrentView,
+    onClose
+}) => {
     const [filter, setFilter] = useState('All');
 
     const handleActivityClick = (activity) => {
+        onItemClick?.(activity);
         if (activity.tripId) {
             if (setCurrentTripId && setCurrentView) {
                 setCurrentTripId(activity.tripId);
@@ -18,7 +28,8 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
 
     const filteredActivities = activities.filter(activity => {
         if (filter === 'All') return true;
-        const activityDate = activity.timestamp;
+        const activityDate = getNotificationTimestampMs(activity.timestamp);
+        if (!activityDate) return false;
         const now = Date.now();
         const oneDay = 24 * 60 * 60 * 1000;
 
@@ -34,7 +45,9 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
             case 'delete': return <Trash2 size={14} strokeWidth={1.75} className="text-danger-ink" />;
             case 'edit': return <Pencil size={14} strokeWidth={1.75} className="text-ink" />;
             case 'file': return <FileText size={14} strokeWidth={1.75} className="text-primary-ink" />;
-            case 'trip_invite': return <UserPlus size={14} strokeWidth={1.75} className="text-primary-ink" />;
+            case 'trip_invite':
+            case 'invite':
+                return <UserPlus size={14} strokeWidth={1.75} className="text-primary-ink" />;
             default: return <CheckCircle size={14} strokeWidth={1.75} className="text-primary-ink" />;
         }
     };
@@ -49,11 +62,30 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
         >
             <div className="max-w-md mx-auto bg-surface rounded-xl border border-line overflow-hidden text-left">
                 <div className="p-4 border-b border-line">
-                    <div className="flex justify-between items-center mb-3">
-                        <h3 className="font-bold text-sm text-ink tracking-tight">Activity</h3>
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted tabular-nums">
-                            {filteredActivities.length} items
-                        </span>
+                    <div className="flex justify-between items-center gap-2 mb-3">
+                        <div className="flex items-center gap-2">
+                            <h3 className="font-bold text-sm text-ink tracking-tight">Activity</h3>
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted tabular-nums">
+                                {filteredActivities.length} items
+                            </span>
+                        </div>
+                        {activities.length > 0 && onMarkAllAsRead && (
+                            unreadCount > 0 ? (
+                                <button
+                                    type="button"
+                                    onClick={onMarkAllAsRead}
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary-ink hover:underline py-1 px-1.5 rounded"
+                                >
+                                    <Check size={13} strokeWidth={2} />
+                                    Mark all as read
+                                </button>
+                            ) : (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
+                                    <Check size={12} strokeWidth={2} />
+                                    All read
+                                </span>
+                            )
+                        )}
                     </div>
 
                     <div className="flex flex-wrap gap-1.5">
@@ -98,7 +130,10 @@ const ActivityFeed = ({ activities, setCurrentTripId, setCurrentView, onClose })
                                         <span className="font-semibold">{activity.userName || activity.user || 'Someone'}</span> {activity.text || activity.message}
                                     </p>
                                     <p className="text-[11px] uppercase tracking-wider font-medium text-ink-muted mt-1 tabular-nums">
-                                        {activity.timestamp ? formatDistanceToNow(activity.timestamp, { addSuffix: true }) : 'Just now'}
+                                        {(() => {
+                                            const tsMs = getNotificationTimestampMs(activity.timestamp);
+                                            return tsMs ? formatDistanceToNow(tsMs, { addSuffix: true }) : 'Just now';
+                                        })()}
                                     </p>
                                 </div>
                             </div>

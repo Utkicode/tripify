@@ -1,7 +1,13 @@
 import React from 'react';
 import { motion } from 'motion/react';
 
-const TripAccessDenied = ({ onGoToTrips }) => {
+const TripAccessDenied = ({
+  onGoToTrips,
+  eyebrow = 'Trip Unavailable',
+  title = 'This trip does not exist',
+  description = 'It may have been deleted or is no longer available.',
+  buttonLabel = 'Go to My Trips',
+}) => {
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -11,15 +17,15 @@ const TripAccessDenied = ({ onGoToTrips }) => {
     >
       <div className="text-left max-w-md w-full border-y border-line py-6">
         <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted mb-1">
-          Restricted
+          {eyebrow}
         </p>
-        <h2 className="text-xl font-bold text-ink tracking-tight">Access Denied</h2>
-        <p className="text-ink-muted mt-2 text-sm">You don&apos;t have access to this trip.</p>
+        <h2 className="text-xl font-bold text-ink tracking-tight">{title}</h2>
+        <p className="text-ink-muted mt-2 text-sm">{description}</p>
         <button
           onClick={onGoToTrips}
           className="btn-primary mt-4 min-h-11 px-5 py-2.5 rounded-lg text-sm"
         >
-          Go to My Trips
+          {buttonLabel}
         </button>
       </div>
     </motion.div>

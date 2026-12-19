@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from '../firebase';
 import { profileService } from '../services/profileService';
+import { checkUserBlocked } from '../services/adminService';
 
 const ProfileContext = createContext();
 
@@ -10,6 +11,8 @@ export const useProfile = () => useContext(ProfileContext);
 export const ProfileProvider = ({ children }) => {
     const [user, setUser] = useState(null); // Auth user
     const [profile, setProfile] = useState(null); // Firestore profile data
+    const [isBlocked, setIsBlocked] = useState(false);
+    const [blockedReason, setBlockedReason] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -88,6 +91,18 @@ export const ProfileProvider = ({ children }) => {
                 setLoading(true);
                 setUser(currentUser);
                 try {
+                    // Check if account is suspended or removed by an admin
+                    const blockState = await checkUserBlocked(currentUser.uid);
+                    if (blockState.blocked) {
+                        setIsBlocked(true);
+                        setBlockedReason(blockState.reason || '');
+                        setProfile(null);
+                        setLoading(false);
+                        return;
+                    }
+                    setIsBlocked(false);
+                    setBlockedReason('');
+
                     // Ensure profile exists (migration/init)
                     let userProfile = await profileService.ensureProfileExists(currentUser.uid, currentUser);
 
@@ -141,6 +156,8 @@ export const ProfileProvider = ({ children }) => {
             } else {
                 setUser(null);
                 setProfile(null);
+                setIsBlocked(false);
+                setBlockedReason('');
                 setLoading(false);
             }
         });
@@ -153,6 +170,8 @@ export const ProfileProvider = ({ children }) => {
         profile,
         loading,
         error,
+        isBlocked,
+        blockedReason,
         updateProfile,
         refreshProfile,
         isProfileComplete: Boolean(

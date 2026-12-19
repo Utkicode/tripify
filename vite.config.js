@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
-        name: 'Tripify',
-        short_name: 'Tripify',
-        description: 'Your Smart Travel Assistant',
+        name: 'Travel CFO',
+        short_name: 'Travel CFO',
+        description: 'Plan smarter. Spend in control.',
         theme_color: '#ffffff',
         icons: [
           {
@@ -86,4 +86,4 @@ export default defineConfig({
       }
     }
   }
-})
+})

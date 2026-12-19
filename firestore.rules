@@ -29,6 +29,28 @@ service cloud.firestore {
       return isAuthenticated() && (request.auth.uid in tripData.collaborators);
     }
 
+    // Check if the user has admin privileges (custom claim OR admin/{uid} doc with role 'admin')
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.admin == true
+        || (
+          exists(/databases/$(database)/documents/admin/$(request.auth.uid))
+          && (
+            !('role' in get(/databases/$(database)/documents/admin/$(request.auth.uid)).data)
+            || get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.role == 'admin'
+          )
+        )
+      );
+    }
+
+    // Check if the user has developer privileges (custom claim OR developers/{uid} doc)
+    function isDeveloper() {
+      return isAuthenticated() && (
+        request.auth.token.developer == true
+        || exists(/databases/$(database)/documents/developers/$(request.auth.uid))
+      );
+    }
+
     // Check if the parent trip is active (not completed)
     function isTripActive(appId, tripId) {
       let tripData = get(/databases/$(database)/documents/artifacts/$(appId)/trips/$(tripId)).data;
@@ -37,20 +59,50 @@ service cloud.firestore {
 
     // --- Rules ---
 
+    // 0. Admin & Developer Roles & Moderation
+    match /admin/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if false; // Managed only via Firebase Console or Admin SDK
+    }
+
+    match /developers/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /blockedUsers/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        || (
+          isDeveloper()
+          && request.resource.data.adminUid == request.auth.uid
+          && request.resource.data.action == 'feedback.dev_updated'
+        );
+      allow update, delete: if false; // Immutable audit trail
+    }
+
+    // Email notification queue (compatible with Firebase Trigger Email extension)
+    match /mail/{mailId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
     // 1. User Profiles
     // Path: artifacts/{appId}/users/{userId}
     match /artifacts/{appId}/users/{userId} {
-      // Read: Authenticated users can read profiles (to find people to invite)
-      // We might want to restrict this further later (e.g. strict ID lookup only), 
-      // but for "Searching" users, open read for auth users is common.
-      allow read: if isOwner(userId);
+      // Read: Owner or Admin
+      allow read: if isOwner(userId) || isAdmin();
       
-      // Write: Only the owner can edit their profile
-      allow write: if isOwner(userId);
+      // Write: Owner or Admin
+      allow write: if isOwner(userId) || isAdmin();
       
       // Sub-collections (notifications, etc)
       match /notifications/{notificationId} {
-        allow read, write: if isOwner(userId);
+        allow read, write: if isOwner(userId) || isAdmin();
       }
     }
 
@@ -76,39 +128,43 @@ service cloud.firestore {
                     && (!('budget' in request.resource.data) || request.resource.data.budget == null || (request.resource.data.budget is number && request.resource.data.budget >= 0))
                     && (!('destination' in request.resource.data) || request.resource.data.destination == null || (request.resource.data.destination is string && request.resource.data.destination.size() <= 200));
 
-      // Read: Collaborator
-      allow read: if isCollaborator(resource.data);
+      // Read: Collaborator or Admin
+      allow read: if isCollaborator(resource.data) || isAdmin();
 
-      // Update: Collaborator AND either the trip is active, OR it is the owner reopening it
-      allow update: if isCollaborator(resource.data)
-                    && (
-                      (!('isCompleted' in resource.data) || resource.data.isCompleted != true)
-                      || (request.resource.data.isCompleted == false && request.auth.uid == resource.data.ownerId)
-                    );
+      // Update: Collaborator (on active trip or owner reopening) or Admin
+      allow update: if (
+                      isCollaborator(resource.data)
+                      && (
+                        (!('isCompleted' in resource.data) || resource.data.isCompleted != true)
+                        || (request.resource.data.isCompleted == false && request.auth.uid == resource.data.ownerId)
+                      )
+                    ) || isAdmin();
 
-      // Delete: Owner can delete any time; collaborators can only delete active trips
-      allow delete: if isAuthenticated() && (
+      // Delete: Owner, collaborator on active trip, or Admin
+      allow delete: if (isAuthenticated() && (
                       (resource.data.ownerId == request.auth.uid) ||
                       (isCollaborator(resource.data) && (!('isCompleted' in resource.data) || resource.data.isCompleted != true))
-                    );
+                    )) || isAdmin();
       
       // 3. Trip Sub-collections (Days, Activities)
       // Path: artifacts/{appId}/trips/{tripId}/days/{dayId}
       match /days/{dayId} {
         // Inherit access from parent Trip
-        allow read: if isParentTripCollaborator(appId, tripId);
+        allow read: if isParentTripCollaborator(appId, tripId) || isAdmin();
         allow write: if isParentTripCollaborator(appId, tripId) && isTripActive(appId, tripId);
+        allow delete: if isAdmin();
       }
       
       // Path: artifacts/{appId}/trips/{tripId}/activities/{activityId}
       match /activities/{activityId} {
-         allow read: if isParentTripCollaborator(appId, tripId);
+         allow read: if isParentTripCollaborator(appId, tripId) || isAdmin();
          allow write: if isParentTripCollaborator(appId, tripId) && isTripActive(appId, tripId);
+         allow delete: if isAdmin();
       }
 
       // Path: artifacts/{appId}/trips/{tripId}/expenses/{expenseId}
       match /expenses/{expenseId} {
-         allow read: if isParentTripCollaborator(appId, tripId);
+         allow read: if isParentTripCollaborator(appId, tripId) || isAdmin();
          allow write: if isParentTripCollaborator(appId, tripId)
            && isTripActive(appId, tripId)
            && request.resource.data.amount is number
@@ -117,23 +173,46 @@ service cloud.firestore {
            && request.resource.data.category is string
            && request.resource.data.category.size() <= 50
            && request.resource.data.paidBy is string;
+         allow delete: if isAdmin();
       }
     }
-    // 4. Feedback
+    // 4. Feedback & Bug Reports
     // Path: feedback/{feedbackId}
     match /feedback/{feedbackId} {
-      // Allow anyone (even unauthenticated, if needed, or just auth) to create feedback
-      // Since our app supports anonymous feedback via "Report a Bug", let's be permissive strictly for creation.
+      // Allow authenticated users to submit structured bug reports/feedback (plus legacy payload shape)
       allow create: if isAuthenticated()
-        && request.resource.data.keys().hasOnly(['text', 'rating', 'createdAt', 'userId'])
-        && request.resource.data.text is string
-        && request.resource.data.text.size() < 1000
-        && request.resource.data.rating is number
-        && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5; 
-      
-      // Only admins/devs should read/delete (restricted for now, or open if you want to build an admin panel later)
-      allow read, update, delete: if false; 
+        && request.resource.data.keys().hasOnly([
+          'appId', 'title', 'description', 'category', 'severity', 'severitySource',
+          'userEmail', 'userId', 'timestamp', 'status', 'userAgent',
+          'text', 'rating', 'createdAt'
+        ])
+        && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
+        && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200))
+        && (!('description' in request.resource.data) || (request.resource.data.description is string && request.resource.data.description.size() > 0 && request.resource.data.description.size() <= 2000))
+        && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 2000))
+        && (!('rating' in request.resource.data) || (request.resource.data.rating is number && request.resource.data.rating >= 1 && request.resource.data.rating <= 5))
+        && (!('category' in request.resource.data) || request.resource.data.category in ['bug', 'feature', 'ux', 'other'])
+        && (!('severity' in request.resource.data) || request.resource.data.severity in ['low', 'medium', 'high', 'critical'])
+        && (!('severitySource' in request.resource.data) || request.resource.data.severitySource in ['auto', 'user'])
+        && (!('status' in request.resource.data) || request.resource.data.status == 'new')
+        && (!('userEmail' in request.resource.data) || (request.resource.data.userEmail is string && request.resource.data.userEmail.size() <= 254))
+        && (!('userAgent' in request.resource.data) || (request.resource.data.userAgent is string && request.resource.data.userAgent.size() <= 500));
+
+      // Admins can read all; developers can read bugs assigned to them
+      allow read: if isAdmin() || (isDeveloper() && resource.data.assignedTo == request.auth.uid);
+
+      // Admins can update/delete any report; assigned developers can only update status + dev notes
+      allow update: if isAdmin()
+        || (
+          isDeveloper()
+          && resource.data.assignedTo == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'developerNotes', 'fixedAt', 'updatedAt', 'updatedBy'])
+          && request.resource.data.status in ['new', 'in_progress', 'fixed', 'dismissed']
+          && (!('developerNotes' in request.resource.data) || (request.resource.data.developerNotes is string && request.resource.data.developerNotes.size() <= 2000))
+        );
+
+      allow delete: if isAdmin();
     }
   }
 }
