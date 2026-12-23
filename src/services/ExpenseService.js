@@ -48,7 +48,7 @@ export const ExpenseService = {
      * Update an expense
      */
     updateExpense: async (uid, tripId, expenseId, updates) => {
-        const validation = validateExpenseData(updates);
+        const validation = validateExpenseData(updates, { partial: true });
         if (!validation.valid) throw new Error(validation.errors.join('; '));
         try {
             const expenseRef = doc(db, 'artifacts', appId, 'trips', tripId, 'expenses', expenseId);

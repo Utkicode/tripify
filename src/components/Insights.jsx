@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
     Legend, ResponsiveContainer, PieChart, Pie, Cell
@@ -29,7 +29,7 @@ const Insights = ({ days }) => {
                         <Tooltip cursor={{ fill: '#f8fafc' }} />
                         <Legend />
                         <Bar dataKey="Transport" stackId="a" fill="#0F172A" radius={[0, 0, 4, 4]} />
-                        <Bar dataKey="Stay" stackId="a" fill="#0B4F6C" />
+                        <Bar dataKey="Stay" stackId="a" fill="#00355F" />
                         <Bar dataKey="Activity" stackId="a" fill="#F59E0B" />
                         <Bar dataKey="Food" stackId="a" fill="#D97706" />
                         <Bar dataKey="Misc" stackId="a" fill="#64748B" radius={[4, 4, 0, 0]} />

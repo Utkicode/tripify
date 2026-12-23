@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+﻿import React, { useState, useMemo, useEffect } from 'react';
 import {
     Search,
     Download,
@@ -244,7 +244,7 @@ const AdminUsers = ({
     return (
         <div className="space-y-4">
             {/* Firebase Auth Deletion Transparency Banner */}
-            <div className="bg-[#E0F2FE]/60 border border-[#BAE6FD] rounded-xl px-4 py-3 flex items-start gap-2.5 text-xs text-[#0B4F6C]">
+            <div className="bg-[#E0F2FE]/60 border border-[#BAE6FD] rounded-xl px-4 py-3 flex items-start gap-2.5 text-xs text-[#00355F]">
                 <Info size={16} className="shrink-0 mt-0.5" />
                 <div className="leading-relaxed">
                     <strong>How user deletion works:</strong> Deleting a user removes their Firestore profile, notifications, and (optionally) owned trips, and immediately blocks their access via <code className="font-mono">blockedUsers</code>. To also delete their login email from Firebase Authentication, remove their UID in <strong>Firebase Console → Authentication</strong>.
@@ -369,7 +369,7 @@ const AdminUsers = ({
                                                         <div className="text-sm font-semibold text-ink truncate flex items-center gap-1.5">
                                                             {u.displayName}
                                                             {isSelf && (
-                                                                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#E0F2FE] text-[#0B4F6C]">You</span>
+                                                                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#E0F2FE] text-[#00355F]">You</span>
                                                             )}
                                                         </div>
                                                         <div className="text-xs text-ink-muted truncate">{u.email || u.uid}</div>

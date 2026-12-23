@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Sparkles, Check, Lock } from 'lucide-react';
 import { FREE_DAILY_AI_LIMIT } from '../services/proTipsService';
@@ -7,109 +7,120 @@ const ProTipsPlanModal = ({ isOpen, onClose, quota }) => {
     const used = quota?.used ?? 0;
     const remaining = quota?.isPro ? 'Unlimited' : Math.max(0, quota?.remaining ?? FREE_DAILY_AI_LIMIT);
 
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') onClose?.();
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, onClose]);
+
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#0F172A]/40">
+                <div
+                    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-[2px]"
+                    onClick={onClose}
+                >
                     <motion.div
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 16 }}
                         transition={{ duration: 0.16, ease: 'easeOut' }}
-                        className="w-full max-w-md bg-[#FFFFFF] border border-[#E2E8F0] rounded-t-2xl sm:rounded-2xl p-5 text-left space-y-4 max-h-[90vh] overflow-y-auto"
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full max-w-md bg-surface border border-line rounded-t-2xl sm:rounded-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 text-left space-y-4 max-h-[90vh] overflow-y-auto"
                     >
-                        <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
+                        <div className="flex items-start justify-between gap-3 border-b border-line pb-3.5">
                             <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D97706] mb-1">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-ink mb-1">
                                     AI Pro Tips · Freemium
                                 </p>
-                                <h2 className="text-lg font-bold text-[#0F172A] tracking-tight">
+                                <h2 className="text-lg font-bold text-ink tracking-tight">
                                     Daily AI Allowance &amp; Pro Plan
                                 </h2>
                             </div>
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="min-w-11 min-h-11 -mr-2 -mt-2 flex items-center justify-center text-[#475569] hover:text-[#0F172A] rounded-lg"
+                                className="min-w-10 min-h-10 -mr-1.5 -mt-1.5 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-soft rounded-full transition-colors"
                                 aria-label="Close plan details"
                             >
                                 <X size={18} strokeWidth={1.75} />
                             </button>
                         </div>
 
-                        {/* Current Usage Summary */}
-                        <div className="bg-[#F8F9FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-2">
+                        <div className="bg-surface-soft border border-line rounded-xl p-3.5 space-y-2">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="font-semibold text-[#0F172A]">
+                                <span className="font-semibold text-ink">
                                     Current Plan: {quota?.isPro ? 'Pro' : 'Free Tier'}
                                 </span>
-                                <span className="font-mono font-semibold text-[#0B4F6C] tabular-nums">
+                                <span className="font-mono font-semibold text-primary-ink tabular-nums">
                                     {quota?.isPro ? 'Unlimited' : `${remaining} / ${FREE_DAILY_AI_LIMIT} left today`}
                                 </span>
                             </div>
                             {!quota?.isPro && (
-                                <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+                                <div className="w-full h-1.5 bg-surface-muted rounded-full overflow-hidden">
                                     <div
-                                        className="h-full bg-[#0B4F6C] transition-all duration-300"
+                                        className="h-full bg-primary transition-all duration-300 rounded-full"
                                         style={{ width: `${Math.min(100, (used / FREE_DAILY_AI_LIMIT) * 100)}%` }}
                                     />
                                 </div>
                             )}
-                            <p className="text-[11px] text-[#475569] leading-relaxed">
+                            <p className="text-[11px] text-ink-muted leading-relaxed">
                                 Real-time Pro Tips and Tip of the Day are generated by Gemini using your saved preferences and active trips. Cached daily tips never consume extra credits.
                             </p>
                         </div>
 
-                        {/* Tier Comparison */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div className="border border-[#E2E8F0] rounded-xl p-3.5 space-y-2.5 bg-[#FFFFFF]">
+                            <div className="border border-line rounded-xl p-3.5 space-y-2.5 bg-surface">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-[#0F172A]">Free</span>
-                                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569]">
+                                    <span className="text-xs font-bold text-ink">Free</span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-soft text-ink-muted">
                                         Active
                                     </span>
                                 </div>
-                                <p className="text-lg font-bold text-[#0F172A] tabular-nums">₹0</p>
-                                <ul className="space-y-1.5 text-xs text-[#475569]">
+                                <p className="text-lg font-mono font-bold text-ink tabular-nums">₹0</p>
+                                <ul className="space-y-1.5 text-xs text-ink-muted">
                                     <li className="flex items-start gap-1.5">
-                                        <Check size={14} className="text-[#0B4F6C] shrink-0 mt-0.5" />
+                                        <Check size={14} className="text-primary-ink shrink-0 mt-0.5" />
                                         <span>{FREE_DAILY_AI_LIMIT} AI tip refreshes per day</span>
                                     </li>
                                     <li className="flex items-start gap-1.5">
-                                        <Check size={14} className="text-[#0B4F6C] shrink-0 mt-0.5" />
+                                        <Check size={14} className="text-primary-ink shrink-0 mt-0.5" />
                                         <span>Daily cached Tip of the Day</span>
                                     </li>
                                     <li className="flex items-start gap-1.5">
-                                        <Check size={14} className="text-[#0B4F6C] shrink-0 mt-0.5" />
+                                        <Check size={14} className="text-primary-ink shrink-0 mt-0.5" />
                                         <span>Full static Field Guide</span>
                                     </li>
                                 </ul>
                             </div>
 
-                            <div className="border border-[#0B4F6C] rounded-xl p-3.5 space-y-2.5 bg-[#F8F9FA]">
+                            <div className="border border-primary rounded-xl p-3.5 space-y-2.5 bg-primary-soft/40">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-[#0F172A] inline-flex items-center gap-1">
-                                        <Sparkles size={13} className="text-[#D97706]" />
+                                    <span className="text-xs font-bold text-ink inline-flex items-center gap-1">
+                                        <Sparkles size={13} className="text-gold-ink" />
                                         Pro
                                     </span>
-                                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0B4F6C] text-white">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-white">
                                         Coming Soon
                                     </span>
                                 </div>
-                                <p className="text-lg font-bold text-[#0F172A] tabular-nums">
+                                <p className="text-lg font-mono font-bold text-ink tabular-nums">
                                     Unlimited
                                 </p>
-                                <ul className="space-y-1.5 text-xs text-[#475569]">
+                                <ul className="space-y-1.5 text-xs text-ink-muted">
                                     <li className="flex items-start gap-1.5">
-                                        <Check size={14} className="text-[#0B4F6C] shrink-0 mt-0.5" />
+                                        <Check size={14} className="text-primary-ink shrink-0 mt-0.5" />
                                         <span>Unlimited daily AI refreshes</span>
                                     </li>
                                     <li className="flex items-start gap-1.5">
-                                        <Check size={14} className="text-[#0B4F6C] shrink-0 mt-0.5" />
+                                        <Check size={14} className="text-primary-ink shrink-0 mt-0.5" />
                                         <span>Per-trip &amp; multi-trip deep audits</span>
                                     </li>
                                     <li className="flex items-start gap-1.5">
-                                        <Check size={14} className="text-[#0B4F6C] shrink-0 mt-0.5" />
+                                        <Check size={14} className="text-primary-ink shrink-0 mt-0.5" />
                                         <span>Live weather + budget alerts</span>
                                     </li>
                                 </ul>
@@ -117,15 +128,11 @@ const ProTipsPlanModal = ({ isOpen, onClose, quota }) => {
                         </div>
 
                         <div className="pt-1 flex items-center justify-between gap-3">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#475569]">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
                                 <Lock size={12} />
                                 Free quota resets daily at midnight
                             </span>
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="btn-primary min-h-11 px-4 py-2 rounded-lg text-xs"
-                            >
+                            <button type="button" onClick={onClose} className="btn-primary min-h-10 px-5 py-2 text-xs">
                                 Got it
                             </button>
                         </div>

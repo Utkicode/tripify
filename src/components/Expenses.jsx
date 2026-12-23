@@ -263,12 +263,12 @@ const Expenses = ({
                         )}
                     </div>
 
-                    <div className="flex bg-surface-soft border border-line rounded-lg p-1 gap-1">
+                    <div className="flex bg-surface-soft border border-line rounded-full p-1 gap-1">
                         {['transactions', 'balances'].map(mode => (
                             <button
                                 key={mode}
                                 onClick={() => setViewMode(mode)}
-                                className={`flex-1 min-h-11 px-3 py-2 text-xs font-semibold rounded-md capitalize transition-colors ${
+                                className={`flex-1 min-h-10 px-3 py-2 text-xs font-semibold rounded-full capitalize transition-colors ${
                                     viewMode === mode
                                         ? 'bg-primary text-white'
                                         : 'text-ink-muted hover:text-ink'
@@ -517,8 +517,11 @@ const Expenses = ({
                                                 className="py-3.5 flex items-center justify-between gap-3 group hover:bg-surface-soft/50 transition-colors text-left border-b border-line last:border-b-0"
                                             >
                                                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                                                    <div className={`w-9 h-9 rounded-lg border border-line flex items-center justify-center shrink-0 ${expense.isSettlement ? 'bg-surface text-primary-ink' : 'bg-surface-soft text-ink'}`}>
-                                                        <CatIcon size={16} strokeWidth={1.75} />
+                                                    <div
+                                                        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${expense.isSettlement ? 'bg-secondary-soft text-secondary-ink' : 'text-white'}`}
+                                                        style={!expense.isSettlement ? { backgroundColor: (CATEGORIES.find(c => c.name === expense.category)?.color || '#475569') } : undefined}
+                                                    >
+                                                        <CatIcon size={16} strokeWidth={1.85} />
                                                     </div>
 
                                                     <div className="min-w-0 flex-1 text-left">
@@ -663,12 +666,12 @@ const Expenses = ({
             {/* Settlement Bottom Sheet */}
             <AnimatePresence>
                 {showSettlementModal && (
-                    <div className="fixed inset-0 z-[9999] flex items-end justify-center p-0">
+                    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4">
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="absolute inset-0 bg-black/40"
+                            className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
                             onClick={() => setShowSettlementModal(false)}
                         />
                         <motion.div
@@ -676,7 +679,7 @@ const Expenses = ({
                             animate={{ y: 0 }}
                             exit={{ y: '100%' }}
                             transition={{ duration: 0.2, ease: 'easeOut' }}
-                            className="bg-surface w-full max-w-md rounded-t-2xl border-t border-x border-line p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 text-left max-h-[85vh] overflow-y-auto"
+                            className="bg-surface w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-line p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 relative z-10 text-left max-h-[85vh] overflow-y-auto"
                         >
                             <div className="flex items-center justify-between mb-4">
                                 <div className="flex items-center gap-2.5">

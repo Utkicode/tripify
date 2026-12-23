@@ -9,8 +9,8 @@ const ConfirmModal = ({
     onConfirm,
     title,
     message,
-    confirmLabel = "Delete",
-    cancelLabel = "Cancel",
+    confirmLabel = 'Delete',
+    cancelLabel = 'Cancel',
     isDestructive = true,
     isLoading = false,
     errorMessage = ''
@@ -24,24 +24,22 @@ const ConfirmModal = ({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-[9999] flex items-end justify-center p-0"
+                    className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4"
                 >
-                    {/* Backdrop */}
                     <div
-                        className="absolute inset-0 bg-black/40"
-                        onClick={onClose}
+                        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                        onClick={isLoading ? undefined : onClose}
                     />
 
-                    {/* Bottom Sheet */}
                     <motion.div
                         initial={{ y: '100%' }}
                         animate={{ y: 0 }}
                         exit={{ y: '100%' }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="bg-surface w-full max-w-md rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 border-t border-x border-line text-left"
+                        className="bg-surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 relative z-10 border border-line text-left"
                     >
-                        <div className={`w-10 h-10 rounded-lg border border-line flex items-center justify-center mb-3 ${isDestructive ? 'bg-surface-soft text-danger-ink' : 'bg-surface-soft text-primary-ink'}`}>
-                            {isDestructive ? <AlertTriangle size={20} strokeWidth={1.75} /> : <Info size={20} strokeWidth={1.75} />}
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-3.5 ${isDestructive ? 'bg-danger-soft text-danger-ink' : 'bg-primary-soft text-primary-ink'}`}>
+                            {isDestructive ? <AlertTriangle size={20} strokeWidth={1.85} /> : <Info size={20} strokeWidth={1.85} />}
                         </div>
 
                         <h3 className="text-lg font-bold text-ink mb-1.5 tracking-tight">{title}</h3>
@@ -49,30 +47,33 @@ const ConfirmModal = ({
                             {message}
                         </p>
                         {errorMessage && (
-                            <div className="mb-4 rounded-lg border border-line bg-surface-soft px-3 py-2 text-sm font-medium text-danger-ink">
+                            <div className="mb-4 rounded-xl border border-danger/25 bg-danger-soft/70 px-3.5 py-2.5 text-xs font-medium text-danger-ink">
                                 {errorMessage}
                             </div>
                         )}
 
                         <div className="flex gap-3">
                             <button
+                                type="button"
                                 onClick={onClose}
                                 disabled={isLoading}
-                                className="flex-1 min-h-11 py-2.5 bg-surface-soft border border-line text-ink font-semibold rounded-lg transition-colors disabled:opacity-60 text-sm"
+                                className="btn-secondary flex-1 min-h-11 text-sm"
                             >
                                 {cancelLabel}
                             </button>
                             <button
+                                type="button"
                                 onClick={onConfirm}
                                 disabled={isLoading}
-                                className={`flex-1 min-h-11 py-2.5 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 text-sm ${isDestructive
-                                    ? 'bg-danger hover:bg-danger-hover'
-                                    : 'bg-primary hover:bg-primary-hover'
-                                    } disabled:opacity-70 disabled:cursor-not-allowed`}
+                                className={`flex-1 min-h-11 px-4 py-2.5 text-white font-semibold rounded-full transition-colors flex items-center justify-center gap-2 text-sm ${
+                                    isDestructive
+                                        ? 'bg-danger hover:bg-danger-hover'
+                                        : 'bg-primary hover:bg-primary-hover'
+                                } disabled:opacity-65 disabled:cursor-not-allowed`}
                             >
                                 {isLoading ? (
                                     <>
-                                        <Loader2 size={16} strokeWidth={1.75} className="animate-spin" />
+                                        <Loader2 size={16} strokeWidth={1.85} className="animate-spin" />
                                         Working...
                                     </>
                                 ) : (

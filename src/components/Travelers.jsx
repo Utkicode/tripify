@@ -397,7 +397,7 @@ const Travelers = ({
                                                     <Pencil size={15} strokeWidth={1.75} />
                                                 </button>
                                             )}
-                                            {!isOwner && (
+                                            {!isOwner && isCurrentUserOwner && (
                                                 <button
                                                     type="button"
                                                     onClick={() => confirmDelete(idx, t)}

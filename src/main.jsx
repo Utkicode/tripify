@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 import { HelmetProvider } from 'react-helmet-async';
+import { ThemeProvider } from './context/ThemeContext'
 import { ProfileProvider } from './context/ProfileContext'
 import { ConfirmProvider } from './context/ConfirmContext'
 
@@ -28,11 +29,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
       <HelmetProvider>
-        <ProfileProvider>
-          <ConfirmProvider>
-            <App />
-          </ConfirmProvider>
-        </ProfileProvider>
+        <ThemeProvider>
+          <ProfileProvider>
+            <ConfirmProvider>
+              <App />
+            </ConfirmProvider>
+          </ProfileProvider>
+        </ThemeProvider>
       </HelmetProvider>
     </ErrorBoundary>
   </React.StrictMode>,

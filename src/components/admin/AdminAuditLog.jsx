@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { History, ShieldCheck, Database, KeyRound, Mail, Copy, Check } from 'lucide-react';
 import { appId } from '../../constants';
 import { toMillis } from '../../services/adminService';
@@ -11,11 +11,11 @@ import {
 import { formatDateTime, copyToClipboard } from './adminUtils';
 
 const ACTION_BADGE = {
-    'feedback.updated': 'bg-[#E0F2FE] text-[#0B4F6C] border-[#BAE6FD]',
+    'feedback.updated': 'bg-[#E0F2FE] text-[#00355F] border-[#BAE6FD]',
     'feedback.dev_updated': 'bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]',
     'feedback.deleted': 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]',
     'user.created': 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]',
-    'user.updated': 'bg-[#E0F2FE] text-[#0B4F6C] border-[#BAE6FD]',
+    'user.updated': 'bg-[#E0F2FE] text-[#00355F] border-[#BAE6FD]',
     'user.role_updated': 'bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]',
     'user.suspended': 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
     'user.restored': 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]',

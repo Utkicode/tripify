@@ -291,7 +291,7 @@ if (user && isBlocked) {
   return (
     <div className="min-h-screen bg-app text-ink flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-surface border border-line rounded-2xl p-6 space-y-4">
-        <div className="w-11 h-11 rounded-xl bg-[#FEE2E2] border border-[#FECACA] text-danger-ink flex items-center justify-center font-extrabold text-lg">
+        <div className="w-12 h-12 rounded-2xl bg-danger-soft text-danger-ink flex items-center justify-center font-extrabold text-lg">
           !
         </div>
         <div>
@@ -304,7 +304,7 @@ if (user && isBlocked) {
           <button
             type="button"
             onClick={handleLogout}
-            className="btn-primary flex-1 text-sm py-2.5 rounded-lg"
+            className="btn-primary flex-1 text-sm py-2.5"
           >
             Sign Out
           </button>

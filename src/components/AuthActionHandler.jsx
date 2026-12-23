@@ -1,27 +1,20 @@
-import React, { useState, useEffect } from'react';
-import { applyActionCode, verifyPasswordResetCode, confirmPasswordReset } from"firebase/auth";
-import { auth } from'../firebase';
-import { CheckCircle, XCircle, SpinnerGap, LockKey, ArrowRight } from'@phosphor-icons/react';
+import React, { useState, useEffect } from 'react';
+import { applyActionCode, verifyPasswordResetCode, confirmPasswordReset } from 'firebase/auth';
+import { auth } from '../firebase';
+import { CheckCircle2, XCircle, Loader2, Lock, ArrowRight } from 'lucide-react';
 import { logError } from '../utils/logger.js';
 import { AUTH_ERROR_MESSAGES } from '../utils/validation.js';
 
 export default function AuthActionHandler({ onComplete }) {
-    // We can't use react-router hooks if this component is rendered conditionally OUTSIDE the router in App.jsx. 
-    // App.jsx structure shows Conditional Rendering based on state, no top-level Router provider visible in App.jsx itself (likely wrapped in main.jsx).
-    // However, since we are planning to render this conditionally in App.jsx *before* other views, we should just parse window.location.
-
     const [mode, setMode] = useState(null);
     const [actionCode, setActionCode] = useState(null);
-    const [status, setStatus] = useState('loading'); // loading, success, error, input-password (for reset)
+    const [status, setStatus] = useState('loading');
     const [message, setMessage] = useState('Processing your request...');
     const [newPassword, setNewPassword] = useState('');
-
-    // For password reset
     const [email, setEmail] = useState('');
     const [error, setError] = useState('');
 
     useEffect(() => {
-        // Parse query params manually since we might be outside Router context or just simplifying
         const params = new URLSearchParams(window.location.search);
         const modeParam = params.get('mode');
         const oobCodeParam = params.get('oobCode');
@@ -35,9 +28,9 @@ export default function AuthActionHandler({ onComplete }) {
         setMode(modeParam);
         setActionCode(oobCodeParam);
 
-        if (modeParam ==='verifyEmail') {
+        if (modeParam === 'verifyEmail') {
             handleVerifyEmail(oobCodeParam);
-        } else if (modeParam ==='resetPassword') {
+        } else if (modeParam === 'resetPassword') {
             handleVerifyResetCode(oobCodeParam);
         } else {
             setStatus('error');
@@ -45,28 +38,38 @@ export default function AuthActionHandler({ onComplete }) {
         }
     }, []);
 
+    const getErrorMessage = (err) => {
+        if (err.code === 'auth/expired-action-code') {
+            return 'The link has expired. Please request a new one.';
+        }
+        if (err.code === 'auth/invalid-action-code') {
+            return 'This link is invalid or has already been used.';
+        }
+        return AUTH_ERROR_MESSAGES[err.code] || err.message || 'An error occurred.';
+    };
+
     const handleVerifyEmail = async (code) => {
         try {
             await applyActionCode(auth, code);
             setStatus('success');
             setMessage('Your email has been verified successfully! You can now access all features.');
-        } catch (error) {
-            console.error("Email verification error:", error);
+        } catch (err) {
+            console.error('Email verification error:', err);
             setStatus('error');
-            setMessage(getErrorMessage(error));
+            setMessage(getErrorMessage(err));
         }
     };
 
     const handleVerifyResetCode = async (code) => {
         try {
-            const email = await verifyPasswordResetCode(auth, code);
-            setEmail(email);
+            const verifiedEmail = await verifyPasswordResetCode(auth, code);
+            setEmail(verifiedEmail);
             setStatus('input-password');
             setMessage('');
-        } catch (error) {
-            console.error("Reset code error:", error);
+        } catch (err) {
+            console.error('Reset code error:', err);
             setStatus('error');
-            setMessage(getErrorMessage(error));
+            setMessage(getErrorMessage(err));
         }
     };
 
@@ -84,26 +87,15 @@ export default function AuthActionHandler({ onComplete }) {
         try {
             await confirmPasswordReset(auth, actionCode, newPassword);
             setStatus('success');
-            setMessage('Your password has been reset successfully. You can now login with your new password.');
-        } catch (error) {
-            logError("Password reset error:", error);
+            setMessage('Your password has been reset successfully. You can now sign in with your new password.');
+        } catch (err) {
+            logError('Password reset error:', err);
             setStatus('error');
-            setMessage(getErrorMessage(error));
+            setMessage(getErrorMessage(err));
         }
-    };
-
-    const getErrorMessage = (error) => {
-        if (error.code ==='auth/expired-action-code') {
-            return'The link has expired. Please request a new one.';
-        }
-        if (error.code ==='auth/invalid-action-code') {
-            return'The link is invalid. It may have specifically been used already.';
-        }
-        return AUTH_ERROR_MESSAGES[error.code] || error.message || 'An error occurred.';
     };
 
     const handleContinue = () => {
-        // Clear query params and reload/render app
         window.history.replaceState({}, document.title, window.location.pathname);
         if (onComplete) {
             onComplete();
@@ -112,11 +104,11 @@ export default function AuthActionHandler({ onComplete }) {
         }
     };
 
-    if (status ==='loading') {
+    if (status === 'loading') {
         return (
-            <div className="min-h-screen  flex flex-col items-center justify-center p-4">
-                <SpinnerGap className="animate-spin text-ink mb-4" size={48} />
-                <h2 className="text-xl font-semibold text-ink-muted">{message}</h2>
+            <div className="min-h-screen bg-app flex flex-col items-center justify-center p-4">
+                <Loader2 className="animate-spin text-primary-ink mb-4" size={40} />
+                <h2 className="text-base font-semibold text-ink-muted">{message}</h2>
             </div>
         );
     }
@@ -124,10 +116,10 @@ export default function AuthActionHandler({ onComplete }) {
     if (status === 'input-password') {
         return (
             <div className="min-h-screen bg-app flex items-center justify-center p-4">
-                <div className="bg-surface max-w-md w-full p-6 rounded-xl border border-line text-left">
+                <div className="bg-surface max-w-md w-full p-6 rounded-2xl border border-line text-left">
                     <div className="mb-5">
-                        <div className="w-11 h-11 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-3 text-primary-ink">
-                            <LockKey size={22} />
+                        <div className="w-12 h-12 bg-primary-soft text-primary-ink rounded-xl flex items-center justify-center mb-4">
+                            <Lock size={22} strokeWidth={1.85} />
                         </div>
                         <h2 className="text-xl font-bold text-ink tracking-tight">Reset Password</h2>
                         <p className="text-sm text-ink-muted mt-1">Enter a new password for {email}</p>
@@ -135,26 +127,23 @@ export default function AuthActionHandler({ onComplete }) {
 
                     <form onSubmit={handlePasswordResetSubmit} className="space-y-4">
                         {error && (
-                            <div className="p-3 rounded-lg border border-line text-danger-ink bg-surface-soft text-xs font-semibold text-left">
+                            <div className="p-3 rounded-xl border border-danger/25 text-danger-ink bg-danger-soft/70 text-xs font-medium">
                                 {error}
                             </div>
                         )}
-                        <div>
-                            <label className="block text-[11px] uppercase tracking-wider font-medium text-ink-muted mb-1.5">New Password</label>
+                        <div className="space-y-1.5">
+                            <label className="block text-xs font-semibold text-ink">New Password</label>
                             <input
                                 type="password"
                                 value={newPassword}
                                 onChange={(e) => setNewPassword(e.target.value)}
-                                className="w-full min-h-11 px-3.5 py-2.5 bg-surface-soft border border-line rounded-lg focus:border-primary focus:bg-surface outline-none text-base font-medium text-ink"
-                                placeholder="Enter new password"
+                                className="input-field"
+                                placeholder="8+ chars, uppercase & number"
                                 required
-                                minLength={6}
+                                minLength={8}
                             />
                         </div>
-                        <button
-                            type="submit"
-                            className="btn-primary w-full min-h-11 py-3 rounded-lg font-semibold text-sm"
-                        >
+                        <button type="submit" className="btn-primary w-full min-h-12 text-sm">
                             Reset Password
                         </button>
                     </form>
@@ -165,18 +154,18 @@ export default function AuthActionHandler({ onComplete }) {
 
     return (
         <div className="min-h-screen bg-app flex items-center justify-center p-4">
-            <div className="bg-surface max-w-md w-full p-6 rounded-xl border border-line text-left">
+            <div className="bg-surface max-w-md w-full p-6 rounded-2xl border border-line text-center">
                 {status === 'success' ? (
-                    <div className="w-11 h-11 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-4 text-primary-ink">
-                        <CheckCircle size={22} />
+                    <div className="w-14 h-14 bg-secondary-soft text-secondary-ink rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <CheckCircle2 size={26} strokeWidth={1.85} />
                     </div>
                 ) : (
-                    <div className="w-11 h-11 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-4 text-danger-ink">
-                        <XCircle size={22} />
+                    <div className="w-14 h-14 bg-danger-soft text-danger-ink rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <XCircle size={26} strokeWidth={1.85} />
                     </div>
                 )}
 
-                <h2 className="text-xl font-bold text-ink mb-1.5 tracking-tight">
+                <h2 className="text-xl font-bold text-ink mb-2 tracking-tight">
                     {status === 'success' ? 'Success!' : 'Something went wrong'}
                 </h2>
 
@@ -184,11 +173,8 @@ export default function AuthActionHandler({ onComplete }) {
                     {message}
                 </p>
 
-                <button
-                    onClick={handleContinue}
-                    className="btn-primary w-full min-h-11 py-3 px-6 rounded-lg font-semibold flex items-center justify-center gap-2 text-sm"
-                >
-                    {status === 'success' ? (mode === 'resetPassword' ? 'Go to Login' : 'Continue to TravelCFO') : 'Back to Home'}
+                <button type="button" onClick={handleContinue} className="btn-primary w-full min-h-12 text-sm">
+                    <span>{status === 'success' ? (mode === 'resetPassword' ? 'Go to Login' : 'Continue to TravelCFO') : 'Back to Home'}</span>
                     <ArrowRight size={16} />
                 </button>
             </div>

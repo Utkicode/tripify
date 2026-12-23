@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Check, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { appId } from '../constants';
 import { logError } from '../utils/logger.js';
@@ -35,7 +35,7 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
             const { severity } = suggestBugSeverity(trimmedTitle, trimmedDescription, category);
 
             const payload = {
-                appId: appId,
+                appId,
                 title: trimmedTitle,
                 description: trimmedDescription,
                 category,
@@ -49,7 +49,6 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
             };
 
             await addDoc(collection(db, 'feedback'), payload);
-
             setIsSuccess(true);
 
             setTimeout(() => {
@@ -59,10 +58,9 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
                 setDescription('');
                 setCategory('bug');
             }, 2500);
-
         } catch (error) {
-            logError("Error submitting feedback:", error);
-            setErrorMsg("Failed to send feedback. Please try again.");
+            logError('Error submitting feedback:', error);
+            setErrorMsg('Failed to send feedback. Please try again.');
         } finally {
             setIsSubmitting(false);
         }
@@ -71,12 +69,12 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[60] flex items-end justify-center p-0">
+                <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-black/40"
+                        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
                         onClick={onClose}
                     />
 
@@ -85,12 +83,12 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
                         animate={{ y: 0 }}
                         exit={{ y: '100%' }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="relative bg-surface rounded-t-2xl border-t border-x border-line w-full max-w-md overflow-hidden pb-[env(safe-area-inset-bottom)] text-left"
+                        className="relative bg-surface rounded-t-2xl sm:rounded-2xl border border-line w-full max-w-md overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0 text-left"
                     >
                         {isSuccess ? (
-                            <div className="p-6 text-left">
-                                <div className="w-12 h-12 bg-surface-soft border border-line rounded-lg flex items-center justify-center mb-4 text-primary-ink">
-                                    <Check size={24} strokeWidth={1.75} />
+                            <div className="p-6 text-center">
+                                <div className="w-12 h-12 bg-secondary-soft text-secondary-ink rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                    <Check size={24} strokeWidth={2} />
                                 </div>
                                 <h3 className="text-lg font-bold text-ink mb-1 tracking-tight">Thanks for helping us</h3>
                                 <p className="text-sm text-ink-muted leading-relaxed">
@@ -101,28 +99,29 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
                             <>
                                 <div className="px-5 pt-5 pb-3 border-b border-line flex items-start justify-between">
                                     <div>
-                                        <h3 className="text-lg font-bold text-ink tracking-tight">Feedback & Bugs</h3>
+                                        <h3 className="text-lg font-bold text-ink tracking-tight">Feedback &amp; Bugs</h3>
                                         <p className="text-xs text-ink-muted mt-0.5">Help us improve your experience</p>
                                     </div>
                                     <button
+                                        type="button"
                                         onClick={onClose}
-                                        className="min-w-11 min-h-11 -mr-2 flex items-center justify-center rounded-lg text-ink-muted hover:text-ink transition-colors"
+                                        className="min-w-10 min-h-10 -mr-1.5 flex items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-surface-soft transition-colors"
                                         aria-label="Close modal"
                                     >
-                                        <X size={20} strokeWidth={1.75} />
+                                        <X size={18} strokeWidth={1.85} />
                                     </button>
                                 </div>
 
                                 <form onSubmit={handleSubmit} className="p-5 space-y-4">
                                     <div className="space-y-1.5">
-                                        <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Type</label>
+                                        <label className="block text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Type</label>
                                         <div className="grid grid-cols-4 gap-1.5">
                                             {CATEGORIES.map((item) => (
                                                 <button
                                                     key={item.id}
                                                     type="button"
                                                     onClick={() => setCategory(item.id)}
-                                                    className={`min-h-10 rounded-lg border text-xs font-semibold transition-colors ${
+                                                    className={`min-h-10 rounded-full border text-xs font-semibold transition-colors ${
                                                         category === item.id
                                                             ? 'bg-primary text-white border-primary'
                                                             : 'bg-surface-soft text-ink-muted border-line hover:text-ink'
@@ -135,47 +134,39 @@ const FeedbackModal = ({ isOpen, onClose, user }) => {
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Subject</label>
+                                        <label className="block text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Subject</label>
                                         <input
                                             type="text"
                                             required
                                             value={title}
                                             onChange={(e) => setTitle(e.target.value)}
                                             placeholder={category === 'bug' ? 'Found a bug in...' : 'Share your idea...'}
-                                            className="w-full min-h-11 px-3.5 py-2.5 rounded-lg bg-surface-soft border border-line focus:bg-surface focus:border-primary outline-none transition-colors text-base font-medium text-ink placeholder:text-ink-muted"
+                                            className="input-field"
                                             maxLength={200}
                                         />
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="block text-[11px] font-medium text-ink-muted uppercase tracking-wider">Details</label>
+                                        <label className="block text-[11px] font-semibold text-ink-muted uppercase tracking-wider">Details</label>
                                         <textarea
                                             required
                                             rows={4}
                                             value={description}
                                             onChange={(e) => setDescription(e.target.value)}
                                             placeholder={category === 'bug' ? 'Steps to reproduce and what happened...' : 'Tell us more...'}
-                                            className="w-full px-3.5 py-2.5 rounded-lg bg-surface-soft border border-line focus:bg-surface focus:border-primary outline-none transition-colors resize-none text-base font-medium text-ink placeholder:text-ink-muted leading-relaxed"
+                                            className="input-field resize-none leading-relaxed"
                                             maxLength={2000}
                                         />
                                     </div>
 
                                     {errorMsg && (
-                                        <div className="rounded-lg border border-line bg-surface-soft px-3 py-2 text-xs font-medium text-danger-ink">
+                                        <div className="rounded-xl border border-danger/25 bg-danger-soft/70 px-3 py-2 text-xs font-medium text-danger-ink">
                                             {errorMsg}
                                         </div>
                                     )}
 
-                                    <button
-                                        type="submit"
-                                        disabled={isSubmitting}
-                                        className="btn-primary w-full min-h-11 py-3 rounded-lg text-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-                                    >
-                                        {isSubmitting ? (
-                                            <Loader2 className="animate-spin text-white" size={18} strokeWidth={1.75} />
-                                        ) : (
-                                            <>Send Feedback</>
-                                        )}
+                                    <button type="submit" disabled={isSubmitting} className="btn-primary w-full min-h-12 text-sm">
+                                        {isSubmitting ? <Loader2 className="animate-spin" size={18} /> : 'Send Feedback'}
                                     </button>
                                 </form>
                             </>

@@ -15,12 +15,11 @@ const SmartTipWidget = ({
     onOpenProTips = null
 }) => {
     const [randomIndex, setRandomIndex] = useState(0);
-    const [mode, setMode] = useState('ai'); // 'ai' | 'weather' | 'smart'
+    const [mode, setMode] = useState('ai');
     const [isVisible, setIsVisible] = useState(true);
 
     useEffect(() => {
-        const randomStart = Math.floor(Math.random() * SMART_TIPS.length);
-        setRandomIndex(randomStart);
+        setRandomIndex(Math.floor(Math.random() * SMART_TIPS.length));
     }, []);
 
     useEffect(() => {
@@ -73,115 +72,112 @@ const SmartTipWidget = ({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="border-b border-line py-4 relative text-left"
+            className="pt-2 border-t border-line relative text-left space-y-2.5"
         >
             <button
+                type="button"
                 onClick={() => setIsVisible(false)}
-                className="absolute top-2 right-0 min-w-11 min-h-11 flex items-center justify-center text-ink-muted hover:text-ink transition-colors"
+                className="absolute top-1.5 right-0 w-8 h-8 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-soft transition-colors"
                 aria-label="Dismiss tip"
             >
-                <X size={16} strokeWidth={1.75} />
+                <X size={14} strokeWidth={1.75} />
             </button>
 
-            <div className="flex items-start gap-3 pr-11">
+            <div className="flex items-start gap-2.5 pr-8">
                 <div
-                    className={`w-9 h-9 rounded-lg border border-line bg-surface-soft shrink-0 flex items-center justify-center ${
-                        isAi ? 'text-gold-ink' : isWeather ? 'text-gold-ink' : 'text-primary-ink'
+                    className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center ${
+                        isAi || isWeather ? 'bg-gold-soft text-gold-ink' : 'bg-primary-soft text-primary-ink'
                     }`}
                 >
                     {isAi ? (
-                        <Sparkles size={18} strokeWidth={1.75} />
+                        <Sparkles size={15} strokeWidth={1.85} />
                     ) : isWeather ? (
-                        <WeatherIcon kind={tip.kind} size={18} strokeWidth={1.75} />
+                        <WeatherIcon kind={tip.kind} size={15} strokeWidth={1.85} />
                     ) : (
-                        <Lightbulb size={18} strokeWidth={1.75} />
+                        <Lightbulb size={15} strokeWidth={1.85} />
                     )}
                 </div>
 
                 <div className="min-w-0 flex-1 text-left">
-                    <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mb-0.5">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                    <div className="flex items-center flex-wrap gap-1.5 mb-1">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-soft text-primary-ink">
                             {isAi
-                                ? `Tip of the Day · ${tip.category}`
+                                ? `${aiSource === 'gemini' ? 'Gemini Live' : 'Personalized'} · ${tip.category}`
                                 : isWeather
-                                    ? `Pro Tip · ${tip.category}`
+                                    ? `Weather · ${tip.category}`
                                     : `Smart Tip · ${tip.category}`}
-                        </p>
-                        {isAi && (
-                            <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-soft border border-line text-primary-ink">
-                                {aiSource === 'gemini' ? 'AI Live' : 'Personalized'}
-                            </span>
-                        )}
+                        </span>
                     </div>
 
                     {aiTipLoading && !aiTipOfTheDay ? (
-                        <p className="text-sm text-ink-muted leading-relaxed">
+                        <p className="text-xs text-ink-muted leading-relaxed">
                             Personalizing today&apos;s tip from your preferences and trips...
                         </p>
                     ) : (
                         <>
                             {tip.title && (
-                                <p className="text-sm font-semibold text-ink leading-snug mb-0.5">
+                                <p className="text-sm font-semibold text-ink leading-snug mb-1">
                                     {tip.title}
                                 </p>
                             )}
-                            <p className="text-sm text-ink-muted leading-relaxed">
+                            <p className="text-xs text-ink-muted leading-relaxed">
                                 {tip.text}
                             </p>
                             {tip.reason && (
-                                <p className="text-[11px] text-ink-muted mt-1">
+                                <p className="text-[11px] text-ink-muted/80 mt-1 italic">
                                     {tip.reason}
                                 </p>
                             )}
                         </>
                     )}
-
-                    <div className="flex items-center flex-wrap gap-x-4 gap-y-1 mt-1">
-                        {tip?.action && tip.action !== 'none' && (
-                            <button
-                                onClick={() => onViewTip(tip.action, tip.tripId)}
-                                className="min-h-11 inline-flex items-center text-xs font-semibold text-primary-ink hover:underline underline-offset-4 transition-colors"
-                            >
-                                {tip.ctaLabel || 'Show me how'}
-                            </button>
-                        )}
-                        {onOpenProTips && (
-                            <button
-                                type="button"
-                                onClick={onOpenProTips}
-                                className="min-h-11 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-primary-ink transition-colors"
-                            >
-                                <span>Pro Tips</span>
-                                <ArrowRight size={13} strokeWidth={1.75} />
-                            </button>
-                        )}
-                        {onRefreshAiTip && isAi && (
-                            <button
-                                type="button"
-                                onClick={onRefreshAiTip}
-                                disabled={aiTipLoading || quota?.isLimitReached}
-                                className="min-h-11 inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-primary-ink disabled:opacity-50 transition-colors tabular-nums"
-                                title={quota?.isLimitReached ? 'Daily AI limit reached' : 'Generate fresh Tip of the Day'}
-                            >
-                                <RefreshCw size={12} className={aiTipLoading ? 'animate-spin' : ''} />
-                                <span>
-                                    {quota?.isLimitReached
-                                        ? '0 left today'
-                                        : quota?.isPro
-                                            ? 'Refresh'
-                                            : `Refresh (${quota?.remaining ?? 3} left)`}
-                                </span>
-                            </button>
-                        )}
-                        <button
-                            type="button"
-                            onClick={handleNextTip}
-                            className="min-h-11 inline-flex items-center text-xs font-medium text-ink-muted hover:text-ink transition-colors"
-                        >
-                            Next tip
-                        </button>
-                    </div>
                 </div>
+            </div>
+
+            <div className="flex items-center flex-wrap gap-2 pt-1">
+                {tip?.action && tip.action !== 'none' && (
+                    <button
+                        type="button"
+                        onClick={() => onViewTip(tip.action, tip.tripId)}
+                        className="min-h-8 px-3 rounded-full bg-primary-soft text-primary-ink text-xs font-semibold hover:opacity-90 transition-opacity"
+                    >
+                        {tip.ctaLabel || 'Show me how'}
+                    </button>
+                )}
+                {onOpenProTips && (
+                    <button
+                        type="button"
+                        onClick={onOpenProTips}
+                        className="min-h-8 px-2.5 rounded-full text-xs font-semibold text-ink hover:text-primary-ink inline-flex items-center gap-1 transition-colors"
+                    >
+                        <span>All Pro Tips</span>
+                        <ArrowRight size={12} strokeWidth={2} />
+                    </button>
+                )}
+                {onRefreshAiTip && isAi && (
+                    <button
+                        type="button"
+                        onClick={onRefreshAiTip}
+                        disabled={aiTipLoading || quota?.isLimitReached}
+                        className="min-h-8 px-2.5 rounded-full bg-surface-soft text-xs font-medium text-ink-muted hover:text-primary-ink disabled:opacity-50 inline-flex items-center gap-1 transition-colors tabular-nums"
+                        title={quota?.isLimitReached ? 'Daily AI limit reached' : 'Generate fresh Tip of the Day'}
+                    >
+                        <RefreshCw size={11} className={aiTipLoading ? 'animate-spin' : ''} />
+                        <span>
+                            {quota?.isLimitReached
+                                ? '0 left today'
+                                : quota?.isPro
+                                    ? 'Refresh'
+                                    : `Refresh (${quota?.remaining ?? 3} left)`}
+                        </span>
+                    </button>
+                )}
+                <button
+                    type="button"
+                    onClick={handleNextTip}
+                    className="min-h-8 px-2.5 rounded-full text-xs font-medium text-ink-muted hover:text-ink transition-colors ml-auto"
+                >
+                    Next tip
+                </button>
             </div>
         </motion.div>
     );

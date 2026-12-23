@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { Search, Trash2, Users as UsersIcon } from 'lucide-react';
 import { formatMoneyCompact, formatShortDate } from './adminUtils';
 
@@ -136,7 +136,7 @@ const AdminTrips = ({ trips = [], users = [], onDeleteTrip }) => {
                                                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-semibold ${
                                                     t.isCompleted
                                                         ? 'bg-surface-soft text-ink-muted border-line'
-                                                        : 'bg-[#E0F2FE] text-[#0B4F6C] border-[#BAE6FD]'
+                                                        : 'bg-[#E0F2FE] text-[#00355F] border-[#BAE6FD]'
                                                 }`}>
                                                     {t.isCompleted ? 'Completed' : 'Active'}
                                                 </span>

@@ -1,4 +1,4 @@
-import { addDoc, collection } from 'firebase/firestore';
+﻿import { addDoc, collection } from 'firebase/firestore';
 import { db } from '../firebase';
 import { appId } from '../constants';
 import { parseUserAgent } from './adminService';
@@ -16,7 +16,7 @@ const escapeHtml = (value = '') =>
 const SEVERITY_STYLE = {
     critical: { bg: '#FEE2E2', color: '#991B1B', label: 'Critical' },
     high: { bg: '#FEF3C7', color: '#92400E', label: 'High' },
-    medium: { bg: '#E0F2FE', color: '#0B4F6C', label: 'Medium' },
+    medium: { bg: '#E0F2FE', color: '#00355F', label: 'Medium' },
     low: { bg: '#F1F5F9', color: '#475569', label: 'Low' },
 };
 
@@ -60,7 +60,7 @@ export const buildBugAssignedEmail = ({ developer, bug, adminUser, pmNotes = '',
     const notesBlockHtml = pmNotes
         ? `
         <div style="margin-top:16px;padding:12px 14px;background:#E0F2FE;border:1px solid #BAE6FD;border-radius:10px;">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#0B4F6C;margin-bottom:4px;">PM Notes</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00355F;margin-bottom:4px;">PM Notes</div>
           <div style="font-size:13px;line-height:1.5;color:#0F172A;white-space:pre-wrap;">${escapeHtml(pmNotes)}</div>
         </div>`
         : '';
@@ -72,8 +72,8 @@ export const buildBugAssignedEmail = ({ developer, bug, adminUser, pmNotes = '',
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>${escapeHtml(subject)}</title>
 </head>
-<body style="margin:0;padding:0;background:#F8F9FA;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Arial,sans-serif;color:#0F172A;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F8F9FA;padding:28px 16px;">
+<body style="margin:0;padding:0;background:#F9F9FE;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Arial,sans-serif;color:#0F172A;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F9F9FE;padding:28px 16px;">
     <tr>
       <td align="center">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;">
@@ -101,7 +101,7 @@ export const buildBugAssignedEmail = ({ developer, bug, adminUser, pmNotes = '',
               </p>
 
               <!-- Bug Card -->
-              <div style="border:1px solid #E2E8F0;border-radius:12px;background:#F8F9FA;padding:18px;">
+              <div style="border:1px solid #E2E8F0;border-radius:12px;background:#F9F9FE;padding:18px;">
                 <div style="margin-bottom:10px;">
                   <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:${sev.bg};color:${sev.color};margin-right:6px;">${escapeHtml(sev.label)} Severity</span>
                   <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#E2E8F0;color:#0F172A;margin-right:6px;">${escapeHtml(bugType)}</span>
@@ -118,7 +118,7 @@ export const buildBugAssignedEmail = ({ developer, bug, adminUser, pmNotes = '',
 
               <!-- CTA -->
               <div style="margin:24px 0 22px;">
-                <a href="${escapeHtml(targetUrl)}" style="display:inline-block;background:#0B4F6C;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:700;padding:12px 22px;border-radius:10px;">
+                <a href="${escapeHtml(targetUrl)}" style="display:inline-block;background:#00355F;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:700;padding:12px 22px;border-radius:10px;">
                   Open Developer Portal &rarr;
                 </a>
               </div>
@@ -132,7 +132,7 @@ export const buildBugAssignedEmail = ({ developer, bug, adminUser, pmNotes = '',
 
           <!-- Footer -->
           <tr>
-            <td style="padding:16px 28px;border-top:1px solid #E2E8F0;background:#F8F9FA;font-size:11px;color:#64748B;line-height:1.5;">
+            <td style="padding:16px 28px;border-top:1px solid #E2E8F0;background:#F9F9FE;font-size:11px;color:#64748B;line-height:1.5;">
               This notification was sent from the Travel CFO Admin Portal. Please do not reply directly if your inbox does not accept automated replies.
             </td>
           </tr>
@@ -182,14 +182,14 @@ export const USER_VERIFICATION_EMAIL_SUBJECT = 'Verify your email for Travel CFO
 export const USER_VERIFICATION_EMAIL_TEMPLATE = `<p>Hello %DISPLAY_NAME%,</p>
 <p>Welcome to <strong>Travel CFO</strong>! We're excited to help you plan smarter and stay in control of your travel budget.</p>
 <p>Please verify your email address by clicking the link below:</p>
-<p><a href="%LINK%" style="display:inline-block;background:#0B4F6C;color:#FFFFFF;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:8px;">Verify Email Address</a></p>
+<p><a href="%LINK%" style="display:inline-block;background:#00355F;color:#FFFFFF;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:8px;">Verify Email Address</a></p>
 <p>If the button doesn't work, copy and paste this link into your browser:<br />%LINK%</p>
 <p>If you didn't create a Travel CFO account, you can safely ignore this email.</p>
 <p>Thanks and regards,<br /><strong>Travel CFO Team</strong></p>`;
 
 export const USER_PASSWORD_RESET_TEMPLATE = `<p>Hello %DISPLAY_NAME%,</p>
 <p>We received a request to reset the password for your <strong>Travel CFO</strong> account (%EMAIL%).</p>
-<p><a href="%LINK%" style="display:inline-block;background:#0B4F6C;color:#FFFFFF;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:8px;">Reset Password</a></p>
+<p><a href="%LINK%" style="display:inline-block;background:#00355F;color:#FFFFFF;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:8px;">Reset Password</a></p>
 <p>If you didn't ask to reset your password, you can safely ignore this email.</p>
 <p>Thanks and regards,<br /><strong>Travel CFO Team</strong></p>`;
 

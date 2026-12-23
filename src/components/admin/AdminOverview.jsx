@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+﻿import React, { useMemo } from 'react';
 import {
     Users,
     Map as MapIcon,
@@ -33,11 +33,11 @@ import {
     formatRelativeTime,
 } from './adminUtils';
 
-const CHART_COLORS = ['#0B4F6C', '#D97706', '#0F172A', '#64748B', '#DC2626', '#0EA5E9'];
+const CHART_COLORS = ['#00355F', '#D97706', '#0F172A', '#64748B', '#DC2626', '#0EA5E9'];
 
 const KpiCard = ({ label, value, sub, icon: Icon, accent = 'teal', onClick }) => {
     const accentClasses = {
-        teal: 'bg-[#E0F2FE] text-[#0B4F6C] border-[#BAE6FD]',
+        teal: 'bg-[#E0F2FE] text-[#00355F] border-[#BAE6FD]',
         amber: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
         red: 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]',
         navy: 'bg-surface-soft text-ink border-line',
@@ -106,7 +106,7 @@ const AdminOverview = ({ users = [], trips = [], feedback = [], onNavigate }) =>
         // Bug status breakdown
         const bugStatusData = [
             { name: 'New', value: feedback.filter((b) => b.status === 'new').length, color: '#D97706' },
-            { name: 'In Progress', value: feedback.filter((b) => b.status === 'in_progress').length, color: '#0B4F6C' },
+            { name: 'In Progress', value: feedback.filter((b) => b.status === 'in_progress').length, color: '#00355F' },
             { name: 'Fixed (Dev)', value: feedback.filter((b) => b.status === 'fixed').length, color: '#7C3AED' },
             { name: 'Resolved', value: feedback.filter((b) => b.status === 'resolved').length, color: '#16A34A' },
             { name: 'Dismissed', value: feedback.filter((b) => b.status === 'dismissed').length, color: '#94A3B8' },
@@ -281,7 +281,7 @@ const AdminOverview = ({ users = [], trips = [], feedback = [], onNavigate }) =>
                                         fontSize: '12px',
                                     }}
                                 />
-                                <Area type="monotone" dataKey="trips" name="Trips" stroke="#0B4F6C" fill="#0B4F6C" fillOpacity={0.12} strokeWidth={2} />
+                                <Area type="monotone" dataKey="trips" name="Trips" stroke="#00355F" fill="#00355F" fillOpacity={0.12} strokeWidth={2} />
                                 <Area type="monotone" dataKey="users" name="New Users" stroke="#D97706" fill="#D97706" fillOpacity={0.1} strokeWidth={2} />
                             </AreaChart>
                         </ResponsiveContainer>
@@ -361,7 +361,7 @@ const AdminOverview = ({ users = [], trips = [], feedback = [], onNavigate }) =>
                                             fontSize: '12px',
                                         }}
                                     />
-                                    <Bar dataKey="count" name="Trips" fill="#0B4F6C" radius={[0, 6, 6, 0]} barSize={20} />
+                                    <Bar dataKey="count" name="Trips" fill="#00355F" radius={[0, 6, 6, 0]} barSize={20} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>

@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { MotionConfig } from 'motion/react';
 import Header from './Header';
 import BottomNav from './BottomNav';
 import Footer from './Footer';
-import FeedbackModal from './FeedbackModal';
+
+const FeedbackModal = lazy(() => import('./FeedbackModal'));
 
 const Layout = ({ children, user, handleLogout, currentView, setCurrentView, setCurrentTripId, tripsList = [] }) => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -12,14 +13,13 @@ const Layout = ({ children, user, handleLogout, currentView, setCurrentView, set
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const mainScrollRef = useRef(null);
 
-    // Scroll to top when view changes
     useEffect(() => {
         if (mainScrollRef.current) {
             mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
         }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }, [currentView]);
 
-    // Filtering logic
     useEffect(() => {
         if (!searchQuery.trim()) {
             setSearchResults([]);
@@ -27,7 +27,7 @@ const Layout = ({ children, user, handleLogout, currentView, setCurrentView, set
         }
 
         const lowerQuery = searchQuery.toLowerCase();
-        const results = tripsList.filter(trip =>
+        const results = tripsList.filter((trip) =>
             (trip.tripName && trip.tripName.toLowerCase().includes(lowerQuery)) ||
             (trip.destination && typeof trip.destination === 'string' && trip.destination.toLowerCase().includes(lowerQuery)) ||
             (trip.destination && trip.destination.name && trip.destination.name.toLowerCase().includes(lowerQuery))
@@ -45,41 +45,42 @@ const Layout = ({ children, user, handleLogout, currentView, setCurrentView, set
 
     return (
         <MotionConfig reducedMotion="user">
-            <div className="min-h-screen w-full overflow-x-hidden bg-app text-ink">
-                <div className="max-w-md mx-auto min-h-screen flex flex-col bg-app md:border-x md:border-line">
-                    {/* Sticky Top Header (h-14) */}
-                    <Header
-                        currentView={currentView}
-                        setCurrentView={setCurrentView}
-                        setCurrentTripId={setCurrentTripId}
-                        user={user}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        searchResults={searchResults}
-                        isMobileSearchOpen={isMobileSearchOpen}
-                        setIsMobileSearchOpen={setIsMobileSearchOpen}
-                        handleResultClick={handleResultClick}
-                    />
-
-                    {/* Main Content */}
-                    <main ref={mainScrollRef} className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 pb-24">
-                        <div className="min-w-0">
-                            {children}
-                        </div>
-                        <div className="pt-10">
-                            <Footer setCurrentView={setCurrentView} onOpenFeedback={() => setIsFeedbackOpen(true)} />
-                        </div>
-                    </main>
-                </div>
-
-                {/* Global Modals */}
-                <FeedbackModal
-                    isOpen={isFeedbackOpen}
-                    onClose={() => setIsFeedbackOpen(false)}
+            <div className="min-h-screen w-full overflow-x-hidden bg-app text-ink flex flex-col">
+                <Header
+                    currentView={currentView}
+                    setCurrentView={setCurrentView}
+                    setCurrentTripId={setCurrentTripId}
                     user={user}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    searchResults={searchResults}
+                    isMobileSearchOpen={isMobileSearchOpen}
+                    setIsMobileSearchOpen={setIsMobileSearchOpen}
+                    handleResultClick={handleResultClick}
                 />
 
-                {/* Fixed Bottom Thumb Navigation (Max 4 Tabs) */}
+                <main
+                    ref={mainScrollRef}
+                    className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-28 md:pb-10"
+                >
+                    <div className="min-w-0">
+                        {children}
+                    </div>
+                    <div className="pt-12">
+                        <Footer setCurrentView={setCurrentView} onOpenFeedback={() => setIsFeedbackOpen(true)} />
+                    </div>
+                </main>
+
+                {isFeedbackOpen && (
+                    <Suspense fallback={null}>
+                        <FeedbackModal
+                            isOpen={isFeedbackOpen}
+                            onClose={() => setIsFeedbackOpen(false)}
+                            user={user}
+                        />
+                    </Suspense>
+                )}
+
                 <BottomNav currentView={currentView} setCurrentView={setCurrentView} />
             </div>
         </MotionConfig>

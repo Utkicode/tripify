@@ -1,9 +1,9 @@
-import React from 'react';
+﻿import React from 'react';
 import { getCurrencySymbol } from '../../utils/currency';
 
 export const BUG_STATUS_META = {
     new: { label: 'New', className: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]' },
-    in_progress: { label: 'In Progress', className: 'bg-[#E0F2FE] text-[#0B4F6C] border-[#BAE6FD]' },
+    in_progress: { label: 'In Progress', className: 'bg-[#E0F2FE] text-[#00355F] border-[#BAE6FD]' },
     fixed: { label: 'Fixed (Dev)', className: 'bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]' },
     resolved: { label: 'Resolved', className: 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]' },
     dismissed: { label: 'Dismissed', className: 'bg-surface-soft text-ink-muted border-line' },
@@ -17,7 +17,7 @@ export const USER_ROLE_META = {
 
 export const BUG_CATEGORY_META = {
     bug: { label: 'Bug', className: 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]' },
-    feature: { label: 'Feature', className: 'bg-[#E0F2FE] text-[#0B4F6C] border-[#BAE6FD]' },
+    feature: { label: 'Feature', className: 'bg-[#E0F2FE] text-[#00355F] border-[#BAE6FD]' },
     ux: { label: 'UX', className: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]' },
     other: { label: 'Other', className: 'bg-surface-soft text-ink-muted border-line' },
 };

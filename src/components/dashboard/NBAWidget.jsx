@@ -18,6 +18,7 @@ const NBAWidget = ({ trips, user, onActionClick }) => {
     };
 
     const Icon = getIcon();
+    const isCritical = topAction.type === 'critical';
 
     return (
         <AnimatePresence mode="wait">
@@ -27,31 +28,37 @@ const NBAWidget = ({ trips, user, onActionClick }) => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16, ease: 'easeOut' }}
-                className="border-b border-line py-4 text-left"
+                className={`rounded-2xl border p-4 sm:p-5 text-left ${
+                    isCritical
+                        ? 'bg-danger-soft/55 border-danger/25'
+                        : 'bg-gold-soft/65 border-gold/25'
+                }`}
             >
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-3.5">
                     <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg border border-line bg-surface-soft flex items-center justify-center shrink-0 text-primary-ink">
-                            <Icon size={18} strokeWidth={1.75} />
+                        <div className={`w-10 h-10 rounded-full bg-surface border border-line flex items-center justify-center shrink-0 ${isCritical ? 'text-danger-ink' : 'text-gold-ink'}`}>
+                            <Icon size={18} strokeWidth={1.85} />
                         </div>
                         <div className="min-w-0 text-left flex-1">
-                            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted mb-0.5">
+                            <p className={`text-[10px] font-semibold uppercase tracking-wider mb-0.5 ${isCritical ? 'text-danger-ink' : 'text-gold-ink'}`}>
                                 Recommended Next Step
                             </p>
                             <h2 className="text-sm font-bold tracking-tight text-ink leading-snug">
                                 {topAction.title}
                             </h2>
-                            <p className="text-xs text-ink-muted leading-relaxed mt-0.5">
+                            <p className="text-xs text-ink-muted leading-relaxed mt-1">
                                 {topAction.message}
                             </p>
                         </div>
                     </div>
 
                     <button
+                        type="button"
                         onClick={() => onActionClick(topAction)}
-                        className="btn-primary min-h-11 w-full rounded-lg px-4 py-2.5 text-sm"
+                        className="btn-primary min-h-10 w-full text-xs"
                     >
-                        {topAction.cta} <ArrowRight size={16} strokeWidth={1.75} />
+                        <span>{topAction.cta}</span>
+                        <ArrowRight size={14} strokeWidth={2} />
                     </button>
                 </div>
             </motion.div>

@@ -1,7 +1,7 @@
 import { isValidCurrency } from './currency.js';
 
 // Expense validation
-export function validateExpenseData(data) {
+export function validateExpenseData(data, { partial = false } = {}) {
   const errors = [];
   const allowed = [
     'amount', 'category', 'currency', 'description', 'paidBy', 
@@ -11,8 +11,9 @@ export function validateExpenseData(data) {
   const extraKeys = Object.keys(data).filter(k => !allowed.includes(k));
   if (extraKeys.length) errors.push(`Unknown fields: ${extraKeys.join(', ')}`);
   
-  if (data.amount === undefined || data.amount === null) errors.push('Amount is required');
-  else {
+  if (data.amount === undefined || data.amount === null) {
+    if (!partial) errors.push('Amount is required');
+  } else {
     const amt = Number(data.amount);
     if (isNaN(amt) || amt <= 0) errors.push('Amount must be a positive number');
     if (amt > 999999999) errors.push('Amount is unreasonably large');
@@ -29,7 +30,7 @@ export function validateExpenseData(data) {
   if (data.splitDetails) {
     if (typeof data.splitDetails !== 'object' || Array.isArray(data.splitDetails)) {
       errors.push('splitDetails must be an object');
-    } else {
+    } else if (data.amount !== undefined && data.amount !== null) {
       const totalSplit = Object.values(data.splitDetails).reduce((sum, v) => sum + Number(v || 0), 0);
       if (Math.abs(totalSplit - Number(data.amount)) > 0.02) {
         errors.push(`Split total (${totalSplit}) does not match amount (${data.amount})`);
@@ -46,7 +47,7 @@ export function validateProfileData(data) {
   const allowed = [
     'identity', 'preferences', 'behavior', 'completenessScore',
     'metadata', 'displayName', 'photoURL', 'email', 'updatedAt',
-    'metadata.completenessScore', 'metadata.proTipsUsage'
+    'isProfileComplete', 'metadata.completenessScore', 'metadata.proTipsUsage'
   ];
   const extraKeys = Object.keys(data).filter(k => !allowed.includes(k));
   if (extraKeys.length) errors.push(`Unknown fields: ${extraKeys.join(', ')}`);

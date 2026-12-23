@@ -12,23 +12,24 @@ const BottomNav = ({ currentView, setCurrentView }) => {
     return (
         <nav
             aria-label="Primary mobile navigation"
-            className="fixed bottom-0 inset-x-0 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)] z-50"
+            className="md:hidden fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-sm border-t border-line pb-[env(safe-area-inset-bottom)] z-50"
         >
-            <div className="max-w-md mx-auto flex items-stretch justify-around px-2">
+            <div className="max-w-md mx-auto grid grid-cols-4 gap-1 px-2 py-1.5">
                 {navItems.map((item) => {
                     const isActive = currentView === item.id;
                     return (
                         <button
                             key={item.id}
+                            type="button"
                             onClick={() => setCurrentView(item.id)}
-                            className={`relative flex-1 flex flex-col items-center justify-center gap-1 min-h-11 min-w-11 py-2 transition-colors ${isActive ? 'text-primary-ink' : 'text-ink-muted hover:text-ink'
-                                }`}
+                            className={`flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-xl transition-colors ${
+                                isActive
+                                    ? 'bg-primary-soft text-primary-ink'
+                                    : 'text-ink-muted hover:text-ink'
+                            }`}
                         >
-                            {isActive && (
-                                <span className="absolute top-0 inset-x-4 h-[2px] bg-gold" />
-                            )}
-                            <item.icon size={20} strokeWidth={1.75} />
-                            <span className="text-[11px] font-medium uppercase tracking-wider leading-none">
+                            <item.icon size={19} strokeWidth={isActive ? 2.2 : 1.75} />
+                            <span className="text-[11px] font-semibold leading-none">
                                 {item.label}
                             </span>
                         </button>

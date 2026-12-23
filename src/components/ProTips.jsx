@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+﻿import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Sparkles, RefreshCw, SlidersHorizontal, ArrowRight, Lock, AlertCircle } from 'lucide-react';
 import SEO from './common/SEO';
@@ -198,7 +198,7 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
     const tipOfTheDay = aiData?.tipOfTheDay || null;
 
     return (
-        <div className="bg-[#F8F9FA] text-left overflow-x-hidden pb-6 space-y-5">
+        <div className="bg-app text-left overflow-x-hidden pb-6 space-y-5">
             <SEO
                 title="Travel Pro Tips — Personalized AI & Daily Advice | TravelCFO"
                 description="Real-time AI Pro Tips and Tip of the Day tailored to your saved travel preferences, active trips, and budgets."
@@ -210,14 +210,14 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2 }}
-                className="pt-2 pb-4 border-b border-[#E2E8F0] space-y-3"
+                className="pt-2 pb-4 border-b border-line space-y-3"
             >
                 <div className="flex items-start justify-between gap-3">
                     <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D97706] mb-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-ink mb-1">
                             Pro Tips · Real-Time Intelligence
                         </p>
-                        <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight leading-tight">
+                        <h1 className="text-2xl font-bold text-ink tracking-tight leading-tight">
                             Smart advice for your trips.
                         </h1>
                     </div>
@@ -225,9 +225,9 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                         <button
                             type="button"
                             onClick={() => setIsPlanModalOpen(true)}
-                            className="min-h-9 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E2E8F0] hover:border-[#0B4F6C] text-[11px] font-semibold text-[#0F172A] inline-flex items-center gap-1.5 shrink-0 tabular-nums transition-colors"
+                            className="min-h-9 px-2.5 py-1 rounded-full bg-surface border border-line hover:border-primary text-[11px] font-semibold text-ink inline-flex items-center gap-1.5 shrink-0 tabular-nums transition-colors"
                         >
-                            <Sparkles size={12} className="text-[#D97706]" />
+                            <Sparkles size={12} className="text-gold-ink" />
                             <span>
                                 {quota?.isPro
                                     ? 'Pro'
@@ -237,29 +237,29 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                     )}
                 </div>
 
-                <p className="text-sm text-[#475569] leading-relaxed">
+                <p className="text-sm text-ink-muted leading-relaxed">
                     Personalized Tip of the Day and trip tips built from your saved preferences, budgets, and live destination conditions.
                 </p>
 
                 {/* Freemium Usage Meter (Authenticated) */}
                 {user && !quota?.isPro && (
-                    <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-3 space-y-2">
+                    <div className="bg-surface border border-line rounded-xl p-3 space-y-2">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="font-medium text-[#475569]">
+                            <span className="font-medium text-ink-muted">
                                 Daily AI generations ({quota.used} of {FREE_DAILY_AI_LIMIT} used)
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setIsPlanModalOpen(true)}
-                                className="font-semibold text-[#0B4F6C] hover:underline shrink-0"
+                                className="font-semibold text-primary-ink hover:underline shrink-0"
                             >
                                 View limits
                             </button>
                         </div>
-                        <div className="w-full h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-surface-soft rounded-full overflow-hidden">
                             <div
                                 className={`h-full transition-all duration-300 ${
-                                    quota.isLimitReached ? 'bg-[#D97706]' : 'bg-[#0B4F6C]'
+                                    quota.isLimitReached ? 'bg-gold' : 'bg-primary'
                                 }`}
                                 style={{ width: `${Math.min(100, (quota.used / FREE_DAILY_AI_LIMIT) * 100)}%` }}
                             />
@@ -270,15 +270,15 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
 
             {/* Unauthenticated Banner */}
             {!user && (
-                <div className="bg-[#FFFFFF] border border-[#E2E8F0] border-l-4 border-l-[#0B4F6C] rounded-2xl p-4 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0B4F6C]">
-                        <Sparkles size={14} className="text-[#D97706]" />
+                <div className="bg-surface border border-line border-l-4 border-l-primary rounded-2xl p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary-ink">
+                        <Sparkles size={14} className="text-gold-ink" />
                         <span>Personalized AI Pro Tips</span>
                     </div>
-                    <p className="text-sm text-[#0F172A] font-semibold">
+                    <p className="text-sm text-ink font-semibold">
                         Sign in to unlock your real-time Tip of the Day &amp; trip-specific Pro Tips.
                     </p>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-ink-muted leading-relaxed">
                         Free accounts include {FREE_DAILY_AI_LIMIT} daily AI tip refreshes tailored to your travel pace, transport style, daily budget limit, and active trips.
                     </p>
                 </div>
@@ -290,7 +290,7 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                     {/* Trip Focus Selector */}
                     {activeTrips.length > 0 ? (
                         <div className="space-y-1.5">
-                            <p className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                                 Trip Context
                             </p>
                             <div className="flex gap-2 overflow-x-auto flex-nowrap pb-0.5 scrollbar-hide">
@@ -299,8 +299,8 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                                     onClick={() => setSelectedTripId('all')}
                                     className={`min-h-10 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors shrink-0 ${
                                         selectedTripId === 'all'
-                                            ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                                            : 'bg-[#FFFFFF] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                            ? 'bg-primary text-white border-primary'
+                                            : 'bg-surface text-ink-muted border-line hover:text-ink'
                                     }`}
                                 >
                                     All Active Trips
@@ -312,8 +312,8 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                                         onClick={() => setSelectedTripId(trip.id)}
                                         className={`min-h-10 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors shrink-0 ${
                                             selectedTripId === trip.id
-                                                ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                                                : 'bg-[#FFFFFF] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                                ? 'bg-primary text-white border-primary'
+                                                : 'bg-surface text-ink-muted border-line hover:text-ink'
                                         }`}
                                     >
                                         {trip.tripName || trip.destination || 'Untitled Trip'}
@@ -322,22 +322,22 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                             </div>
                         </div>
                     ) : hasOnlyCompletedTrips ? (
-                        <p className="text-xs text-[#475569] bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+                        <p className="text-xs text-ink-muted bg-surface border border-line rounded-xl px-3.5 py-2.5">
                             Completed trips are excluded from Pro Tips. Showing advice based on your saved preferences.
                         </p>
                     ) : null}
 
                     {/* Active Preferences Summary + Refresh Action */}
-                    <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-3.5 space-y-3">
+                    <div className="bg-surface border border-line rounded-xl p-3.5 space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#475569]">
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                                 Using your saved preferences
                             </span>
                             {setCurrentView && (
                                 <button
                                     type="button"
                                     onClick={() => setCurrentView('profile')}
-                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B4F6C] hover:underline"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary-ink hover:underline"
                                 >
                                     <SlidersHorizontal size={12} />
                                     <span>Edit</span>
@@ -346,24 +346,24 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                         </div>
 
                         <div className="flex flex-wrap gap-1.5">
-                            <span className="px-2.5 py-1 rounded-md bg-[#F1F5F9] border border-[#E2E8F0] text-[11px] font-medium text-[#0F172A]">
+                            <span className="px-2.5 py-1 rounded-md bg-surface-soft border border-line text-[11px] font-medium text-ink">
                                 {PACE_DISPLAY[prefs.travelPace] || 'Moderate pace'}
                             </span>
-                            <span className="px-2.5 py-1 rounded-md bg-[#F1F5F9] border border-[#E2E8F0] text-[11px] font-medium text-[#0F172A]">
+                            <span className="px-2.5 py-1 rounded-md bg-surface-soft border border-line text-[11px] font-medium text-ink">
                                 {TRANSPORT_DISPLAY[prefs.transportPreference] || 'Public transit'}
                             </span>
-                            <span className="px-2.5 py-1 rounded-md bg-[#F1F5F9] border border-[#E2E8F0] text-[11px] font-medium text-[#0F172A] tabular-nums">
+                            <span className="px-2.5 py-1 rounded-md bg-surface-soft border border-line text-[11px] font-medium text-ink tabular-nums">
                                 Starts {prefs.dayStartTime || '09:00'}
                             </span>
                             {Number(behavior.dailyBudgetSoftLimit) > 0 && (
-                                <span className="px-2.5 py-1 rounded-md bg-[#F1F5F9] border border-[#E2E8F0] text-[11px] font-medium text-[#0F172A] tabular-nums">
+                                <span className="px-2.5 py-1 rounded-md bg-surface-soft border border-line text-[11px] font-medium text-ink tabular-nums">
                                     Cap {behavior.defaultCurrency || 'INR'} {Number(behavior.dailyBudgetSoftLimit).toLocaleString()}/day
                                 </span>
                             )}
                         </div>
 
-                        <div className="pt-1 flex items-center justify-between gap-2 flex-wrap border-t border-[#E2E8F0]">
-                            <span className="text-[11px] text-[#475569]">
+                        <div className="pt-1 flex items-center justify-between gap-2 flex-wrap border-t border-line">
+                            <span className="text-[11px] text-ink-muted">
                                 {aiData?.source === 'gemini'
                                     ? 'Live Gemini AI · Cached for today'
                                     : apiConfigured
@@ -376,8 +376,8 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                                 disabled={loadingAi}
                                 className={`min-h-10 px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                                     quota?.isLimitReached
-                                        ? 'bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]'
-                                        : 'bg-[#0B4F6C] text-white hover:bg-[#083D54]'
+                                        ? 'bg-surface-soft text-ink-muted border border-line'
+                                        : 'bg-primary text-white hover:bg-primary-hover'
                                 }`}
                             >
                                 {quota?.isLimitReached ? (
@@ -396,46 +396,46 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                     </div>
 
                     {statusNotice && (
-                        <div className="flex items-start gap-2 p-3 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] text-xs text-[#475569]">
-                            <AlertCircle size={15} className="text-[#D97706] shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2 p-3 rounded-xl bg-surface-soft border border-line text-xs text-ink-muted">
+                            <AlertCircle size={15} className="text-gold-ink shrink-0 mt-0.5" />
                             <span>{statusNotice}</span>
                         </div>
                     )}
 
                     {/* Tip of the Day Hero Card */}
                     {tipOfTheDay && (
-                        <div className="bg-[#FFFFFF] border border-[#E2E8F0] border-l-4 border-l-[#D97706] rounded-2xl p-5 space-y-2.5">
+                        <div className="bg-surface border border-line border-l-4 border-l-gold rounded-2xl p-5 space-y-2.5">
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-2">
-                                    <Sparkles size={14} className="text-[#D97706]" />
-                                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#D97706]">
+                                    <Sparkles size={14} className="text-gold-ink" />
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-gold-ink">
                                         Tip of the Day
                                     </span>
-                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0B4F6C]">
+                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-primary-ink">
                                         · {tipOfTheDay.category}
                                     </span>
                                 </div>
-                                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569]">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-soft border border-line text-ink-muted">
                                     {aiData?.source === 'gemini' ? 'Gemini Live' : 'Smart Match'}
                                 </span>
                             </div>
 
-                            <h2 className="text-lg font-bold text-[#0F172A] tracking-tight leading-snug">
+                            <h2 className="text-lg font-bold text-ink tracking-tight leading-snug">
                                 {tipOfTheDay.title}
                             </h2>
-                            <p className="text-sm text-[#475569] leading-relaxed">
+                            <p className="text-sm text-ink-muted leading-relaxed">
                                 {tipOfTheDay.tip}
                             </p>
 
                             <div className="pt-1 flex items-center justify-between gap-3 flex-wrap">
-                                <span className="text-[11px] text-[#475569]">
+                                <span className="text-[11px] text-ink-muted">
                                     {tipOfTheDay.reason}
                                 </span>
                                 {tipOfTheDay.tripId && setCurrentTripId && (
                                     <button
                                         type="button"
                                         onClick={() => setCurrentTripId(tipOfTheDay.tripId)}
-                                        className="min-h-9 inline-flex items-center gap-1 text-xs font-semibold text-[#0B4F6C] hover:underline"
+                                        className="min-h-9 inline-flex items-center gap-1 text-xs font-semibold text-primary-ink hover:underline"
                                     >
                                         <span>{tipOfTheDay.ctaLabel || 'Open trip'}</span>
                                         <ArrowRight size={13} />
@@ -456,8 +456,8 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
                         onClick={() => setSelectedCategory(cat)}
                         className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors shrink-0 ${
                             selectedCategory === cat
-                                ? 'bg-[#0B4F6C] text-white border-[#0B4F6C]'
-                                : 'bg-[#FFFFFF] text-[#475569] border-[#E2E8F0] hover:text-[#0F172A]'
+                                ? 'bg-primary text-white border-primary'
+                                : 'bg-surface text-ink-muted border-line hover:text-ink'
                         }`}
                     >
                         {cat}
@@ -469,30 +469,30 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
             {user && displayedAiTips.length > 0 && (
                 <section className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                             Personalized Pro Tips
                         </p>
-                        <span className="text-[11px] text-[#475569] tabular-nums">
+                        <span className="text-[11px] text-ink-muted tabular-nums">
                             {displayedAiTips.length} {displayedAiTips.length === 1 ? 'tip' : 'tips'}
                         </span>
                     </div>
-                    <div className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0] bg-[#FFFFFF] rounded-2xl px-4">
+                    <div className="divide-y divide-line border-y border-line bg-surface rounded-2xl px-4">
                         {displayedAiTips.map((tip, index) => (
                             <div key={tip.id || index} className="py-4">
                                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0B4F6C]">
+                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-primary-ink">
                                         {tip.category}
                                     </span>
                                     {tip.tag && (
-                                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569]">
+                                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface-soft border border-line text-ink-muted">
                                             {tip.tag}
                                         </span>
                                     )}
                                 </div>
-                                <h3 className="text-base font-semibold text-[#0F172A] tracking-tight mb-1">
+                                <h3 className="text-base font-semibold text-ink tracking-tight mb-1">
                                     {tip.title}
                                 </h3>
-                                <p className="text-sm text-[#475569] leading-relaxed">
+                                <p className="text-sm text-ink-muted leading-relaxed">
                                     {tip.content}
                                 </p>
                             </div>
@@ -503,19 +503,19 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
 
             {/* Evergreen Field Guide */}
             <section className="space-y-2.5 pt-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                     Essential Field Guide
                 </p>
                 {filteredFieldGuide.length > 0 && (
-                    <div className="divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
+                    <div className="divide-y divide-line border-y border-line">
                         {filteredFieldGuide.map((tip) => (
                             <div key={tip.id} className="py-4">
                                 <div className="flex items-center gap-2.5 mb-1.5">
-                                    <span className="font-mono text-[11px] font-bold text-[#D97706] tabular-nums">{tip.num}</span>
-                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">{tip.category}</span>
+                                    <span className="font-mono text-[11px] font-bold text-gold-ink tabular-nums">{tip.num}</span>
+                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">{tip.category}</span>
                                 </div>
-                                <h3 className="text-base font-semibold text-[#0F172A] tracking-tight mb-1">{tip.title}</h3>
-                                <p className="text-sm text-[#475569] leading-relaxed">{tip.content}</p>
+                                <h3 className="text-base font-semibold text-ink tracking-tight mb-1">{tip.title}</h3>
+                                <p className="text-sm text-ink-muted leading-relaxed">{tip.content}</p>
                             </div>
                         ))}
                     </div>
@@ -524,11 +524,11 @@ const ProTips = ({ user = null, tripsList = [], setCurrentView = null, setCurren
 
             {/* Footer Note */}
             <div className="pt-2">
-                <p className="text-xs text-[#475569] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                     Got a travel or budgeting habit that saved your trip?{' '}
                     <a
                         href="mailto:support@travelcfo.app"
-                        className="inline-flex items-center min-h-[44px] text-[#0B4F6C] font-semibold underline underline-offset-2"
+                        className="inline-flex items-center min-h-[44px] text-primary-ink font-semibold underline underline-offset-2"
                     >
                         Send it our way.
                     </a>

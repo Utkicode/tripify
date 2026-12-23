@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+﻿import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
     Code2,
@@ -528,7 +528,7 @@ const DeveloperPortal = ({ onBackToApp }) => {
 
                             {selectedBug.adminNotes && (
                                 <div className="rounded-xl border border-[#BAE6FD] bg-[#E0F2FE]/55 p-3.5 space-y-1">
-                                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#0B4F6C]">
+                                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#00355F]">
                                         PM Notes
                                     </div>
                                     <p className="text-xs text-ink whitespace-pre-wrap leading-relaxed">

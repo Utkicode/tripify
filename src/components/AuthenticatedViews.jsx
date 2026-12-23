@@ -1,6 +1,8 @@
-import React, { lazy } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { motion } from 'motion/react';
-import SettingsScreen from './SettingsScreen';
+import { LoadingSkeleton } from './common/LoadingSkeleton';
+
+const SettingsScreen = lazy(() => import('./SettingsScreen'));
 
 const TripList = lazy(() => import('./TripList'));
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -88,7 +90,11 @@ const AuthenticatedViews = ({
         />
       )}
 
-      {resolvedView === 'settings' && <SettingsScreen />}
+      {resolvedView === 'settings' && (
+        <Suspense fallback={<LoadingSkeleton count={1} height="h-40" />}>
+          <SettingsScreen />
+        </Suspense>
+      )}
     </motion.div>
   );
 };

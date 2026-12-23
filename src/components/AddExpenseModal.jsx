@@ -251,24 +251,24 @@ const AddExpenseModal = ({ isOpen, onClose, user, tripId, travelers = [], days =
     return ReactDOM.createPortal(
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[9999] flex items-end justify-center p-0 pointer-events-auto">
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-black/40"
-                        onClick={onClose}
-                    />
+                        <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-auto">
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+                                onClick={onClose}
+                            />
 
-                    {/* Bottom Sheet */}
-                    <motion.div
-                        initial={{ y: '100%' }}
-                        animate={{ y: 0 }}
-                        exit={{ y: '100%' }}
-                        transition={{ duration: 0.2, ease: 'easeOut' }}
-                        className="bg-surface w-full max-w-md rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] relative z-10 border-t border-x border-line max-h-[92vh] overflow-y-auto text-left"
-                        onClick={(e) => e.stopPropagation()}
-                    >
+                            {/* Bottom Sheet / Modal */}
+                            <motion.div
+                                initial={{ y: '100%' }}
+                                animate={{ y: 0 }}
+                                exit={{ y: '100%' }}
+                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                                className="bg-surface w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 relative z-10 border border-line max-h-[92vh] overflow-y-auto text-left"
+                                onClick={(e) => e.stopPropagation()}
+                            >
                         <div className="flex items-center justify-between mb-4 pb-3 border-b border-line">
                             <div>
                                 <h2 className="text-lg font-bold text-ink tracking-tight">Log Expense</h2>

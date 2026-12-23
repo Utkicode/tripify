@@ -1,11 +1,11 @@
 export const SITE_URL = 'https://travelcfo.app';
 
 export const CATEGORIES = [
-    { name: 'Transport', color: '#0F172A', icon: 'Plane' },
-    { name: 'Stay', color: '#0B4F6C', icon: 'Hotel' },
+    { name: 'Transport', color: '#2563EB', icon: 'Plane' },
+    { name: 'Stay', color: '#7C3AED', icon: 'Hotel' },
     { name: 'Food', color: '#D97706', icon: 'Utensils' },
-    { name: 'Activity', color: '#F59E0B', icon: 'Ticket' },
-    { name: 'Misc', color: '#64748B', icon: 'ShoppingBag' }
+    { name: 'Activity', color: '#059669', icon: 'Ticket' },
+    { name: 'Misc', color: '#475569', icon: 'ShoppingBag' }
 ];
 
 export const createInitialDays = () => [
@@ -16,7 +16,6 @@ export const createInitialDays = () => [
         items: []
     }
 ];
-
 
 export const createInitialTravelers = () => [
     { id: 'self', name: 'Me', email: '', phone: '', age: '', gender: '' }
